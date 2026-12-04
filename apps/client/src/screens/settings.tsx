@@ -165,6 +165,20 @@ export function SettingsScreen() {
               testId="settings-ball"
             />
           </Panel>
+          <Panel title={t.audio}>
+            <Toggle label={t.sfx} checked={s.sfx} onChange={(sfx) => set({ sfx })} />
+            <Toggle label={t.music} checked={s.music} onChange={(music) => set({ music })} />
+            <Stepper
+              label={t.volume}
+              value={s.volume}
+              min={0}
+              max={100}
+              step={10}
+              format={(v) => `${v} %`}
+              onChange={(volume) => set({ volume })}
+              testId="settings-volume"
+            />
+          </Panel>
         </div>
       </div>
     </main>

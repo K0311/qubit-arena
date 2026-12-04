@@ -87,7 +87,7 @@
 ## เฟส 6 — ฟีเจอร์เสริม (ตัดได้ถ้าเวลาไม่พอ)
 
 - [ ] P-6.1 บัญชี + match history + ranking
-- [ ] P-6.3 เสียง (optional)
+- [x] P-6.3 เสียง (optional) — synthesised SFX + ambient music, plus impact effects
 - [ ] 👥 ทีมตัดสินข้อเสนอ 3 คิวบิตในโหมด Team (`docs/proposals/team-three-qubits.md`) — ถ้าอนุมัติ ทำหลัง Tutorial ก่อน freeze
 - [x] 👥 ทีมลองเล่นสำรับ Measure 5 / CNOT 5 แล้วตัดสินข้อเสนอ `docs/proposals/deck-fog-length.md` → ใช้เป็นค่าเริ่มต้น (4 ธ.ค.)
 - [x] Bot Arena: เล่นกับบอท (Solo/Team) + ปุ่ม Add bot ในห้อง (T-S-11, T-E-07)

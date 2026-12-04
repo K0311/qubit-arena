@@ -16,6 +16,7 @@ import { SettingsScreen } from './screens/settings';
 import { AboutScreen } from './screens/about';
 import { TutorialScreen } from './screens/tutorial';
 import { applyDocumentSettings, useSettings } from './state/settings';
+import { useAudio } from './lib/sound/use-sound';
 
 /** Follow the server: a room we are in opens its screen, a started game opens the game. */
 function RouteSync() {
@@ -60,6 +61,7 @@ export function App() {
     () => applyDocumentSettings({ reduceMotion: motion, tips, speed }),
     [motion, tips, speed],
   );
+  useAudio();
   return (
     <div className="app">
       <SpaceBackground />

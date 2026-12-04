@@ -10,6 +10,9 @@ import { durationOf, sampleStep, stepsFor, type Frame, type Step } from './timel
 
 export type PlayerOptions = { speed: number; reduce: boolean };
 
+/** Called when a step really starts playing on screen, with its length in ms. */
+export type StepListener = (step: Step, durMs: number) => void;
+
 /** If more steps than this wait, skip to the latest so the board never lags the game. */
 const MAX_WAITING = 3;
 /** Waiting steps play this much faster. */
@@ -25,6 +28,7 @@ export class AnimationPlayer {
   private queue: Step[] = [];
   private current: { step: Step; start: number; dur: number } | null = null;
   private rest: Frame;
+  private listeners = new Set<StepListener>();
 
   constructor(public opts: PlayerOptions) {
     this.rest = restFrame('ZERO', null);
@@ -59,6 +63,15 @@ export class AnimationPlayer {
       this.current = null;
     }
     this.advance(now);
+  }
+
+  /**
+   * Sound and screen effects follow the board, not the network: they fire when a step starts,
+   * so a skipped (caught-up) step stays silent. Returns the unsubscribe function.
+   */
+  onStart(fn: StepListener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
   }
 
   setOptions(opts: PlayerOptions) {
@@ -99,6 +112,7 @@ export class AnimationPlayer {
       };
       // A step that started in the past (queued behind another) keeps its own time slot.
       if (this.current.start + this.current.dur <= now) continue;
+      for (const fn of this.listeners) fn(this.current.step, this.current.dur);
       return;
     }
   }

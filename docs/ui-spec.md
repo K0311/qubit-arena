@@ -344,7 +344,7 @@ Personal settings only (room settings live in the room, §6). Saved in `localSto
 | Display | Show learning tips (coach hints and card tooltips) | on |
 | Gameplay | Animation speed | 1× |
 | Gameplay | Ball shape: football / heart / star | football |
-| Audio (only after P-6.3) | Sound effects / Music / Volume | hide the group until sound exists |
+| Audio (P-6.3) | Sound effects / Music / Volume | on / on / 40 % |
 | Account | Display name | — |
 
 The move preview and the Play Card confirmation are part of every turn (rules.md §6.1) and have **no** setting.

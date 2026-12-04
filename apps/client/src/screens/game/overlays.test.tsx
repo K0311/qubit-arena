@@ -252,6 +252,27 @@ describe('settings (ui-spec §12)', () => {
       true,
     );
     expect(screen.getByRole('radio', { name: 'Goal' })).toHaveProperty('disabled', true);
-    expect(screen.queryByText(/Sound|Music|Volume/)).toBeNull();
+  });
+
+  it('audio settings (P-6.3): sound on, music on, volume low by default, and saved', () => {
+    localStorage.clear();
+    useSettings.getState().reset();
+    render(
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('switch', { name: 'Sound effects' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('switch', { name: 'Music' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('settings-volume').textContent).toContain('40 %');
+    fireEvent.click(screen.getByRole('switch', { name: 'Music' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Volume' }));
+    expect(JSON.parse(localStorage.getItem('qa.settings')!)).toMatchObject({
+      sfx: true,
+      music: false,
+      volume: 30,
+    });
   });
 });
