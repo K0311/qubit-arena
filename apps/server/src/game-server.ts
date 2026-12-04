@@ -2,6 +2,7 @@ import {
   applyAction,
   botAction,
   createGame,
+  createTutorialGame,
   mulberry32,
   viewFor,
   type Action,
@@ -258,6 +259,8 @@ export class GameServer {
         return this.removeBot(session, msg.seat);
       case 'BOT_GAME':
         return this.botGame(session, msg.mode, msg.playerName, msg.level ?? 'NORMAL');
+      case 'TUTORIAL':
+        return this.tutorialGame(session, msg.lesson, msg.playerName);
       case 'LEAVE':
         if (!session.room) return fail('NOT_IN_ROOM', 'not in a room');
         this.leaveRoom(session);
@@ -321,6 +324,23 @@ export class GameServer {
     this.sit(room, session, 'P1', true);
     room.host = session;
     for (const p of room.seatIds()) if (p !== 'P1') this.seatBot(room, p);
+    return this.startGame(room);
+  }
+
+  /**
+   * Tutorial (rules.md §11, ui-spec §11): a private Solo room, the learner in P1 and the random
+   * bot in P2. The lesson deck gives the bot only I cards, so it never moves the ball.
+   */
+  private tutorialGame(session: Session, lesson: number, name: string): Failure | void {
+    const problem = this.leaveForNewRoom(session);
+    if (problem) return problem;
+    session.name = name;
+    const room = this.newRoom('SOLO', 'PRIVATE', `Tutorial ${lesson}`, roomConfig('SOLO'));
+    room.tutorial = lesson;
+    room.botLevel = 'EASY';
+    this.sit(room, session, 'P1', true);
+    room.host = session;
+    this.seatBot(room, 'P2');
     return this.startGame(room);
   }
 
@@ -571,10 +591,23 @@ export class GameServer {
     }
     // One seeded RNG per match; the seed stays in this closure (architecture.md §6).
     room.rng = mulberry32(hooks?.seed ?? newSeed());
-    const { state, events } = createGame(config, room.rng);
+    const { state, events } =
+      room.tutorial === null
+        ? createGame(config, room.rng)
+        : createTutorialGame(room.tutorial, room.config);
     room.state = state;
     room.status = 'PLAYING';
+    // The lesson deck replaces the room's deck counts, so the room shows what is really in play.
+    if (room.tutorial !== null) room.config = state.config;
     this.broadcastRoom(room);
+    if (room.tutorial !== null) {
+      // A learner reads the coach at their own pace: no game clock and no turn timer.
+      room.clock.gameStoppedMs = room.config.timeLimitMs;
+      room.clock.logGameMs = [];
+      this.pushGame(room, events);
+      this.scheduleBot(room);
+      return;
+    }
     // Game clock (rules.md §8 item 2); the engine ends the game after the current turn.
     room.clock.gameEndsAt = this.scheduler.now() + room.config.timeLimitMs;
     room.clock.gameStoppedMs = null;
@@ -620,6 +653,7 @@ export class GameServer {
 
   /** Restart the turn timer after every card; stop the clocks when the game is over. */
   private resetTurnTimer(room: Room, events: readonly GameEvent[]): void {
+    if (room.tutorial !== null) return;
     const state = room.state;
     if (!state || state.phase === 'FINISHED') {
       this.stopClocks(room);

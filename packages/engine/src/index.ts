@@ -13,3 +13,4 @@ export * from './game';
 export * from './view';
 export * from './bot';
 export * from './invariants';
+export * from './tutorial';

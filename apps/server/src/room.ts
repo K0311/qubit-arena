@@ -66,6 +66,8 @@ export class Room {
   rng: Rng | null = null;
   /** Every bot in this room plays at this level (P-6.4); EASY is the rules.md §10 bot v1. */
   botLevel: BotLevel = 'EASY';
+  /** Tutorial lesson (rules.md §11) when this room is a tutorial; it then has no clocks. */
+  tutorial: number | null = null;
   /** stateVersion on ROOM_STATE, GAME_VIEW and EVENT (architecture.md §5). */
   version = 0;
   readonly timers: {
@@ -185,6 +187,7 @@ export class Room {
       seats,
       spectators: this.spectators.size,
       botLevel: this.botLevel,
+      ...(this.tutorial === null ? {} : { tutorial: this.tutorial }),
     };
   }
 }
