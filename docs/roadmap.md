@@ -89,6 +89,7 @@
 - [ ] P-6.1 บัญชี + match history + ranking
 - [ ] P-6.3 เสียง (optional)
 - [ ] 👥 ทีมตัดสินข้อเสนอ 3 คิวบิตในโหมด Team (`docs/proposals/team-three-qubits.md`) — ถ้าอนุมัติ ทำหลัง Tutorial ก่อน freeze
+- [ ] 👥 ทีมลองเล่นสำรับ Measure 5 / CNOT 5 แล้วตัดสินข้อเสนอ `docs/proposals/deck-fog-length.md`
 - [x] Bot Arena: เล่นกับบอท (Solo/Team) + ปุ่ม Add bot ในห้อง (T-S-11, T-E-07)
 - [x] P-6.4 Greedy bot + ระดับ Easy/Hard ในห้อง
 

@@ -50,6 +50,7 @@ pnpm dev                       # server + client
 pnpm e2e                       # Playwright (own server 8091 + client 5174, NODE_ENV=test with TEST_SEED/TEST_DECK)
 pnpm --filter @qa/e2e screens  # screenshots of every screen at 1920×1080 → e2e/screenshots/
 pnpm sim [games] [seed]        # bot-vs-bot simulation (default 10,000 games)
+pnpm --filter @qa/engine sim:fog [games] [EASY|NORMAL] [SOLO|TEAM]  # fog length per deck (docs/proposals/deck-fog-length.md)
 pnpm --filter @qa/server cli   # terminal client for the game server (PORT 8080 by default)
 pnpm --filter @qa/server start # game server only; the client connects to VITE_SERVER_URL (default ws://<host>:8080)
 ```
