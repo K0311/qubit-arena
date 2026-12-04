@@ -17,7 +17,8 @@ export function InRoomBar() {
   const leftRoom = useGame((s) => s.leftRoom);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  if (!room) return null;
+  // A tutorial room is left with its screen (tutorial.tsx), so it never needs this bar.
+  if (!room || room.tutorial) return null;
   const path = roomPath(room.code, room.status);
   if (pathname === path) return null;
   const playing = room.status !== 'WAITING';

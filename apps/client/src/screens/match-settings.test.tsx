@@ -10,7 +10,7 @@ describe('Room match settings (ui-spec §6, rules.md §5)', () => {
     expect(screen.getByLabelText('Match timer').textContent).toBe('15:00');
     expect(screen.getByLabelText('Turn timer').textContent).toBe('60 s');
     expect(screen.getByTestId('match-settings').textContent).toContain(
-      '55 cards (H7 X4 Y9 Z7 S7 √X12 I3 M3 CNOT3)',
+      '55 cards (H7 X4 Y9 Z7 S7 √X8 I3 M5 CNOT5)',
     );
   });
 

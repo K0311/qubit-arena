@@ -16,12 +16,13 @@ import {
   type PlayerId,
 } from '../src/index';
 
+// Each entry sets all three counts, so it does not depend on DEFAULT_DECK_COUNTS.
 const DECKS: Record<string, Partial<DeckCounts>> = {
-  'current  M3 C3 SX12': {},
-  'M5 C3 SX10': { MEASURE: 5, SX: 10 },
-  'M3 C5 SX10': { CNOT: 5, SX: 10 },
+  'old M3 C3 SX12': { MEASURE: 3, CNOT: 3, SX: 12 },
+  'M5 C3 SX10': { MEASURE: 5, CNOT: 3, SX: 10 },
+  'M3 C5 SX10': { MEASURE: 3, CNOT: 5, SX: 10 },
   'M4 C4 SX10': { MEASURE: 4, CNOT: 4, SX: 10 },
-  'M5 C5 SX8': { MEASURE: 5, CNOT: 5, SX: 8 },
+  'default M5 C5 SX8': { MEASURE: 5, CNOT: 5, SX: 8 },
   'M6 C4 SX8': { MEASURE: 6, CNOT: 4, SX: 8 },
 };
 

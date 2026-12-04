@@ -162,7 +162,7 @@ Layout (1920 × 1080, fits on one screen at 1280 × 720 too): **Blue team · VS 
   | Target score | number stepper | **7** |
   | Match timer | time stepper | **15:00** |
   | Turn timer | stepper | **60 s** |
-  | Deck | read-only text + "Edit counts" | 55 cards (H7 X4 Y9 Z7 S7 √X12 I3 M3 CNOT3) |
+  | Deck | read-only text + "Edit counts" | 55 cards (H7 X4 Y9 Z7 S7 √X8 I3 M5 CNOT5) |
   | Sudden death (tie-break) | toggle | engine default config (rules.md §8.1) |
   | Bot level | segmented **Easy · Hard** | Easy (Bot Arena rooms: what the player picked, Hard by default). Easy = random bot v1 (rules.md §10); Hard = greedy bot (P-6.4), `NORMAL` in the protocol. Used by every bot in the room, including bots that take over a disconnected seat. |
 

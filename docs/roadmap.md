@@ -79,7 +79,7 @@
 
 - [x] P-5.1 3D board
 - [x] P-5.2 Bloch spheres + animation
-- [ ] P-5.3 Tutorial 5 บท + T-E-06
+- [x] P-5.3 Tutorial 5 บท + T-E-06
 - [ ] P-7.0 Feature freeze checklist (ดู claude-code-prompts.md)
 
 **ผ่านเมื่อ:** ฟีเจอร์ MVP ครบตาม `docs/project-overview.md` §4
@@ -89,7 +89,7 @@
 - [ ] P-6.1 บัญชี + match history + ranking
 - [ ] P-6.3 เสียง (optional)
 - [ ] 👥 ทีมตัดสินข้อเสนอ 3 คิวบิตในโหมด Team (`docs/proposals/team-three-qubits.md`) — ถ้าอนุมัติ ทำหลัง Tutorial ก่อน freeze
-- [ ] 👥 ทีมลองเล่นสำรับ Measure 5 / CNOT 5 แล้วตัดสินข้อเสนอ `docs/proposals/deck-fog-length.md`
+- [x] 👥 ทีมลองเล่นสำรับ Measure 5 / CNOT 5 แล้วตัดสินข้อเสนอ `docs/proposals/deck-fog-length.md` → ใช้เป็นค่าเริ่มต้น (4 ธ.ค.)
 - [x] Bot Arena: เล่นกับบอท (Solo/Team) + ปุ่ม Add bot ในห้อง (T-S-11, T-E-07)
 - [x] P-6.4 Greedy bot + ระดับ Easy/Hard ในห้อง
 

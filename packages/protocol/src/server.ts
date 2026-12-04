@@ -146,6 +146,8 @@ export const roomSchema = z.strictObject({
   spectators: count,
   /** Bot strength in this room (P-6.4); host may change it before the game. */
   botLevel: botLevelSchema,
+  /** Set only in a tutorial room: the lesson being played (rules.md §11). */
+  tutorial: z.number().int().min(1).max(5).optional(),
 });
 
 /** One row of the lobby list (ui-spec §5): counts only, never who sits where. */

@@ -14,22 +14,27 @@ import { GameScreen } from './screens/game/game-screen';
 import { Placeholder } from './screens/placeholder';
 import { SettingsScreen } from './screens/settings';
 import { AboutScreen } from './screens/about';
+import { TutorialScreen } from './screens/tutorial';
 import { applyDocumentSettings, useSettings } from './state/settings';
-import { en } from './i18n/en';
 
 /** Follow the server: a room we are in opens its screen, a started game opens the game. */
 function RouteSync() {
   const code = useGame((s) => s.room?.code);
   const status = useGame((s) => s.room?.status);
+  const tutorial = useGame((s) => s.room?.tutorial);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => {
     if (!code || !status) return;
-    const target = status === 'WAITING' ? `/room/${code}` : `/game/${code}`;
+    const target = tutorial
+      ? `/tutorial/${tutorial}`
+      : status === 'WAITING'
+        ? `/room/${code}`
+        : `/game/${code}`;
     if (pathname !== target) navigate(target);
     // Only when the room or its status changes, so the user can still browse menus.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, status]);
+  }, [code, status, tutorial]);
   return null;
 }
 
@@ -68,8 +73,8 @@ export function App() {
           <Route path="/lobby" element={<Lobby />} />
           <Route path="/room/:code" element={<RoomScreen />} />
           <Route path="/game/:id" element={<GameScreen />} />
-          <Route path="/tutorial" element={<Placeholder title={en.menu.tutorial} />} />
-          <Route path="/tutorial/:lesson" element={<Placeholder title={en.menu.tutorial} />} />
+          <Route path="/tutorial" element={<TutorialScreen />} />
+          <Route path="/tutorial/:lesson" element={<TutorialScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/about" element={<AboutScreen />} />
           <Route path="/study/*" element={<Placeholder title="Study" />} />

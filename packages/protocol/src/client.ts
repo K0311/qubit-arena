@@ -13,6 +13,8 @@ import {
 
 /** Hand size is fixed by rules.md §5, so a deck must hold at least seats × 4 cards. */
 const HAND_SIZE = 4;
+/** rules.md §11 lists five lessons. */
+export const TUTORIAL_LESSON_COUNT = 5;
 const SEATS = { SOLO: 2, TEAM: 4 } as const;
 
 const minutes = (m: number) => m * 60 * 1000;
@@ -111,6 +113,12 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
     playerName: playerNameSchema,
     /** Defaults to NORMAL: Bot Arena is for practice, the random bot is too easy for that. */
     level: botLevelSchema.optional(),
+  }),
+  /** Tutorial (rules.md §11, P-5.3): a private Solo room against the tutorial bot, started at once. */
+  z.strictObject({
+    type: z.literal('TUTORIAL'),
+    lesson: z.number().int().min(1).max(TUTORIAL_LESSON_COUNT),
+    playerName: playerNameSchema,
   }),
 ]);
 

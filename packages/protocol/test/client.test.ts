@@ -38,6 +38,8 @@ const VALID: readonly ClientMessage[] = [
   { type: 'BOT_GAME', mode: 'TEAM', playerName: 'Bo' },
   { type: 'BOT_GAME', mode: 'SOLO', playerName: 'Cy', level: 'EASY' },
   { type: 'UPDATE_SETTINGS', settings: { botLevel: 'NORMAL' } },
+  { type: 'TUTORIAL', lesson: 1, playerName: 'Ann' },
+  { type: 'TUTORIAL', lesson: 5, playerName: 'Bo' },
 ];
 
 const reject = (raw: unknown) => {
@@ -49,8 +51,8 @@ const reject = (raw: unknown) => {
 describe('client → server messages (architecture.md §5)', () => {
   it('covers every client message type', () => {
     // The 10 in architecture.md §5 plus READY, LIST_ROOMS, UPDATE_SETTINGS, REMATCH and the
-    // Bot Arena messages ADD_BOT, REMOVE_BOT and BOT_GAME.
-    expect(new Set(VALID.map((m) => m.type)).size).toBe(17);
+    // Bot Arena messages ADD_BOT, REMOVE_BOT and BOT_GAME, and TUTORIAL (P-5.3).
+    expect(new Set(VALID.map((m) => m.type)).size).toBe(18);
   });
 
   it.each(VALID.map((m) => [m.type, m] as const))('accepts a valid %s', (_, msg) => {
@@ -92,6 +94,10 @@ describe('client → server messages (architecture.md §5)', () => {
     reject({ type: 'BOT_GAME', mode: 'SOLO' });
     reject({ type: 'BOT_GAME', mode: 'DUO', playerName: 'x' });
     reject({ type: 'BOT_GAME', mode: 'SOLO', playerName: 'x', level: 'HARD' });
+    reject({ type: 'TUTORIAL', lesson: 0, playerName: 'x' });
+    reject({ type: 'TUTORIAL', lesson: 6, playerName: 'x' });
+    reject({ type: 'TUTORIAL', lesson: 1.5, playerName: 'x' });
+    reject({ type: 'TUTORIAL', lesson: 2 });
     reject({ type: 'UPDATE_SETTINGS', settings: { botLevel: 'HARD' } });
   });
 

@@ -124,6 +124,17 @@ export const en = {
     allReadyGuest: 'Everyone is ready. Waiting for the host to start.',
     cards: (n: number) => `${n} cards`,
   },
+  tutorial: {
+    lessons: 'LESSONS',
+    goals: 'LESSON GOALS',
+    lesson: (n: number) => `Lesson ${n}`,
+    start: 'Start lesson',
+    complete: 'Lesson complete!',
+    next: 'Next lesson →',
+    playBot: 'Play vs bot →',
+    menu: 'Main menu',
+    playThis: (card: string) => `Select ${card}, then press PLAY CARD`,
+  },
   game: {
     title: 'GAME',
     turn: 'Turn',

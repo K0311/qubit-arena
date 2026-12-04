@@ -1,0 +1,143 @@
+/* ui-spec §11 tutorial: lesson list (left), goals (right), coach over the board. */
+.tutorial-lessons ol,
+.tutorial-goals ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tutorial-lesson {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--stroke-subtle);
+  background: rgb(6 10 34 / 0.5);
+  color: var(--text-primary, #fff);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tutorial-lesson:disabled {
+  cursor: default;
+}
+.tutorial-lesson.is-current {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 16px #27e5f760;
+}
+.tutorial-lesson.is-locked {
+  opacity: 0.45;
+}
+.tutorial-lesson.is-done .tutorial-lesson__num {
+  background: var(--accent-green);
+  color: #06102a;
+}
+.tutorial-lesson__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Same place and size as the action log it replaces (game.css .game-log). */
+.tutorial-goals {
+  left: 1530px;
+  top: 746px;
+  width: 360px;
+  height: 314px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.tutorial-goals li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text-muted, #aab4e0);
+}
+.tutorial-goals li.is-current {
+  color: #fff;
+  font-weight: 700;
+}
+.tutorial-goals li.is-done {
+  color: var(--accent-green);
+}
+.tutorial-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.tutorial-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent-cyan);
+  transition: width 400ms ease;
+}
+
+/* Coach bubble: over the top of the board, pointing down at it. */
+.tutorial-coach {
+  left: 560px;
+  top: 140px;
+  width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 5;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.tutorial-coach p {
+  margin: 0;
+}
+.tutorial-coach::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 22px;
+  height: 22px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-right: 1.5px solid var(--accent-cyan);
+  border-bottom: 1.5px solid var(--accent-cyan);
+}
+.tutorial-coach__label {
+  color: var(--accent-cyan);
+}
+.tutorial-coach__card {
+  color: var(--accent-gold);
+  font-weight: 700;
+}
+
+/* The card the coach asks for glows gold; the others cannot be played in a lesson. */
+.game-hand .gate-card--hand.is-coached:not(.is-selected) {
+  animation: coach-glow 1.4s ease-in-out infinite;
+}
+.game-hand .gate-card--hand:disabled {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+@keyframes coach-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgb(255 209 77 / 0);
+  }
+  50% {
+    box-shadow: 0 0 26px rgb(255 209 77 / 0.9);
+  }
+}
+:root[data-motion='reduce'] .game-hand .gate-card--hand.is-coached:not(.is-selected) {
+  animation: none;
+  box-shadow: 0 0 18px rgb(255 209 77 / 0.8);
+}

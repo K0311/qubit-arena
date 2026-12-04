@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useNavigate } from 'react-router';
-import { sideOf, type Card, type PlayerId, type Side } from '@qa/engine';
+import { sideOf, type Card, type CardKind, type PlayerId, type Side } from '@qa/engine';
 import { Board2D, type EdgeRef } from '../../components/board/board-2d';
 import { CAMERA_VIEWS, hasWebGL } from '../../components/board3d/layout';
 import '../../components/board3d/board-3d.css';
@@ -78,8 +78,22 @@ function useClocks(view: GameViewData | null) {
 /** three.js loads only when a game opens (about 600 KB), so menus stay light. */
 const Board3D = lazy(() => import('../../components/board3d/board-3d'));
 
+/**
+ * Tutorial (ui-spec §11): the same game layout with the lesson list on the left, the goals on
+ * the right and a coach over the board. Only the card the coach asks for can be played.
+ */
+export type TutorialSlots = {
+  readonly left: ReactNode;
+  readonly right: ReactNode;
+  readonly coach: ReactNode;
+  /** The card the coach asks for; null while the coach is talking (no card can be played). */
+  readonly requiredKind: CardKind | null;
+  readonly statePanel: boolean;
+  readonly onLeave: () => void;
+};
+
 /** ui-spec §7 game screen. */
-export function GameScreen() {
+export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const navigate = useNavigate();
   const room = useGame((s) => s.room);
   const view = useGame((s) => s.view);
@@ -107,7 +121,8 @@ export function GameScreen() {
   const hand = useMemo<readonly Card[]>(() => (you && view?.hands[you]) || [], [you, view]);
   const selected = hand.find((c) => c.id === selectedId) ?? null;
   const myTurn = !!view && view.phase === 'PLAYING' && view.turn === you;
-  const canPlay = myTurn && selected !== null;
+  const canPlay =
+    myTurn && selected !== null && (!tutorial || selected.kind === tutorial.requiredKind);
 
   const rows = useMemo(
     () => (view ? buildLog(view.log, view.config.mode, logGameMs ?? []) : []),
@@ -153,6 +168,10 @@ export function GameScreen() {
   });
 
   const leave = () => {
+    if (tutorial) {
+      tutorial.onLeave();
+      return;
+    }
     send({ type: 'LEAVE' });
     leftRoom();
     navigate('/lobby');
@@ -219,18 +238,22 @@ export function GameScreen() {
           </button>
           <FullscreenButton />
         </div>
-        <Clocks
-          gameMs={gameMs}
-          turnMs={view.phase === 'PLAYING' ? turnMs : null}
-          turnTotalMs={view.config.turnTimerMs}
-          deckCount={view.deckCount}
-        />
+        {!tutorial && (
+          <Clocks
+            gameMs={gameMs}
+            turnMs={view.phase === 'PLAYING' ? turnMs : null}
+            turnTotalMs={view.config.turnTimerMs}
+            deckCount={view.deckCount}
+          />
+        )}
 
         <div className="game-left">
-          {sides.map((s) => (
-            <TeamPanel key={s} side={s} mode={mode} room={room} view={view} you={you} />
-          ))}
-          <GateReference focus={selected?.kind ?? null} />
+          {tutorial
+            ? tutorial.left
+            : sides.map((s) => (
+                <TeamPanel key={s} side={s} mode={mode} room={room} view={view} you={you} />
+              ))}
+          {!tutorial && <GateReference focus={selected?.kind ?? null} />}
         </div>
 
         <div className="game-board" data-board={use3D ? '3D' : '2D'}>
@@ -292,11 +315,14 @@ export function GameScreen() {
           <div className={`game-hand${myTurn ? ' is-my-turn' : ''}`} role="group" aria-label="Hand">
             {hand.map((c, i) => {
               const isSel = c.id === selected?.id;
+              const coached = !!tutorial && c.kind === tutorial.requiredKind;
               return (
                 <GateCard
                   key={c.id}
                   kind={c.kind}
                   selected={isSel}
+                  disabled={!!tutorial && !coached}
+                  className={coached ? 'is-coached' : undefined}
                   previewLine={isSel ? preview?.line : null}
                   previewNote={isSel ? preview?.note : null}
                   onSelect={() => setSelectedId(isSel ? null : c.id)}
@@ -330,9 +356,10 @@ export function GameScreen() {
         )}
         {!you && <p className="game-spectating caption">{en.game.spectating}</p>}
 
-        <AnimatedStatePanel player={player} view={view} />
+        {(!tutorial || tutorial.statePanel) && <AnimatedStatePanel player={player} view={view} />}
 
-        <ActionLog rows={rows} room={room} />
+        {tutorial ? tutorial.right : <ActionLog rows={rows} room={room} />}
+        {tutorial?.coach}
 
         {team && you && mySide && <TeamChat side={mySide} />}
       </Stage>

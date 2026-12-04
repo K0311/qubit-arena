@@ -20,10 +20,10 @@ export const DEFAULT_DECK_COUNTS: DeckCounts = {
   Y: 9,
   Z: 7,
   S: 7,
-  SX: 12,
+  SX: 8,
   I: 3,
-  MEASURE: 3,
-  CNOT: 3,
+  MEASURE: 5,
+  CNOT: 5,
 };
 
 export const deckSize = (counts: DeckCounts): number =>
