@@ -159,6 +159,7 @@ describe('server → client messages (architecture.md §5)', () => {
       { type: 'ROOM_STATE', stateVersion: 3, room, you: { seat: 'SPECTATOR', host: false } },
     ],
     ['CHAT', { type: 'CHAT', from: 'P2', name: 'Bo', text: 'measure now', at: 1_700_000_000_000 }],
+    ['EMOTE', { type: 'EMOTE', from: 'P2', emote: 'NICE', at: 1_700_000_000_000 }],
     ['ERROR (engine code)', { type: 'ERROR', code: 'NOT_YOUR_TURN', message: "it is P3's turn" }],
     ['ERROR (protocol code)', { type: 'ERROR', code: 'ROOM_NOT_FOUND', message: 'no such room' }],
     ['PONG', { type: 'PONG', t: 123 }],

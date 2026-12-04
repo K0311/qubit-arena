@@ -32,6 +32,7 @@ import { useAnimationPlayer } from '../../lib/anim/use-animation';
 import { useGameSounds } from '../../lib/sound/use-sound';
 import { AnimatedBoard2D, AnimatedStatePanel, CardFly, Dice } from './anim-hud';
 import { ImpactFx } from './impact-fx';
+import { EmotePicker } from './emotes';
 import { TeamChat } from './team-chat';
 import { Banner, Clocks, Scoreboard, TurnBar, TurnToast } from './hud';
 import { GateReference, TeamPanel } from './side-panels';
@@ -241,6 +242,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
           >
             ?
           </button>
+          {you && !tutorial && <EmotePicker />}
           <FullscreenButton />
         </div>
         {!tutorial && (

@@ -94,6 +94,10 @@ export class Synth {
       case 'click':
         v.tone({ t, freq: 1800, dur: 0.035, gain: 0.12, type: 'triangle', glide: 1200 });
         break;
+      case 'pop':
+        // An emote bubble: a quick upward blip.
+        v.tone({ t, freq: 520, dur: 0.12, gain: 0.16, type: 'sine', glide: 1040 });
+        break;
       case 'whoosh':
         v.noise({ t, dur: 0.32, gain: 0.22, from: 600, to: 3200, q: 1.2 });
         break;

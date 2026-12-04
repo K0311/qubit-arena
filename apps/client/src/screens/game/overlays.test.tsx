@@ -169,6 +169,16 @@ describe('Result overlay (ui-spec §10)', () => {
     expect(screen.queryByText('Take the learning check →')).toBeNull();
   });
 
+  it('ends with what this game taught, counted from the log (post-game insights)', () => {
+    const s = finished();
+    push(s, 'P1', true);
+    renderGame();
+    const box = screen.getByTestId('result-insights');
+    const items = box.querySelectorAll('[data-insight]');
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.length).toBeLessThanOrEqual(3);
+  });
+
   it('the last reveal keeps the challenge points although the game is over', () => {
     const s = finished();
     push(s, 'P1', true);
@@ -215,6 +225,34 @@ describe('state panel (ui-spec §7.4)', () => {
     expect(screen.getByTestId('state-psi').textContent).toBe('|ψ⟩ = (|00⟩ + |11⟩) / √2');
     expect(screen.getByTestId('state-fog-indicator').getAttribute('data-fog')).toBe('true');
     expect(screen.getAllByText('50 %')).toHaveLength(2);
+  });
+});
+
+describe('quick emotes (rules.md §9)', () => {
+  it('a player picks an emote, the server echoes it, and a bubble shows by the sender', () => {
+    const solo = createGame(defaultConfig('SOLO'), mulberry32(5)).state;
+    push(solo, 'P1', true);
+    renderGame();
+    fireEvent.click(screen.getByTestId('emote-open'));
+    fireEvent.click(screen.getByTestId('emote-GG'));
+    expect(send).toHaveBeenCalledWith({ type: 'EMOTE', emote: 'GG' });
+    // The picker closes after one pick.
+    expect(screen.queryByTestId('emote-GG')).toBeNull();
+    act(() => {
+      useGame.getState().receive({ type: 'EMOTE', from: 'P2', emote: 'WOW', at: 1 });
+    });
+    expect(screen.getByTestId('emote-bubble-P2').textContent).toContain('Wow!');
+  });
+
+  it('spectators can see emotes but get no picker', () => {
+    const solo = createGame(defaultConfig('SOLO'), mulberry32(5)).state;
+    push(solo, 'SPECTATOR', true);
+    renderGame();
+    expect(screen.queryByTestId('emote-open')).toBeNull();
+    act(() => {
+      useGame.getState().receive({ type: 'EMOTE', from: 'P1', emote: 'HELLO', at: 1 });
+    });
+    expect(screen.getByTestId('emote-bubble-P1').textContent).toContain('Hi!');
   });
 });
 

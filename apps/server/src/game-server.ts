@@ -18,6 +18,7 @@ import {
   parseClientMessage,
   PROTOCOL_VERSION,
   type ClientMessage,
+  type Emote,
   type ErrorCode,
   type RoomSettings,
   type ServerMessage,
@@ -50,6 +51,8 @@ export const BOT_DELAY_MS = 30_000;
  * (about 2.4 s: Measure, or a CNOT into the fog), so people see the last move land first.
  */
 export const BOT_THINK_MS = 2_500;
+/** Bot greetings wait until the opening roll has played on screen. */
+export const BOT_EMOTE_MS = 1_500;
 
 type Failure = { code: ErrorCode; message: string };
 const fail = (code: ErrorCode, message: string): Failure => ({ code, message });
@@ -241,6 +244,8 @@ export class GameServer {
         }));
       case 'CHAT':
         return this.chat(session, msg.text);
+      case 'EMOTE':
+        return this.emote(session, msg.emote);
       case 'LIST_ROOMS': {
         const rooms = [...this.rooms.values()]
           .filter((r) => r.visibility === 'PUBLIC' && r.status !== 'FINISHED')
@@ -431,6 +436,39 @@ export class GameServer {
     }
   }
 
+  private emote(session: Session, emote: Emote): Failure | void {
+    const room = session.room;
+    const from = room?.seatOf(session);
+    if (!room || !from) return fail('NOT_SEATED', 'only players can send emotes');
+    // Same bucket as chat: one flood limit for everything people type or click to talk.
+    if (!this.limiter(session).chat.take(this.scheduler.now())) {
+      return fail('RATE_LIMITED', 'too many emotes');
+    }
+    this.broadcastEmote(room, from, emote);
+  }
+
+  /** rules.md §9: emotes are a fixed set, so unlike chat everyone in the room may see them. */
+  private broadcastEmote(room: Room, from: PlayerId, emote: Emote): void {
+    const msg: ServerMessage = { type: 'EMOTE', from, emote, at: this.scheduler.now() };
+    for (const s of room.members()) this.send(s, msg);
+  }
+
+  /**
+   * Bot Arena bots greet and say GG, so a game against bots feels like one against people.
+   * Only bots the host added: a bot standing in for a dropped player does not speak for them.
+   * Tutorial bots stay quiet so nothing talks over the coach.
+   */
+  private botsEmote(room: Room, emote: Emote): void {
+    if (room.tutorial !== null) return;
+    const bots = [...room.seats].filter(([, seat]) => seat?.addedBot).map(([p]) => p);
+    if (bots.length === 0) return;
+    this.scheduler.set(() => {
+      // The room may have closed or started over in the meantime.
+      if (this.rooms.get(room.code) !== room) return;
+      for (const p of bots) this.broadcastEmote(room, p, emote);
+    }, BOT_EMOTE_MS);
+  }
+
   // ---- rooms -----------------------------------------------------------------------------
 
   private newRoom(
@@ -619,6 +657,7 @@ export class GameServer {
     this.resetTurnTimer(room, events);
     this.pushGame(room, events);
     this.scheduleBot(room);
+    this.botsEmote(room, 'HELLO');
   }
 
   private act(session: Session, build: (player: PlayerId) => Action): Failure | void {
@@ -641,6 +680,7 @@ export class GameServer {
     this.pushGame(room, res.events);
     if (res.state.phase === 'FINISHED') {
       room.status = 'FINISHED';
+      this.botsEmote(room, 'GG');
       if (room.isEmpty()) {
         this.closeRoom(room);
         return;

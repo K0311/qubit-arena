@@ -5,6 +5,7 @@ import type { Room } from '@qa/protocol';
 import { Button } from '../../components/ui/button';
 import { en } from '../../i18n/en';
 import { minutesSeconds } from '../../lib/format';
+import { gameInsights } from '../../lib/insights';
 import { matchStats } from '../../lib/match-stats';
 import { send } from '../../net/connection';
 import { useGame, type GameViewData } from '../../state/store';
@@ -18,6 +19,10 @@ export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }
   const leftRoom = useGame((s) => s.leftRoom);
   const logGameMs = useGame((s) => s.clocks?.logGameMs);
   const stats = useMemo(() => matchStats(view.log, logGameMs ?? []), [view.log, logGameMs]);
+  const insights = useMemo(
+    () => gameInsights(view.log, view.config.mode, view.viewer),
+    [view.log, view.config.mode, view.viewer],
+  );
   const t = en.result;
   const winner = view.winner ?? 'DRAW';
   const you = view.viewer === 'SPECTATOR' ? null : view.viewer;
@@ -124,6 +129,23 @@ export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }
             </dd>
           </div>
         </dl>
+
+        <section className="result__insights" aria-label={t.insights} data-testid="result-insights">
+          <h3 className="caption">{t.insights}</h3>
+          <ul>
+            {insights.map((i) => (
+              <li key={i.id} data-insight={i.id}>
+                <span className="result__insight-icon" aria-hidden="true">
+                  {i.icon}
+                </span>
+                <div>
+                  <b>{i.title}</b>
+                  <p>{i.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <div className="result__actions">
           {you && (
