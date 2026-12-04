@@ -80,7 +80,7 @@
 - [x] P-5.1 3D board
 - [x] P-5.2 Bloch spheres + animation
 - [x] P-5.3 Tutorial 5 บท + T-E-06
-- [ ] P-7.0 Feature freeze checklist (ดู claude-code-prompts.md)
+- [x] P-7.0 Feature freeze checklist → `docs/report/mvp-checklist.md` (MVP ครบ; เหลือ deploy, e2e ใน CI, nightly sim, playtest)
 
 **ผ่านเมื่อ:** ฟีเจอร์ MVP ครบตาม `docs/project-overview.md` §4
 
