@@ -115,7 +115,7 @@ Default deck: **55 cards**. All counts are configurable in room settings.
 
 | Card | H | X | Y | Z | S | √X | I | Measure | CNOT | Total |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Count | 7 | 4 | 9 | 7 | 7 | 12 | 3 | 3 | 3 | **55** |
+| Count | 7 | 4 | 9 | 7 | 7 | 8 | 3 | 5 | 5 | **55** |
 
 ---
 
@@ -302,3 +302,5 @@ Local hot-seat play, replays, mobile apps. Sound and music are optional and adde
 Decided on 10 Nov 2026: opening roll in both modes (higher roll plays first, tie re-rolls); Solo uses the same target score (7) and time limit (15 min) as Team; Team order P1 → P3 → P2 → P4.
 
 Decided on 12 Nov 2026: in the Quantum Challenge a bot answers for its side only when that side has no connected human player.
+
+Decided on 4 Dec 2026: default deck √X 8, Measure 5, CNOT 5 (was 12, 3, 3; still 55 cards) so the ball leaves the fog sooner (docs/proposals/deck-fog-length.md).

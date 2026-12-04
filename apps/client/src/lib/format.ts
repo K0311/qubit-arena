@@ -33,7 +33,7 @@ export function minutesSeconds(ms: number): string {
 
 export const seconds = (ms: number): string => `${Math.round(ms / 1000)} s`;
 
-/** "55 cards (H7 X4 Y9 Z7 S7 √X12 I3 M3 CNOT3)" as in ui-spec §6. */
+/** "55 cards (H7 X4 Y9 Z7 S7 √X8 I3 M5 CNOT5)" as in ui-spec §6. */
 export function deckSummary(counts: DeckCounts | Readonly<Record<string, number>>): string {
   const parts = CARD_KINDS.map((k) => `${CARD_LABEL[k]}${counts[k] ?? 0}`);
   const total = CARD_KINDS.reduce((sum, k) => sum + (counts[k] ?? 0), 0);

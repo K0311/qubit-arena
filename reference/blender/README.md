@@ -17,6 +17,6 @@ Where it differs from [docs/rules.md](../../docs/rules.md), **rules.md wins** (t
 | Borrow card in Team mode, no CNOT | CNOT + partner qubit + fog, no Borrow |
 | d6 winner kicks off; the other side plays first | d6 winner plays the first card (rules.md §5) |
 | Solo: no target / time limit by default | Solo and Team: 7 points / 15 minutes |
-| 52-card Solo deck | 55 cards in both modes (incl. 3 CNOT) |
+| 52-card Solo deck | 55 cards in both modes (incl. 5 CNOT since Dec 2026) |
 
 To open it: Blender 4.5+ → Scripting → open the file → Run Script, then use the "Qubit Touchdown" side panel.

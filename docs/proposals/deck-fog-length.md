@@ -1,7 +1,7 @@
 # Proposal: more Measure and CNOT cards, so the fog ends sooner
 
-**Status: PROPOSED — needs team approval.** The default deck in rules.md §3.5 is unchanged. Rooms can already set
-their own card counts (rules.md §3.5), so the team can try these decks in real games before deciding.
+**Status: ACCEPTED on 4 Dec 2026.** rules.md §3.5 and `DEFAULT_DECK_COUNTS` now use M5 C5 √X8. The tables
+below are the evidence for the change; "current" means the old deck.
 
 ## 1. Problem
 
