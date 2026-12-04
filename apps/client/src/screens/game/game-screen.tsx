@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
   type ReactNode,
+  useRef,
 } from 'react';
 import { useNavigate } from 'react-router';
 import { sideOf, type Card, type CardKind, type PlayerId, type Side } from '@qa/engine';
@@ -28,7 +29,9 @@ import { ActionLog } from './action-log';
 import { ChallengeOverlay, useChallengeReveal } from './challenge-overlay';
 import { ResultOverlay } from './result-overlay';
 import { useAnimationPlayer } from '../../lib/anim/use-animation';
+import { useGameSounds } from '../../lib/sound/use-sound';
 import { AnimatedBoard2D, AnimatedStatePanel, CardFly, Dice } from './anim-hud';
+import { ImpactFx } from './impact-fx';
 import { TeamChat } from './team-chat';
 import { Banner, Clocks, Scoreboard, TurnBar, TurnToast } from './hud';
 import { GateReference, TeamPanel } from './side-panels';
@@ -123,6 +126,8 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const myTurn = !!view && view.phase === 'PLAYING' && view.turn === you;
   const canPlay =
     myTurn && selected !== null && (!tutorial || selected.kind === tutorial.requiredKind);
+  const boardRef = useRef<HTMLDivElement>(null);
+  useGameSounds({ player, view, mySide, myTurn, turnMs: tutorial ? null : turnMs });
 
   const rows = useMemo(
     () => (view ? buildLog(view.log, view.config.mode, logGameMs ?? []) : []),
@@ -256,7 +261,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
           {!tutorial && <GateReference focus={selected?.kind ?? null} />}
         </div>
 
-        <div className="game-board" data-board={use3D ? '3D' : '2D'}>
+        <div className="game-board" data-board={use3D ? '3D' : '2D'} ref={boardRef}>
           {use3D ? (
             <>
               <Suspense fallback={board2d}>
@@ -298,6 +303,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
             board2d
           )}
           <Dice player={player} view={view} />
+          <ImpactFx player={player} reduce={reduceMotion} boardRef={boardRef} />
         </div>
         <CardFly view={view} you={you} speed={settings.speed} reduce={reduceMotion} sides={sides} />
 

@@ -91,4 +91,38 @@ describe('animation player (visual-design §4: a queue of animations from events
     expect(p.busy(10)).toBe(false);
     expect(p.frame(10)).toMatchObject({ to: 'ZERO' });
   });
+
+  it('tells listeners when each step really starts, with its duration (sound and effects)', () => {
+    const p = new AnimationPlayer({ speed: 1, reduce: false });
+    const started: { kind: string; at: number; dur: number }[] = [];
+    let now = 0;
+    const off = p.onStart((step, dur) => started.push({ kind: step.kind, at: now, dur }));
+    p.sync(kick, 'SOLO', 'ZERO', kickoffState('ZERO'), now);
+    // History shown as it is: nothing starts.
+    expect(started).toEqual([]);
+    const log = moves.slice(0, 3);
+    p.sync(log, 'SOLO', 'ZERO', at(log), now);
+    // Another step waits, so this one plays at catch-up speed (1000 / 1.6).
+    expect(started).toEqual([{ kind: 'hop', at: 0, dur: 625 }]);
+    now = 700;
+    p.frame(now);
+    expect(started).toHaveLength(2);
+    expect(started[1]!.kind).toBe('hop');
+    // Asking again for the same step does not repeat it.
+    p.frame(750);
+    expect(started).toHaveLength(2);
+    off();
+    const more = moves.slice(0, 4);
+    p.sync(more, 'SOLO', 'ONE', at(more), 5000);
+    expect(started).toHaveLength(2);
+  });
+
+  it('steps skipped to catch up never start, so they make no sound', () => {
+    const p = new AnimationPlayer({ speed: 1, reduce: false });
+    const kinds: string[] = [];
+    p.onStart((step) => kinds.push(step.kind));
+    p.sync(kick, 'SOLO', 'ZERO', kickoffState('ZERO'), 0);
+    p.sync(moves, 'SOLO', 'ONE', at(moves), 0);
+    expect(kinds).toEqual(['hop']);
+  });
 });

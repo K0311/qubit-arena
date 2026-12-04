@@ -14,6 +14,11 @@ export type Settings = {
   /** Animation speed multiplier. */
   speed: 0.5 | 1 | 2;
   ball: 'football' | 'heart' | 'star';
+  /** P-6.3 sound effects and background music. */
+  sfx: boolean;
+  music: boolean;
+  /** Master volume, 0–100 %. */
+  volume: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -26,6 +31,10 @@ export const DEFAULT_SETTINGS: Settings = {
   tips: true,
   speed: 1,
   ball: 'football',
+  sfx: true,
+  music: true,
+  // P-6.3: default volume low.
+  volume: 40,
 };
 
 const KEY = 'qa.settings';
@@ -57,6 +66,9 @@ export const useSettings = create<Store>()((set, get) => ({
       tips: s.tips,
       speed: s.speed,
       ball: s.ball,
+      sfx: s.sfx,
+      music: s.music,
+      volume: s.volume,
     };
     try {
       localStorage.setItem(KEY, JSON.stringify(values));
