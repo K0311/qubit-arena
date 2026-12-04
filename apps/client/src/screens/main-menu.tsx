@@ -97,7 +97,11 @@ export function MainMenu() {
             <Button data-testid="menu-play" onClick={() => navigate('/play')}>
               {en.menu.play}
             </Button>
-            <Button variant="secondary" onClick={() => navigate('/tutorial')}>
+            <Button
+              variant="secondary"
+              data-testid="menu-tutorial"
+              onClick={() => navigate('/tutorial')}
+            >
               {en.menu.tutorial}
             </Button>
             <Button variant="secondary" onClick={() => navigate('/settings')}>

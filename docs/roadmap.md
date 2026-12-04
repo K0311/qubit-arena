@@ -79,7 +79,7 @@
 
 - [x] P-5.1 3D board
 - [x] P-5.2 Bloch spheres + animation
-- [ ] P-5.3 Tutorial 5 บท + T-E-06
+- [x] P-5.3 Tutorial 5 บท + T-E-06
 - [ ] P-7.0 Feature freeze checklist (ดู claude-code-prompts.md)
 
 **ผ่านเมื่อ:** ฟีเจอร์ MVP ครบตาม `docs/project-overview.md` §4
