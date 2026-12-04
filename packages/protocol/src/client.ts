@@ -3,6 +3,7 @@ import {
   botLevelSchema,
   cardKindSchema,
   chatTextSchema,
+  emoteSchema,
   modeSchema,
   playerNameSchema,
   roomCodeSchema,
@@ -80,6 +81,7 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('START_GAME') }),
   z.strictObject({ type: z.literal('PLAY_CARD'), cardId: z.number().int().positive() }),
   z.strictObject({ type: z.literal('CHAT'), text: chatTextSchema }),
+  z.strictObject({ type: z.literal('EMOTE'), emote: emoteSchema }),
   z.strictObject({
     type: z.literal('CHALLENGE_ANSWER'),
     questionId: z.string().min(1).max(64),

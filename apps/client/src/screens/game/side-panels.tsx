@@ -13,6 +13,7 @@ import { GateTag, effectText } from '../../components/cards/gate-card';
 import { PlayerChip } from '../../components/ui/player-chip';
 import { en } from '../../i18n/en';
 import type { GameViewData } from '../../state/store';
+import { EmoteBubble } from './emotes';
 
 type TeamPanelProps = {
   side: Side;
@@ -57,6 +58,7 @@ export function TeamPanel({ side, mode, room, view, you }: TeamPanelProps) {
               bot={info?.bot ?? false}
               connected={info?.connected ?? true}
             />
+            <EmoteBubble seat={p} />
             {mateHand && (
               <div className="game-team__mate" aria-label={en.game.mateHand}>
                 {mateHand.map((c) => (

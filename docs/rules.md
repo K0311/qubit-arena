@@ -261,6 +261,7 @@ The result screen shows the winner, the final score and the reason the game ende
 | Deck order, RNG seed, upcoming quiz questions | **Nobody** — server only |
 | Football state, partner state, score, clocks, action log | Everyone, including spectators |
 | Team chat | Only that team |
+| Quick emotes (fixed set: Hi!, GG, Nice!, Wow!, Oops, Hmm…; no free text) | Everyone in the room, including spectators. Only seated players can send them. |
 
 ---
 

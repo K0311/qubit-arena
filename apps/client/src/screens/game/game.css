@@ -169,8 +169,8 @@
 }
 
 .game-actions {
-  /* Leave, ?, full screen; ends before the clocks panel at x 1530. */
-  left: 1322px;
+  /* Leave, emotes, ?, full screen; ends before the clocks panel at x 1530. */
+  left: 1268px;
   top: 46px;
   display: flex;
   align-items: center;
@@ -264,6 +264,7 @@
   min-height: 120px;
 }
 .game-team__seat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -933,4 +934,95 @@ html[data-motion='reduce'] .game-board[class*='is-shaking'],
 html[data-motion='reduce'] .impact-burst {
   animation: none;
   display: none;
+}
+
+/* Quick emotes (rules.md §9). The picker drops below its button; the bubble sits by the
+   sender's chip and points at it. */
+.emote-picker {
+  position: relative;
+}
+.emote-picker .game-help span {
+  font-size: 22px;
+  line-height: 1;
+}
+.emote-picker__menu {
+  position: absolute;
+  top: 54px;
+  right: -60px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 300px;
+  padding: 10px;
+  animation: pop-in 160ms ease-out;
+}
+.emote-picker__menu button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--text-primary, #fff);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background 120ms ease;
+}
+.emote-picker__menu button:hover,
+.emote-picker__menu button:focus-visible {
+  background: rgb(255 255 255 / 0.12);
+  transform: translateY(-2px);
+}
+.emote-picker__face {
+  font-size: 26px;
+}
+.emote-bubble {
+  position: absolute;
+  right: 6px;
+  top: -14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: #fff;
+  color: #0b1230;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  animation: emote-in 2800ms ease-out forwards;
+}
+.emote-bubble__face {
+  font-size: 22px;
+}
+@keyframes emote-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  8% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  14% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+html[data-motion='reduce'] .emote-bubble {
+  animation: none;
 }

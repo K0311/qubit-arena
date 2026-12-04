@@ -40,6 +40,8 @@ const VALID: readonly ClientMessage[] = [
   { type: 'UPDATE_SETTINGS', settings: { botLevel: 'NORMAL' } },
   { type: 'TUTORIAL', lesson: 1, playerName: 'Ann' },
   { type: 'TUTORIAL', lesson: 5, playerName: 'Bo' },
+  { type: 'EMOTE', emote: 'GG' },
+  { type: 'EMOTE', emote: 'WOW' },
 ];
 
 const reject = (raw: unknown) => {
@@ -51,8 +53,8 @@ const reject = (raw: unknown) => {
 describe('client → server messages (architecture.md §5)', () => {
   it('covers every client message type', () => {
     // The 10 in architecture.md §5 plus READY, LIST_ROOMS, UPDATE_SETTINGS, REMATCH and the
-    // Bot Arena messages ADD_BOT, REMOVE_BOT and BOT_GAME, and TUTORIAL (P-5.3).
-    expect(new Set(VALID.map((m) => m.type)).size).toBe(18);
+    // Bot Arena messages ADD_BOT, REMOVE_BOT and BOT_GAME, TUTORIAL (P-5.3) and EMOTE.
+    expect(new Set(VALID.map((m) => m.type)).size).toBe(19);
   });
 
   it.each(VALID.map((m) => [m.type, m] as const))('accepts a valid %s', (_, msg) => {
@@ -98,6 +100,9 @@ describe('client → server messages (architecture.md §5)', () => {
     reject({ type: 'TUTORIAL', lesson: 6, playerName: 'x' });
     reject({ type: 'TUTORIAL', lesson: 1.5, playerName: 'x' });
     reject({ type: 'TUTORIAL', lesson: 2 });
+    // Emotes are a fixed set, never free text: opponents see them (rules.md §9).
+    reject({ type: 'EMOTE', emote: 'hello there' });
+    reject({ type: 'EMOTE' });
     reject({ type: 'UPDATE_SETTINGS', settings: { botLevel: 'HARD' } });
   });
 

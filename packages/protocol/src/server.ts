@@ -5,6 +5,7 @@ import {
   botLevelSchema,
   cardKindSchema,
   chatTextSchema,
+  emoteSchema,
   count,
   endReasonSchema,
   kickoffPositionSchema,
@@ -224,6 +225,7 @@ export const serverMessageSchema = z.discriminatedUnion('type', [
     text: chatTextSchema,
     at: count,
   }),
+  z.strictObject({ type: z.literal('EMOTE'), from: seatSchema, emote: emoteSchema, at: count }),
   z.strictObject({
     type: z.literal('ERROR'),
     code: errorCodeSchema,

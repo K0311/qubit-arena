@@ -194,6 +194,7 @@ Layout (1920 × 1080, fits on one screen at 1280 × 720 too): **Blue team · VS 
 | Scoreboard | x 30, y 20, 360 × 96 | Per side: name, end zone and score ("BLUE (+ endzone) 3"), "TARGET 7" in gold. |
 | Turn bar | centred, y 34 | Pills in turn order. Active pill: full team colour, gold border + glow, text "P1 · YOUR TURN" when it is you. Others at 35 % opacity. Solo: `P1 → P2`. |
 | Banner | centred under the turn bar | The event banners of visual-design §4 (e.g. `H: |0⟩ → |+⟩`, `TOUCHDOWN!`, `CNOT: ball enters the fog`). |
+| Emotes | 44 px circle 😊 left of "?" (players only, not in the tutorial) | Opens 6 quick emotes (Hi!, GG, Nice!, Wow!, Oops, Hmm…; rules.md §9). A bubble shows by the sender's chip for about 3 s with a soft pop. Bot Arena bots say Hi! at the start and GG at the end. Test ids `emote-open`, `emote-{HELLO…}`, `emote-bubble-{seat}`. |
 | Help | 44 px circle "?" left of the clocks | Opens the gate reference / rules summary as a drawer. |
 | Full screen | 44 px circle with a corner-brackets icon, right of "?" | Toggles browser full screen (Fullscreen API) so the 16:9 stage fills the display; the **F** key does the same (not while typing in chat); Esc leaves. Hidden where the browser has no Fullscreen API (iPhone Safari). |
 | Clocks | x 1530, y 20, 360 × 96 | GAME `mm:ss` (match timer counting down), TURN `0:47` in gold with a shrinking bar; under 10 s the turn clock turns red and pulses. Draw-pile count. |
@@ -319,6 +320,7 @@ Adapted from the right half of `ref-06`.
 * Small "VICTORY" / "DEFEAT" / "DRAW" (from your side's view), then **"BLUE TEAM WINS"** (or RED / "DRAW") in Display with the team colour, the final score `7 : 5`, trophy or football illustration.
 * **Reason** pill: "Reached the target score (7)", "Time's up", "All cards played", or "Quantum Challenge 3 : 2" (rules.md §8: the result screen must show the reason). A muted line under the pill says why that decides the winner, e.g. "Tied on points, so the Quantum Challenge decided it.", so a 0 : 0 win does not look like a bug. Scores use Exo 2 tabular figures (Orbitron's zero is slashed).
 * Player stats table: seat chip, touchdowns, cards played, Measure, CNOT. Match summary: turns, entanglements, failed punts, longest time in fog.
+* **What this game showed** (`result-insights`): up to 3 cards, most important first, each a quantum idea this game actually showed, with its count from the event log: entanglement (CNOT into the fog), one measurement collapsing both qubits, CNOT undoing itself, measurement picking 0 or 1 (with the results), superposition from H, failed punt, a hidden phase (Z or S on |0⟩/|1⟩). A player sees their own team's cards (the fog counts for everyone); a spectator sees the whole game. With nothing to show, a tip to try CNOT.
 * Buttons: **Play Again** (same room, rematch vote), **Main Menu**, and — only while the user study is running — **Take the learning check →**.
 * Background: the 3D board, grown to the whole screen, in the low cinematic camera; the HUD fades out (2D board: the dimmed game screen).
 

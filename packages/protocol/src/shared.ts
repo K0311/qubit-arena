@@ -27,4 +27,12 @@ export const roomNameSchema = z.string().trim().min(1).max(40);
 export const roomCodeSchema = z.string().regex(/^[A-Z0-9]{2,6}(-[A-Z0-9]{2,6})?$/);
 export const chatTextSchema = z.string().trim().min(1).max(200);
 
+/**
+ * Quick emotes, seen by everyone in the room (rules.md §9). A fixed list, never free text, so
+ * they cannot carry hand information to the other team.
+ */
+export const EMOTES = ['HELLO', 'GG', 'NICE', 'WOW', 'OOPS', 'THINKING'] as const;
+export const emoteSchema = z.enum(EMOTES);
+export type Emote = z.infer<typeof emoteSchema>;
+
 export const sideRecord = <T extends z.ZodType>(value: T) => z.record(sideSchema, value);

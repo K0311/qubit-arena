@@ -373,7 +373,9 @@
 }
 
 .result {
-  width: min(760px, 100%);
+  width: min(960px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -479,6 +481,54 @@
 .result__summary dd {
   margin: 2px 0 0;
   font-size: 24px;
+}
+/* Post-game insights: what this game showed about quantum mechanics, one card per moment. */
+.result__insights {
+  width: 100%;
+  text-align: left;
+}
+.result__insights h3 {
+  margin: 4px 0 8px;
+  text-align: center;
+  color: var(--accent-cyan);
+}
+.result__insights ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.result__insights li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgb(127 178 255 / 0.25);
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgb(40 60 140 / 0.35), rgb(6 10 34 / 0.55));
+  animation: fade-in 400ms ease-out both;
+}
+.result__insights li:nth-child(2) {
+  animation-delay: 120ms;
+}
+.result__insights li:nth-child(3) {
+  animation-delay: 240ms;
+}
+.result__insights b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+.result__insights p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.result__insight-icon {
+  font-size: 24px;
+  line-height: 1;
 }
 .result__actions {
   display: flex;

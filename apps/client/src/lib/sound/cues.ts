@@ -18,7 +18,8 @@ export type SoundName =
   | 'win'
   | 'lose'
   | 'draw'
-  | 'click';
+  | 'click'
+  | 'pop';
 
 export type Cue = { sound: SoundName; atMs: number; note?: Position };
 
