@@ -57,18 +57,18 @@ board already lights up the move preview when the card is selected).
 
 ## 3. Open items before the freeze (15 Feb 2027)
 
-None of these is a missing MVP feature. Proposed GitHub issues, one per item:
+None of these is a missing MVP feature. Each item has a GitHub issue:
 
-| # | Item | Why it matters | Owner (suggested) |
-|---|---|---|---|
-| 1 | **P-6.2 deploy beta** (Docker Compose + HTTPS URL) | The user study needs a URL. Hosting is being asked of the advisor. | Server |
-| 2 | **Run Playwright e2e in CI** | `ci.yml` runs lint, format, typecheck, unit tests and build, but not e2e, so a UI break can merge. | Any |
-| 3 | **Nightly 10,000-game simulation** (test-plan SE-5) | Only 500 games run per PR; the 10,000 run is manual. | Engine |
-| 4 | **Team playtest: 3 games (Solo 1, Team 2)**, notes as issues (roadmap phase 4) | Not done yet; finds confusing UI before the user study. | Everyone |
-| 5 | **Confirm the three [OPEN] rules** (rules.md §13: timeout penalty none, first team answer counts, bot after 30 s) | Defaults are in use; the report should say they were decided. | Team |
-| 6 | **Decide the 3-qubit Team proposal** (`docs/proposals/team-three-qubits.md`) | If accepted it must land before the freeze; otherwise mark it as future work. | Team |
-| 7 | **Update Canva slides and GDD** to the new deck (√X 8, Measure 5, CNOT 5) | Docs outside the repo still show 12 / 3 / 3. | Presenter |
-| 8 | *(optional)* Tutorial coach pointer to the target dome (ui-spec §11) | Small UI gap; the move preview already shows the target. | Client |
+| # | Item | Why it matters | Owner (suggested) | Issue |
+|---|---|---|---|---|
+| 1 | **P-6.2 deploy beta** (Docker Compose + HTTPS URL) | The user study needs a URL. Hosting is being asked of the advisor. | Server | #40 |
+| 2 | **Run Playwright e2e in CI** | `ci.yml` runs lint, format, typecheck, unit tests and build, but not e2e, so a UI break can merge. | Any | #41 |
+| 3 | **Nightly 10,000-game simulation** (test-plan SE-5) | Only 500 games run per PR; the 10,000 run is manual. | Engine | #42 |
+| 4 | **Team playtest: 3 games (Solo 1, Team 2)**, notes as issues (roadmap phase 4) | Not done yet; finds confusing UI before the user study. | Everyone | #43 |
+| 5 | **Confirm the three [OPEN] rules** (rules.md §13: timeout penalty none, first team answer counts, bot after 30 s) | Defaults are in use; the report should say they were decided. | Team | #44 |
+| 6 | **Decide the 3-qubit Team proposal** (`docs/proposals/team-three-qubits.md`) | If accepted it must land before the freeze; otherwise mark it as future work. | Team | #45 |
+| 7 | **Update Canva slides and GDD** to the new deck (√X 8, Measure 5, CNOT 5) | Docs outside the repo still show 12 / 3 / 3. | Presenter | #46 |
+| 8 | *(optional)* Tutorial coach pointer to the target dome (ui-spec §11) | Small UI gap; the move preview already shows the target. | Client | #47 |
 
 After the freeze (phase 7, already planned): P-7.1 test report, P-7.2 soak test, P-7.3 study pages,
 P-7.4 CSV export. P-6.1 accounts and ranking is optional (phase 6) and not part of the MVP.
