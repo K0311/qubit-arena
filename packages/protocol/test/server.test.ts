@@ -81,6 +81,30 @@ describe('server → client messages (architecture.md §5)', () => {
     expect(sawChallenge).toBe(true);
   });
 
+  describe('Team three-qubit view (rules.md §4)', () => {
+    const team = viewFor(createGame(defaultConfig('TEAM'), mulberry32(7)).state, 'P1');
+    const solo = viewFor(createGame(defaultConfig('SOLO'), mulberry32(7)).state, 'P1');
+    const msg = (view: unknown) => ({ type: 'GAME_VIEW', stateVersion: 1, clocks, view });
+    const clocks = { gameMs: 0, turnMs: null, logGameMs: [] };
+
+    it('Team carries 8 amplitudes and both partners; Solo 4 and none', () => {
+      expect(team.qubits).toHaveLength(8);
+      expect(team.partners).toEqual({ BLUE: 'PLUS', RED: 'PLUS' });
+      accept(msg(team));
+      expect(solo.partners).toBeUndefined();
+      accept(msg(solo));
+    });
+
+    it('rejects other amplitude counts and a Team view without partners', () => {
+      reject(msg({ ...team, qubits: team.qubits.slice(0, 6) }));
+      reject(msg({ ...solo, qubits: [...solo.qubits, ...solo.qubits] }));
+      const { partners: _partners, ...noPartners } = team;
+      reject(msg(noPartners));
+      reject(msg({ ...solo, partners: team.partners }));
+      reject(msg({ ...team, fogOwner: 'GREEN' }));
+    });
+  });
+
   describe('hidden data (rules.md §9, safety net for T-S-03)', () => {
     const state = createGame(defaultConfig('TEAM'), mulberry32(7)).state;
     const view = viewFor(state, 'P1');
