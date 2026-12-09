@@ -15,7 +15,8 @@ export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  // CI: annotations on the PR, plus an HTML report that the workflow uploads when a test fails.
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   timeout: 90_000,
   // Every page renders the 3D board in software (headless WebGL); more workers only slow each other.
   workers: 3,
