@@ -138,6 +138,15 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
     () => (view && selected && mySide ? previewMove(view.qubits, selected.kind, mySide) : null),
     [view, selected, mySide],
   );
+  // Tutorial (ui-spec §11): before a card is picked, the board already points at the dome the
+  // coached card leads to, so the learner knows where to look.
+  const coached = tutorial?.requiredKind ?? null;
+  const boardPreview = useMemo(
+    () =>
+      preview ??
+      (view && coached && myTurn && mySide ? previewMove(view.qubits, coached, mySide) : null),
+    [preview, view, coached, myTurn, mySide],
+  );
   // Only on this player's turn: then the board fades every line their hand cannot use.
   const playable = useMemo<EdgeRef[]>(() => {
     if (!view || !mySide || !myTurn) return [];
@@ -206,7 +215,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
     ball: view.ball,
     orientation,
     playable,
-    preview,
+    preview: boardPreview,
     showLabels: settings.showLabels,
     ballShape: settings.ball,
     swirl: settings.swirl,

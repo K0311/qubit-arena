@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button } from '../components/ui/button';
 import { en } from '../i18n/en';
 import { CARD_LABEL } from '../lib/format';
+import { previewMove } from '../lib/preview';
 import {
   isUnlocked,
   LESSONS,
@@ -139,6 +140,12 @@ export function TutorialScreen() {
 
   const current = lesson.steps[step];
   const requiredKind = phase === 'play' && !finished && current ? current.card : null;
+  // Where the coached card takes the ball; the board highlights the same dome (#47). The learner
+  // is always P1, Blue.
+  const target =
+    requiredKind && ours && view.phase === 'PLAYING' && view.turn === 'P1'
+      ? previewMove(view.qubits, requiredKind, 'BLUE')
+      : null;
   const isLast = id === LESSONS[LESSONS.length - 1]!.id;
 
   const coach = (
@@ -184,6 +191,11 @@ export function TutorialScreen() {
             <span className="tutorial-coach__card ket" data-testid="tutorial-card">
               {en.tutorial.playThis(CARD_LABEL[current.card])}
             </span>
+            {target && (
+              <span className="tutorial-coach__target ket" data-testid="tutorial-target">
+                {target.targets.length > 0 ? en.tutorial.watch(target.line) : target.line}
+              </span>
+            )}
           </>
         )
       )}
