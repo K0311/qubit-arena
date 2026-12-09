@@ -1,7 +1,7 @@
 import {
   END_ZONE,
   otherSide,
-  partnerPosition,
+  sidePartnerPosition,
   sideOf,
   type CardKind,
   type GameEvent,
@@ -38,11 +38,11 @@ const sideName = (s: Side) => (s === 'BLUE' ? 'Blue' : 'Red');
 /**
  * Action log rows and banners built only from engine events (ui-spec §7.5). The partner is not
  * in the events, so its position is replayed from the log with the engine: kickoff, every card
- * and every reported measurement outcome fully determine the two-qubit state.
+ * and every reported measurement outcome fully determine the qubit state (Solo 2, Team 3).
  */
 export function buildLog(log: readonly GameEvent[], mode: Mode, logGameMs: readonly number[] = []) {
   const rows: LogRow[] = [];
-  const states = replayStates(log);
+  const states = replayStates(log, mode);
   const time = (i: number) => (logGameMs[i] === undefined ? null : minutesSeconds(logGameMs[i]!));
   const row = (
     i: number,
@@ -74,7 +74,8 @@ export function buildLog(log: readonly GameEvent[], mode: Mode, logGameMs: reado
           kind: 'kickoff',
           side: e.side ?? null,
           text: L.kickoff,
-          result: L.kickoffResult(KET[e.ball]!, KET[partnerPosition(states[i]!)]!),
+          // Every partner restarts at |+⟩ (rules.md §4.2), so either side's partner says it.
+          result: L.kickoffResult(KET[e.ball]!, KET[sidePartnerPosition(states[i]!, 'BLUE')]!),
           banners: [B.kickoff(e.side ?? null, KET[e.ball]!)],
         });
         return;
@@ -84,8 +85,11 @@ export function buildLog(log: readonly GameEvent[], mode: Mode, logGameMs: reado
         const label = CARD_LABEL[kind];
         const before = i > 0 ? (states[i - 1] ?? null) : null;
         const qubits = states[i] ?? null;
+        // Team: the mover's CNOT acts on its own side's partner (rules.md §3.4).
         const partnerMoved =
-          before !== null && qubits !== null && partnerPosition(before) !== partnerPosition(qubits);
+          before !== null &&
+          qubits !== null &&
+          sidePartnerPosition(before, side) !== sidePartnerPosition(qubits, side);
         const { from, to } = e;
         let result: string;
         let banner: string;
@@ -103,7 +107,7 @@ export function buildLog(log: readonly GameEvent[], mode: Mode, logGameMs: reado
           result = L.fromFog(KET[to]!);
           banner = B.cnotOut(KET[to]!);
         } else if (from === to && partnerMoved) {
-          const p = KET[partnerPosition(qubits!)]!;
+          const p = KET[sidePartnerPosition(qubits!, side)]!;
           result = L.partner(p);
           banner = B.kickback(p);
         } else if (from === to) {

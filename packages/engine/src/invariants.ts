@@ -1,6 +1,6 @@
 import { TOLERANCE } from './complex';
 import { deckSize } from './deck';
-import { ballPosition, norm } from './quantum';
+import { ballPosition, norm, partnerPositions } from './quantum';
 import { sideOf } from './seats';
 import type { GameState, Side } from './types';
 
@@ -20,8 +20,14 @@ export function checkInvariants(state: GameState, prev?: GameState): string[] {
     problems.push('a hand is over the limit');
 
   if (Math.abs(norm(state.qubits) - 1) > TOLERANCE) problems.push('state is not normalised');
+  const expectedAmps = state.config.mode === 'TEAM' ? 8 : 4;
+  if (state.qubits.length !== expectedAmps) {
+    problems.push(`${state.qubits.length} amplitudes ≠ ${expectedAmps} for ${state.config.mode}`);
+  }
   try {
     ballPosition(state.qubits);
+    // Team partners are stabilizer qubits too: always a position or fully entangled.
+    if (state.qubits.length === 8) partnerPositions(state.qubits);
   } catch (e) {
     problems.push(String(e));
   }

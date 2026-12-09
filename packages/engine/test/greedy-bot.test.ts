@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { botAction } from '../src/bot';
 import { applyAction, createGame, defaultConfig } from '../src/game';
-import { applyCnot, productState } from '../src/quantum';
+import { applyCnot, productState, teamState } from '../src/quantum';
 import { mulberry32 } from '../src/rng';
 import { sideOf } from '../src/seats';
 import type { Card, GameState, Mode, PlayerId, Side } from '../src/types';
@@ -107,5 +107,31 @@ describe('P-6.4 greedy bot (NORMAL level)', () => {
       if (play(i % 4 < 2 ? 'SOLO' : 'TEAM', i + 1, greedy) === greedy) wins++;
     }
     expect(wins / games).toBeGreaterThan(0.6);
+  });
+});
+
+describe('greedy bot in Team mode (three qubits, rules.md §3.4)', () => {
+  // Ball in Blue's fog: only Blue's CNOT (or a Measure) can bring it back.
+  const blueFog = (player: PlayerId, hand: readonly Card[]): GameState => ({
+    ...scenario('TEAM', { turn: player, hands: { [player]: hand } }),
+    qubits: applyCnot(teamState('PLUS', 'PLUS', 'ZERO'), 'BLUE'),
+  });
+
+  it('a Blue bot uses its own CNOT to leave its own fog', () => {
+    const s = blueFog('P1', cards('I', 'CNOT', 'I', 'I'));
+    for (let seed = 1; seed <= 10; seed++) {
+      expect(kindOf(s, 'P1', botAction(s, 'P1', mulberry32(seed), 'NORMAL'))).toBe('CNOT');
+    }
+  });
+
+  it('a Red bot knows its CNOT cannot free Blue’s fog (it stays in the fog, like I)', () => {
+    // P3 is on Red (Team: P1 + P2 Blue, P3 + P4 Red).
+    const s = blueFog('P3', cards('I', 'CNOT', 'I', 'I'));
+    const kinds = new Set<string | undefined>();
+    for (let seed = 1; seed <= 40; seed++) {
+      kinds.add(kindOf(s, 'P3', botAction(s, 'P3', mulberry32(seed), 'NORMAL')));
+    }
+    // A tie: both cards leave the ball in the fog, so the RNG picks either.
+    expect(kinds).toEqual(new Set(['I', 'CNOT']));
   });
 });

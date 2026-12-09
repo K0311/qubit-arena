@@ -1,8 +1,10 @@
 import {
   END_ZONE,
+  partnerBlochs,
   reducedBloch,
   type CardKind,
   type GameEvent,
+  type Mode,
   type Position,
   type Side,
   type SingleGate,
@@ -14,7 +16,15 @@ import { GATE_ROTATION, lerpVec, rotate, smooth, type Vec } from './rotate';
 /** Where the ball can be drawn: a dome, or the board centre (fog, kickoff). */
 export type Spot = Position | 'CENTER';
 
-type Vectors = { blochFrom: Vec; blochTo: Vec; partnerFrom: Vec; partnerTo: Vec };
+/** `partner` is Solo's partner or Team's Blue partner; `partner2` is Team's Red partner. */
+type Vectors = {
+  blochFrom: Vec;
+  blochTo: Vec;
+  partnerFrom: Vec;
+  partnerTo: Vec;
+  partner2From: Vec;
+  partner2To: Vec;
+};
 
 /** One animation, built only from engine events (visual-design §4). */
 export type Step =
@@ -50,6 +60,8 @@ export type Frame = {
   spin: number;
   bloch: Vec;
   partner: Vec;
+  /** Team: the Red partner (rules.md §4.2); zero in Solo. */
+  partner2: Vec;
   /** Glowing link between the two spheres while entangled, 0–1. */
   link: number;
   /** Dome the ball lands on, for the squash; 0–1 how far into the landing. */
@@ -60,22 +72,35 @@ export type Frame = {
 
 const ZERO: Vec = [0, 0, 0];
 const PLUS: Vec = [1, 0, 0];
-const vec = (q: TwoQubitState | null, which: 'FOOTBALL' | 'PARTNER'): Vec =>
-  q ? (reducedBloch(q, which) as Vec) : ZERO;
+const ball = (q: TwoQubitState | null): Vec => (q ? (reducedBloch(q, 'FOOTBALL') as Vec) : ZERO);
+const partners = (q: TwoQubitState | null): [Vec, Vec] => {
+  if (!q) return [ZERO, ZERO];
+  const [a, b] = partnerBlochs(q);
+  return [a as Vec, (b ?? ZERO) as Vec];
+};
 
 /** Animation steps for log[start..end), using the state replayed from the whole log. */
-export function stepsFor(log: readonly GameEvent[], start: number, end: number): Step[] {
-  const states = replayStates(log);
+export function stepsFor(
+  log: readonly GameEvent[],
+  start: number,
+  end: number,
+  mode: Mode = 'SOLO',
+): Step[] {
+  const states = replayStates(log, mode);
   const steps: Step[] = [];
   for (let i = start; i < end; i++) {
     const e = log[i]!;
     const before = i > 0 ? (states[i - 1] ?? null) : null;
     const after = states[i] ?? null;
+    const [pFrom, p2From] = partners(before);
+    const [pTo, p2To] = partners(after);
     const v: Vectors = {
-      blochFrom: vec(before, 'FOOTBALL'),
-      blochTo: vec(after, 'FOOTBALL'),
-      partnerFrom: vec(before, 'PARTNER'),
-      partnerTo: vec(after, 'PARTNER'),
+      blochFrom: ball(before),
+      blochTo: ball(after),
+      partnerFrom: pFrom,
+      partnerTo: pTo,
+      partner2From: p2From,
+      partner2To: p2To,
     };
     switch (e.type) {
       case 'OPENING_ROLL':
@@ -89,6 +114,7 @@ export function stepsFor(log: readonly GameEvent[], start: number, end: number):
           height: 2.2,
           ...v,
           partnerTo: PLUS,
+          partner2To: mode === 'TEAM' ? PLUS : ZERO,
         });
         break;
       case 'TOUCHDOWN':
@@ -168,6 +194,7 @@ export function sampleStep(step: Step, t: number, reduce = false): Frame {
     spin: 0,
     bloch: ZERO,
     partner: ZERO,
+    partner2: ZERO,
     link: 0,
     landing: null,
     squash: 0,
@@ -189,6 +216,7 @@ export function sampleStep(step: Step, t: number, reduce = false): Frame {
         lift: reduce ? 0 : arc(p, step.height),
         bloch: k >= 1 ? step.blochTo : bloch,
         partner: lerpVec(step.partnerFrom, step.partnerTo, p),
+        partner2: lerpVec(step.partner2From, step.partner2To, p),
         ...land(step.to, 0.85),
       };
     }
@@ -210,6 +238,7 @@ export function sampleStep(step: Step, t: number, reduce = false): Frame {
         link: fromFog ? 1 - q : 0,
         bloch: lerpVec(step.blochFrom, step.blochTo, q),
         partner: lerpVec(step.partnerFrom, step.partnerTo, q),
+        partner2: lerpVec(step.partner2From, step.partner2To, q),
         ...land(step.to, 0.85),
       };
     }
@@ -225,7 +254,8 @@ export function sampleStep(step: Step, t: number, reduce = false): Frame {
         fog: p,
         link: p,
         bloch: lerpVec(step.blochFrom, ZERO, p),
-        partner: lerpVec(step.partnerFrom, ZERO, p),
+        partner: lerpVec(step.partnerFrom, step.partnerTo, p),
+        partner2: lerpVec(step.partner2From, step.partner2To, p),
       };
     }
     case 'fogOut': {
@@ -240,12 +270,23 @@ export function sampleStep(step: Step, t: number, reduce = false): Frame {
         fog: 1 - p,
         link: 1 - p,
         bloch: lerpVec(ZERO, step.blochTo, p),
-        partner: lerpVec(ZERO, step.partnerTo, p),
+        partner: lerpVec(step.partnerFrom, step.partnerTo, p),
+        partner2: lerpVec(step.partner2From, step.partner2To, p),
         ...land(step.to, 0.85),
       };
     }
-    case 'fogStay':
-      return { ...base, visible: false, fog: 1, link: 1 };
+    case 'fogStay': {
+      // Team: the other side's CNOT changes which partners share the fog (rules.md §4.4).
+      const p = smooth(k);
+      return {
+        ...base,
+        visible: false,
+        fog: 1,
+        link: 1,
+        partner: lerpVec(step.partnerFrom, step.partnerTo, p),
+        partner2: lerpVec(step.partner2From, step.partner2To, p),
+      };
+    }
     case 'kickoff': {
       const p = smooth(k);
       return {
@@ -256,6 +297,7 @@ export function sampleStep(step: Step, t: number, reduce = false): Frame {
         lift: reduce ? 0 : arc(p, step.height),
         bloch: lerpVec(ZERO, step.blochTo, p),
         partner: lerpVec(step.partnerFrom, step.partnerTo, p),
+        partner2: lerpVec(step.partner2From, step.partner2To, p),
         ...land(step.to, 0.85),
       };
     }

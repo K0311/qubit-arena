@@ -570,3 +570,15 @@
   margin-bottom: 6px;
   font-variant-numeric: tabular-nums;
 }
+/* Team: ball plus both partners (rules.md §4.2), three smaller spheres in the same width. */
+.game-state__spheres--team {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.game-state__spheres--team .bloch {
+  padding: 4px 2px;
+}
+.game-state__spheres--team .bloch svg {
+  width: 96px;
+  height: 96px;
+}

@@ -44,11 +44,15 @@ export function defaultConfig(mode: Mode): GameConfig {
 
 const rollDie = (rng: Rng): number => Math.floor(rng.next() * 6) + 1;
 
-function kickoff(rng: Rng, side?: Side): { qubits: GameState['qubits']; event: GameEvent } {
+function kickoff(
+  rng: Rng,
+  mode: Mode,
+  side?: Side,
+): { qubits: GameState['qubits']; event: GameEvent } {
   // Binary die (rules.md §5 step 6).
   const ball: KickoffPosition = rng.next() < 0.5 ? 'ZERO' : 'ONE';
   return {
-    qubits: kickoffState(ball),
+    qubits: kickoffState(ball, mode),
     event: side ? { type: 'KICKOFF', side, ball } : { type: 'KICKOFF', ball },
   };
 }
@@ -65,7 +69,7 @@ export function createGame(config: GameConfig, rng: Rng): Step {
   }
   const seats = [...TURN_ORDER[config.mode]].sort();
   const { hands, deck } = deal(shuffle(buildDeck(config.deckCounts), rng), seats, config.handSize);
-  const ko = kickoff(rng);
+  const ko = kickoff(rng, config.mode);
   events.push(ko.event);
   const state: GameState = {
     config,
@@ -139,12 +143,13 @@ function checkTurn(state: GameState, player: PlayerId): [ActionError['code'], st
   return undefined;
 }
 
-function applyCard(qubits: GameState['qubits'], card: Card, rng: Rng) {
+function applyCard(qubits: GameState['qubits'], card: Card, side: Side, rng: Rng) {
   if (card.kind === 'MEASURE') {
     const { state, outcome } = measureFootball(qubits, rng);
     return { qubits: state, events: [{ type: 'MEASURED', outcome } as GameEvent] };
   }
-  if (card.kind === 'CNOT') return { qubits: applyCnot(qubits), events: [] };
+  // Team: the control is the player's own side's partner (rules.md §3.4).
+  if (card.kind === 'CNOT') return { qubits: applyCnot(qubits, side), events: [] };
   return { qubits: applySingleGate(qubits, card.kind as SingleGate), events: [] };
 }
 
@@ -157,8 +162,9 @@ function playCard(
   rng: Rng,
 ): Step {
   const { config } = state;
+  const side = sideOf(config.mode, player);
   const from = ballPosition(state.qubits);
-  const applied = applyCard(state.qubits, card, rng);
+  const applied = applyCard(state.qubits, card, side, rng);
   const to = ballPosition(applied.qubits);
 
   const kept = (state.hands[player] ?? []).filter((c) => c.id !== card.id);
@@ -172,7 +178,6 @@ function playCard(
   ];
 
   // rules.md §7: only the mover's side, only INTO its own zone, never from/in the fog.
-  const side = sideOf(config.mode, player);
   const zone = END_ZONE[side];
   const scored = to !== 'FOG' && to === zone && from !== zone;
   const score = scored ? { ...state.score, [side]: state.score[side] + 1 } : state.score;
@@ -192,7 +197,7 @@ function playCard(
 
   if (scored) {
     // The scoring side kicks off; the other side plays first, which the turn order already gives.
-    const ko = kickoff(rng, side);
+    const ko = kickoff(rng, config.mode, side);
     next = { ...next, qubits: ko.qubits };
     events.push(ko.event);
   }

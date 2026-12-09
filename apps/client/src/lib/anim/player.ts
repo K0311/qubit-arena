@@ -1,4 +1,5 @@
 import {
+  partnerBlochs,
   reducedBloch,
   type BallPosition,
   type GameEvent,
@@ -55,7 +56,7 @@ export class AnimationPlayer {
       if (!justStarted) return;
     }
     if (log.length === this.seen) return;
-    this.queue.push(...stepsFor(log, this.seen, log.length));
+    this.queue.push(...stepsFor(log, this.seen, log.length, mode));
     this.seen = log.length;
     if (this.queue.length > MAX_WAITING) {
       // Reconnect or a burst of bot moves: keep only the last step.
@@ -132,7 +133,8 @@ export function restFrame(ball: BallPosition, qubits: TwoQubitState | null): Fra
     shake: 0,
     spin: 0,
     bloch: qubits ? (reducedBloch(qubits, 'FOOTBALL') as Vec) : zero,
-    partner: qubits ? (reducedBloch(qubits, 'PARTNER') as Vec) : zero,
+    partner: qubits ? (partnerBlochs(qubits)[0] as Vec) : zero,
+    partner2: qubits ? ((partnerBlochs(qubits)[1] ?? zero) as Vec) : zero,
     link: fog ? 1 : 0,
     landing: null,
     squash: 0,

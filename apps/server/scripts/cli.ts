@@ -58,7 +58,7 @@ function show(msg: ServerMessage): void {
       const me = view.viewer === 'SPECTATOR' ? undefined : (view.viewer as PlayerId);
       const hand = me ? (view.hands[me] ?? []) : [];
       console.log(
-        `ball ${KET[view.ball]}  partner ${KET[view.partner]}  score B${view.score.BLUE}-R${view.score.RED}  turn ${view.turn}  phase ${view.phase}` +
+        `ball ${KET[view.ball]}  ${view.partners ? `partners B${KET[view.partners.BLUE]} R${KET[view.partners.RED]}${view.fogOwner ? ` fog(${view.fogOwner})` : ''}` : `partner ${KET[view.partner]}`}  score B${view.score.BLUE}-R${view.score.RED}  turn ${view.turn}  phase ${view.phase}` +
           (view.timeUp ? '  (time up)' : ''),
       );
       if (me) console.log(`your hand: ${hand.map((c, i) => `${i + 1}:${c.kind}`).join('  ')}`);

@@ -66,7 +66,7 @@ None of these is a missing MVP feature. Each item has a GitHub issue:
 | 3 | **Nightly 10,000-game simulation** (test-plan SE-5) | Only 500 games run per PR; the 10,000 run is manual. | Engine | #42 |
 | 4 | **Team playtest: 3 games (Solo 1, Team 2)**, notes as issues (roadmap phase 4) | Not done yet; finds confusing UI before the user study. | Everyone | #43 |
 | 5 | **Confirm the three [OPEN] rules** (rules.md §13: timeout penalty none, first team answer counts, bot after 30 s) | Defaults are in use; the report should say they were decided. | Team | #44 |
-| 6 | **Decide the 3-qubit Team proposal** (`docs/proposals/team-three-qubits.md`) | If accepted it must land before the freeze; otherwise mark it as future work. | Team | #45 |
+| 6 | ~~**Decide the 3-qubit Team proposal**~~ — accepted 10 Dec 2026 and built (rules.md §3.4, §4; T-C3-01..08) | Landed before the freeze. | Team | #45 |
 | 7 | **Update Canva slides and GDD** to the new deck (√X 8, Measure 5, CNOT 5) | Docs outside the repo still show 12 / 3 / 3. | Presenter | #46 |
 | 8 | *(optional)* Tutorial coach pointer to the target dome (ui-spec §11) | Small UI gap; the move preview already shows the target. | Client | #47 |
 

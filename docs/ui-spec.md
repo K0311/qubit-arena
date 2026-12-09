@@ -223,9 +223,11 @@ The board follows **visual-design.md §2–§3 and §5**, not the reference imag
 * **The viewer's own end zone is always at the top**: Blue sees \|+⟩ up, Red sees the board rotated 180° with \|−⟩ up. 2D uses the top view rotated this way; 3D uses the goal view.
 * Each position is a dome character in its state colour (2D: a coloured circle with two eyes is enough). End zones get a second, brighter ring and a label in the team colour: "\|+⟩ BLUE ENDZONE", "\|−⟩ RED ENDZONE".
 * The **13 edges** from `boardEdges()` with grouped gate labels ("X, Y" on \|0⟩–\|1⟩, "H, X, Z" on \|i⟩–\|−i⟩, arrows for S and √X). Edges that start at the ball and can be played from your hand glow brighter.
-* Bloch sphere above the centre (glass sphere, state vector with gold tip); the partner sphere beside it (visual-design §3).
+* Bloch sphere above the centre (glass sphere, state vector with gold tip); the partner sphere beside it (visual-design §3). **Team:** two partner spheres, the **Blue partner** beside Blue's end zone and the **Red partner** beside Red's (rules.md §4.2); a glowing link joins the ball's sphere only to the partners that share the fog.
 * **Football** on top of its dome, gold glow ring under it.
 * **Fog**: the ball token is **hidden** (rules.md §4.4: no defined position) and a slow nebula cloud covers the board centre; the HUD shows the purple fog indicator. Leaving the fog shrinks the cloud into the ball at its new position.
+* **Team fog owner** (rules.md §4.4): the cloud is tinted **blue** (Blue partner shares the fog), **red** (Red partner) or **blue + red** (both), and the board labels it in words: "fog (Blue)", "fog (Red)", "fog (both)". The `fog` test id carries `data-owner` (`BLUE` | `RED` | `BOTH`); Solo has no owner and keeps the plain "fog".
+* **Team fog tip** (`team-fog-tip`): in Team games, the first time the ball enters the fog, a short note under the turn bar explains that each team has its own partner, so only the owner's CNOT (or a Measure) frees the ball, and a CNOT by the other team makes the fog shared. "Got it" closes it; it also closes when the ball leaves the fog, and it is shown once per game. Hidden when learning tips are off (§12) and in the Tutorial.
 * The `data-testid` values of §14 must exist on both the 2D and 3D board.
 
 ### 7.3 Hand and move preview
@@ -248,8 +250,8 @@ The board follows **visual-design.md §2–§3 and §5**, not the reference imag
 Top to bottom:
 
 1. Title "QUANTUM STATE" (cyan).
-2. Two small Bloch spheres side by side: **Football** and **Partner**, each with its current ket (or **"fog"** in purple).
-3. **State**: `|ψ⟩ = α|0⟩ + β|1⟩` with the values when not entangled; in the fog the **4 two-qubit amplitudes** (rules.md §4.4), e.g. `(|00⟩ + |11⟩) / √2`.
+2. Two small Bloch spheres side by side: **Football** and **Partner**, each with its current ket (or **"fog"** in purple). **Team:** three smaller spheres: **Football**, **Blue partner**, **Red partner**.
+3. **State**: `|ψ⟩ = α|0⟩ + β|1⟩` with the values when not entangled; in the fog the **4 two-qubit amplitudes** (rules.md §4.4), e.g. `(|00⟩ + |11⟩) / √2`. **Team:** the 8 amplitudes in the basis \|b r f⟩, e.g. `(|000⟩ + |010⟩ + |101⟩ + |111⟩) / 2` for Blue's fog.
 4. **Probabilities** `P(|0⟩)` and `P(|1⟩)` as bars with percentages. On this board they are always 100 / 0 or 50 / 50.
 5. Bloch vector `(x, y, z)` of the football.
 6. **Global phase** with the note "global phase does not move the ball" (rules.md §2.3).
@@ -296,7 +298,7 @@ At hand size, show 1, 2, 3 and 7 plus the preview line (`H → |+⟩`). Hovering
 | S | Phase Gate | 90° about the z axis. | \|+⟩ → \|i⟩ → \|−⟩ → \|−i⟩ → \|+⟩ · \|0⟩, \|1⟩ stay | QUARTER TURN |
 | √X | Square Root of X | 90° about the x axis (half an X). | \|0⟩ → \|−i⟩ → \|1⟩ → \|i⟩ → \|0⟩ · \|+⟩, \|−⟩ stay | HALF FLIP |
 | Measure | Measurement | Collapses the ball to \|0⟩ or \|1⟩. | \|±⟩, \|±i⟩ → \|0⟩ or \|1⟩ (50/50) · at \|0⟩/\|1⟩: failed punt · in fog: the partner collapses too | COLLAPSE |
-| CNOT | Controlled-NOT | **Control = partner, target = ball.** | Partner at \|+⟩: ball at \|0⟩, \|1⟩, \|i⟩, \|−i⟩ → fog · ball at \|+⟩ → no change · ball at \|−⟩ → partner becomes \|−⟩ · in the fog a second CNOT **can** bring the ball back — the preview says when | ENTANGLE |
+| CNOT | Controlled-NOT | **Control = partner, target = ball** (Team: your own team's partner). | Partner at \|+⟩: ball at \|0⟩, \|1⟩, \|i⟩, \|−i⟩ → fog · ball at \|+⟩ → no change · ball at \|−⟩ → partner becomes \|−⟩ · in the fog a second CNOT **can** bring the ball back — the preview says when | ENTANGLE |
 
 The CNOT illustration shows the **partner on top (control, ●)** and the **football below (target, ⊕)**.
 
@@ -371,7 +373,7 @@ The board animations are in **visual-design §4** (hop along the edge, Bloch vec
 
 ## 14. Test ids (for Playwright)
 
-Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`.
+Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`.
 
 ## 15. Differences from the reference images
 

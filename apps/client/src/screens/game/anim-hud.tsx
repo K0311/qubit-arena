@@ -24,7 +24,8 @@ export function AnimatedStatePanel({ player, view }: WithPlayer) {
       qubits={view.qubits}
       ball={view.ball}
       partner={view.partner}
-      vectors={{ bloch: frame.bloch, partner: frame.partner }}
+      {...(view.partners ? { partners: view.partners } : {})}
+      vectors={{ bloch: frame.bloch, partner: frame.partner, partner2: frame.partner2 }}
     />
   );
 }

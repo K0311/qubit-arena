@@ -1,5 +1,12 @@
 import { questionById } from './challenge';
-import { partnerPosition, ballPosition, type TwoQubitState } from './quantum';
+import {
+  ballPosition,
+  fogOwner,
+  partnerPosition,
+  partnerPositions,
+  type FogOwner,
+  type QubitState,
+} from './quantum';
 import { sideOf } from './seats';
 import type { BallPosition } from './states';
 import type {
@@ -37,9 +44,14 @@ export type GameView = {
   readonly phase: Phase;
   readonly turn: PlayerId;
   readonly score: Readonly<Record<Side, number>>;
-  readonly qubits: TwoQubitState;
+  readonly qubits: QubitState;
   readonly ball: BallPosition;
+  /** Solo: the partner. Team: the Blue partner; read `partners` instead. */
   readonly partner: BallPosition;
+  /** Team only: each side's partner (rules.md §4.2). */
+  readonly partners?: Readonly<Record<Side, BallPosition>>;
+  /** Team only, while the ball is in the fog: whose partners it is entangled with (§4.4). */
+  readonly fogOwner?: FogOwner;
   /** Own hand, plus the teammate's hand in Team mode. */
   readonly hands: Readonly<Partial<Record<PlayerId, readonly Card[]>>>;
   readonly handCounts: Readonly<Partial<Record<PlayerId, number>>>;
@@ -85,6 +97,9 @@ export function viewFor(state: GameState, viewer: Viewer): GameView {
   }
 
   const challenge = challengeView(state, mySide);
+  const team = state.config.mode === 'TEAM';
+  const partners = team ? partnerPositions(state.qubits) : undefined;
+  const owner = fogOwner(state.qubits);
   return {
     viewer,
     config: state.config,
@@ -93,7 +108,9 @@ export function viewFor(state: GameState, viewer: Viewer): GameView {
     score: state.score,
     qubits: state.qubits,
     ball: ballPosition(state.qubits),
-    partner: partnerPosition(state.qubits),
+    partner: partners ? partners.BLUE : partnerPosition(state.qubits),
+    ...(partners ? { partners } : {}),
+    ...(owner ? { fogOwner: owner } : {}),
     hands,
     handCounts,
     deckCount: state.deck.length,

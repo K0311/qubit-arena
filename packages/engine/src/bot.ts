@@ -1,7 +1,7 @@
 import { questionById } from './challenge';
 import { abs2 } from './complex';
 import { applyGate, SINGLE_GATES } from './gates';
-import { applyCnot, applySingleGate, ballPosition, type TwoQubitState } from './quantum';
+import { applyCnot, applySingleGate, ballPosition, type QubitState } from './quantum';
 import type { Rng } from './rng';
 import { END_ZONE, otherSide, sideOf } from './seats';
 import { POSITIONS, type BallPosition, type Position } from './states';
@@ -83,12 +83,13 @@ const stepsTo = (ball: BallPosition, zone: Position): number =>
  * Where the football can end up after a card, with probabilities. Measure is the only random
  * card; its odds come from the amplitudes, never from the server's RNG (no peeking).
  */
-function outcomes(qubits: TwoQubitState, card: Card): { ball: BallPosition; p: number }[] {
-  if (card.kind === 'CNOT') return [{ ball: ballPosition(applyCnot(qubits)), p: 1 }];
+function outcomes(qubits: QubitState, card: Card, side: Side): { ball: BallPosition; p: number }[] {
+  // Team: the bot's CNOT uses its own side's partner, like a player's (rules.md §3.4).
+  if (card.kind === 'CNOT') return [{ ball: ballPosition(applyCnot(qubits, side)), p: 1 }];
   if (card.kind !== 'MEASURE') {
     return [{ ball: ballPosition(applySingleGate(qubits, card.kind)), p: 1 }];
   }
-  // Football bit f is the low bit of the basis index |p f⟩ (quantum.ts).
+  // The football is the low bit of the basis index in both registers (quantum.ts).
   const p0 = qubits.reduce((sum, a, i) => (i % 2 === 0 ? sum + abs2(a) : sum), 0);
   return [
     { ball: 'ZERO' as const, p: p0 },
@@ -121,7 +122,7 @@ function greedyCard(
   let best: Card[] = [];
   let bestScore = -Infinity;
   for (const card of hand) {
-    const score = outcomes(state.qubits, card).reduce(
+    const score = outcomes(state.qubits, card, side).reduce(
       (sum, o) => sum + o.p * value(from, o.ball, side),
       0,
     );

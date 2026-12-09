@@ -88,7 +88,7 @@
 
 - [x] P-6.1 บัญชี + match history + ranking (Elo ต่อโหมด; PostgreSQL ผ่าน Prisma หรือเก็บในหน่วยความจำถ้าไม่ตั้ง `DATABASE_URL`)
 - [x] P-6.3 เสียง (optional) — synthesised SFX + ambient music, plus impact effects
-- [ ] 👥 ทีมตัดสินข้อเสนอ 3 คิวบิตในโหมด Team (`docs/proposals/team-three-qubits.md`) — ถ้าอนุมัติ ทำหลัง Tutorial ก่อน freeze
+- [x] 👥 ทีมตัดสินข้อเสนอ 3 คิวบิตในโหมด Team (`docs/proposals/team-three-qubits.md`) — อนุมัติ 10 ธ.ค. 2026 ใช้ค่า default ทั้ง 4 ข้อ; ทำแล้ว (rules.md §3.4, §4; T-C3-01..08)
 - [x] 👥 ทีมลองเล่นสำรับ Measure 5 / CNOT 5 แล้วตัดสินข้อเสนอ `docs/proposals/deck-fog-length.md` → ใช้เป็นค่าเริ่มต้น (4 ธ.ค.)
 - [x] Bot Arena: เล่นกับบอท (Solo/Team) + ปุ่ม Add bot ในห้อง (T-S-11, T-E-07)
 - [x] P-6.4 Greedy bot + ระดับ Easy/Hard ในห้อง

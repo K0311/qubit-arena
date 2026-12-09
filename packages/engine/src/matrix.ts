@@ -50,6 +50,12 @@ export function kron(a: Matrix, b: Matrix): Matrix {
   );
 }
 
+export function matAdd(a: Matrix, b: Matrix): Matrix {
+  const n = assertSquare(a);
+  if (assertSquare(b) !== n) throw new Error(`cannot add ${n}×${n} and ${b.length}×${b.length}`);
+  return a.map((row, i) => row.map((x, j) => add(x, at(at(b, i), j))));
+}
+
 /** Tensor product of state vectors |a⟩ ⊗ |b⟩. */
 export function kronVector(a: Vector, b: Vector): Vector {
   return a.flatMap((x) => b.map((y) => mul(x, y)));

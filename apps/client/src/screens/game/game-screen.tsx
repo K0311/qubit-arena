@@ -34,6 +34,7 @@ import { AnimatedBoard2D, AnimatedStatePanel, CardFly, Dice } from './anim-hud';
 import { ImpactFx } from './impact-fx';
 import { EmotePicker } from './emotes';
 import { TeamChat } from './team-chat';
+import { TeamFogTip } from './team-fog-tip';
 import { Banner, Clocks, Scoreboard, TurnBar, TurnToast } from './hud';
 import { GateReference, TeamPanel } from './side-panels';
 import { FullscreenButton } from './fullscreen';
@@ -219,6 +220,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
     showLabels: settings.showLabels,
     ballShape: settings.ball,
     swirl: settings.swirl,
+    fogOwner: view.fogOwner ?? null,
   };
   const board2d = <AnimatedBoard2D {...boardProps} player={player} view={view} />;
 
@@ -239,6 +241,13 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
           <Banner rows={rows} logLength={view.log.length} />
         </div>
         <TurnToast active={myTurn} isBusy={isBusy} />
+        {team && (
+          <TeamFogTip
+            ball={view.ball}
+            owner={view.fogOwner ?? null}
+            enabled={settings.tips && !tutorial}
+          />
+        )}
         <div className="game-actions">
           <Button variant="danger" size="small" onClick={() => setConfirmLeave(true)}>
             {en.game.leave}

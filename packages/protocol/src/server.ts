@@ -80,38 +80,57 @@ export const gameEventSchema = z.discriminatedUnion('type', [
  * What one connection may see (rules.md §9), mirroring the engine's viewFor(). Strict, so a
  * server bug that adds the deck, the seed or a quiz answer fails validation (T-S-03).
  */
-export const gameViewSchema = z.strictObject({
-  viewer: z.union([seatSchema, z.literal('SPECTATOR')]),
-  config: gameConfigSchema,
-  phase: phaseSchema,
-  turn: seatSchema,
-  score: sideRecord(count),
-  qubits: z.array(complexSchema).length(4),
-  ball: ballPositionSchema,
-  partner: ballPositionSchema,
-  hands: z.partialRecord(seatSchema, z.array(cardSchema)),
-  handCounts: z.partialRecord(seatSchema, count),
-  deckCount: count,
-  discard: z.array(cardSchema),
-  timeUp: z.boolean(),
-  log: z.array(gameEventSchema),
-  version: count,
-  endReason: endReasonSchema.optional(),
-  winner: winnerSchema.optional(),
-  challenge: z
-    .strictObject({
-      index: count,
-      scores: sideRecord(count),
-      answered: sideRecord(z.boolean()),
-      sideChoice: z.number().int().min(0).max(5).optional(),
-      question: z.strictObject({
-        id: z.string().min(1),
-        prompt: z.string().min(1),
-        choices: z.array(z.string()).min(2).max(6),
-      }),
-    })
-    .optional(),
-}) satisfies z.ZodType<GameView>;
+export const gameViewSchema = z
+  .strictObject({
+    viewer: z.union([seatSchema, z.literal('SPECTATOR')]),
+    config: gameConfigSchema,
+    phase: phaseSchema,
+    turn: seatSchema,
+    score: sideRecord(count),
+    // Solo |p f⟩ = 4 amplitudes; Team |b r f⟩ = 8 (rules.md §4.1). Checked against the mode below.
+    qubits: z.array(complexSchema).min(4).max(8),
+    ball: ballPositionSchema,
+    partner: ballPositionSchema,
+    partners: sideRecord(ballPositionSchema).optional(),
+    fogOwner: z.enum(['BLUE', 'RED', 'BOTH']).optional(),
+    hands: z.partialRecord(seatSchema, z.array(cardSchema)),
+    handCounts: z.partialRecord(seatSchema, count),
+    deckCount: count,
+    discard: z.array(cardSchema),
+    timeUp: z.boolean(),
+    log: z.array(gameEventSchema),
+    version: count,
+    endReason: endReasonSchema.optional(),
+    winner: winnerSchema.optional(),
+    challenge: z
+      .strictObject({
+        index: count,
+        scores: sideRecord(count),
+        answered: sideRecord(z.boolean()),
+        sideChoice: z.number().int().min(0).max(5).optional(),
+        question: z.strictObject({
+          id: z.string().min(1),
+          prompt: z.string().min(1),
+          choices: z.array(z.string()).min(2).max(6),
+        }),
+      })
+      .optional(),
+  })
+  .superRefine((v, ctx) => {
+    const team = v.config.mode === 'TEAM';
+    if (v.qubits.length !== (team ? 8 : 4)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `${v.config.mode} needs ${team ? 8 : 4} amplitudes`,
+      });
+    }
+    if (team !== (v.partners !== undefined)) {
+      ctx.addIssue({ code: 'custom', message: 'partners are sent in Team mode only' });
+    }
+    if (!team && v.fogOwner !== undefined) {
+      ctx.addIssue({ code: 'custom', message: 'fogOwner is Team only' });
+    }
+  }) satisfies z.ZodType<GameView>;
 
 /**
  * Clock readings at the moment the server sent a GAME_VIEW (ui-spec §7.1 clocks, §7.5 log).

@@ -245,3 +245,12 @@
 :root[data-motion='reduce'] .board2d__ball {
   transition-duration: 200ms;
 }
+
+/* Team fog owner in words (rules.md §4.4); the colour comes from the owner. */
+.board2d__fog-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  pointer-events: none;
+}

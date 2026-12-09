@@ -5,7 +5,7 @@ import {
   ballPosition,
   END_ZONE,
   otherSide,
-  partnerPosition,
+  sidePartnerPosition,
   type BallPosition,
   type CardKind,
   type Position,
@@ -39,7 +39,9 @@ export function previewMove(qubits: TwoQubitState, kind: CardKind, side: Side): 
   const from = ballPosition(qubits);
   if (kind === 'MEASURE') return previewMeasure(qubits, from);
 
-  const next = kind === 'CNOT' ? applyCnot(qubits) : applySingleGate(qubits, kind as SingleGate);
+  // Team: CNOT uses the player's own side's partner (rules.md §3.4).
+  const next =
+    kind === 'CNOT' ? applyCnot(qubits, side) : applySingleGate(qubits, kind as SingleGate);
   const to = ballPosition(next);
   const base = { edge: null, touchdown: false, note: null };
 
@@ -50,12 +52,12 @@ export function previewMove(qubits: TwoQubitState, kind: CardKind, side: Side): 
   const targets = [to];
   if (from === 'FOG') return { ...base, line: t.leavesFog(KET[to]!), targets, note, touchdown };
   if (to === from) {
-    const partnerMoved = partnerPosition(next) !== partnerPosition(qubits);
+    const partnerMoved = sidePartnerPosition(next, side) !== sidePartnerPosition(qubits, side);
     const line =
       kind !== 'CNOT'
         ? t.stays(KET[to]!)
         : partnerMoved
-          ? t.partner(KET[partnerPosition(next)]!)
+          ? t.partner(KET[sidePartnerPosition(next, side)]!)
           : t.nothing;
     // A CNOT that changes nothing on the board needs no scoring note.
     return { ...base, line, targets, note: kind === 'CNOT' ? null : note, touchdown };
@@ -70,8 +72,8 @@ export function previewMove(qubits: TwoQubitState, kind: CardKind, side: Side): 
 }
 
 function previewMeasure(qubits: TwoQubitState, from: BallPosition): MovePreview {
-  // Index = 2·partner + football (rules.md §4.1).
-  const p0 = abs2(qubits[0]!) + abs2(qubits[2]!);
+  // The football is the low bit of the basis index in Solo and Team (rules.md §4.1).
+  const p0 = qubits.reduce((sum, a, i) => (i % 2 === 0 ? sum + abs2(a) : sum), 0);
   const targets: Position[] = [];
   if (p0 > EPS) targets.push('ZERO');
   if (1 - p0 > EPS) targets.push('ONE');
