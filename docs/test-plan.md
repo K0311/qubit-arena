@@ -134,6 +134,7 @@ Screenshots of every screen at 1920 × 1080: `pnpm --filter @qa/e2e screens` →
 * After **every** action check the invariants in architecture.md §4.3.
 * Every game must finish (no infinite loop): cap at 2,000 turns and fail if reached.
 * Record and print the seed of any failing game so it can be replayed.
+* Where it runs: 500 games (250 Solo, 250 Team) in `pnpm test` on every PR; 10,000 every night in `.github/workflows/nightly-sim.yml` (19:00 UTC, new random base seed each night, also startable by hand with a game count and seed). A failure prints the seed in the job summary; replay with `pnpm sim <games> <seed>`.
 * **P-6.4 greedy bot** (`packages/engine/test/greedy-bot.test.ts`): the NORMAL bot takes a touchdown when its hand has one, leaves the fog when that helps, steps towards its own end zone, keeps away from the other end zone, breaks ties with the RNG; EASY stays the random bot v1. Over 1,000 games (Solo and Team, each side greedy half the time) greedy must beat random in more than 60 % (measured: about 86 %).
 
 ---
