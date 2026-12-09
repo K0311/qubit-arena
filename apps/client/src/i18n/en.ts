@@ -193,6 +193,8 @@ export const en = {
     playBot: 'Play vs bot →',
     menu: 'Main menu',
     playThis: (card: string) => `Select ${card}, then press PLAY CARD`,
+    /** The move preview line, e.g. "X → |1⟩"; the glowing dome on the board is that state. */
+    watch: (line: string) => `${line} · the glowing dome`,
   },
   game: {
     title: 'GAME',
