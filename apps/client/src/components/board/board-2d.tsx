@@ -5,12 +5,14 @@ import {
   END_ZONE,
   POSITIONS,
   type BallPosition,
+  type FogOwner,
   type BoardEdge,
   type Position,
   type Side,
 } from '@qa/engine';
 import { en } from '../../i18n/en';
 import { CARD_LABEL, KET } from '../../lib/format';
+import { fogLook } from '../../lib/fog-owner';
 import type { MovePreview } from '../../lib/preview';
 import type { Frame, Spot } from '../../lib/anim/timeline';
 import { colors } from '../../theme/tokens';
@@ -40,6 +42,8 @@ export type Board2DProps = {
   decorative?: boolean;
   /** Animation frame (visual-design §4). Without it the ball sits where the server put it. */
   frame?: Frame;
+  /** Team: whose partners share the fog (rules.md §4.4); tints the cloud and labels it. */
+  fogOwner?: FogOwner | null;
 };
 
 const matches = (e: BoardEdge, m: EdgeRef) =>
@@ -62,7 +66,9 @@ export function Board2D({
   swirl = 100,
   decorative = false,
   frame,
+  fogOwner = null,
 }: Board2DProps) {
+  const fog = fogLook(fogOwner);
   // ui-spec §14 test ids must exist once per page, on the board people play on.
   const tid = (id: string) => (decorative ? undefined : id);
   const flip = orientation === 'RED' ? -1 : 1;
@@ -303,7 +309,7 @@ export function Board2D({
           className="board2d__fog"
           style={{ opacity: fogAmount, transform: `scale(${0.3 + 0.7 * fogAmount})` }}
         >
-          <circle r={46} fill={colors.accentPurple} filter="url(#b-fog)" opacity={0.55} />
+          <circle r={46} fill={fog.color} filter="url(#b-fog)" opacity={0.55} />
           <circle r={30} cx={10} cy={-6} fill="#ED298C" filter="url(#b-fog)" opacity={0.35} />
           <circle
             r={26}
@@ -317,7 +323,14 @@ export function Board2D({
       )}
       {/* Test hooks follow the server state, never the animation (ui-spec §14). */}
       {inFog ? (
-        <g data-testid={tid('fog')} data-fog="true" />
+        <g data-testid={tid('fog')} data-fog="true" data-owner={fogOwner ?? undefined}>
+          {fogOwner && (
+            // Colour is never the only cue: Team says whose fog it is in words (rules.md §4.4).
+            <text className="board2d__fog-label" y={4} textAnchor="middle" fill={fog.color}>
+              {fog.label}
+            </text>
+          )}
+        </g>
       ) : (
         <g data-testid={tid('ball')} data-position={ball} />
       )}

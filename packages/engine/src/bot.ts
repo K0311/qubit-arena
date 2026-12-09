@@ -83,11 +83,7 @@ const stepsTo = (ball: BallPosition, zone: Position): number =>
  * Where the football can end up after a card, with probabilities. Measure is the only random
  * card; its odds come from the amplitudes, never from the server's RNG (no peeking).
  */
-function outcomes(
-  qubits: QubitState,
-  card: Card,
-  side: Side,
-): { ball: BallPosition; p: number }[] {
+function outcomes(qubits: QubitState, card: Card, side: Side): { ball: BallPosition; p: number }[] {
   // Team: the bot's CNOT uses its own side's partner, like a player's (rules.md §3.4).
   if (card.kind === 'CNOT') return [{ ball: ballPosition(applyCnot(qubits, side)), p: 1 }];
   if (card.kind !== 'MEASURE') {

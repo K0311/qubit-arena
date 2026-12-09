@@ -9,12 +9,14 @@ import {
   POSITIONS,
   type BallPosition,
   type BlochVector,
+  type FogOwner,
   type Position,
   type Side,
   type TwoQubitState,
 } from '@qa/engine';
 import { en } from '../../i18n/en';
 import { CARD_LABEL, KET } from '../../lib/format';
+import { fogLook } from '../../lib/fog-owner';
 import type { MovePreview } from '../../lib/preview';
 import { stateColors } from '../../theme/state-colors';
 import { colors } from '../../theme/tokens';
@@ -44,6 +46,8 @@ export type Board3DProps = {
   ballShape?: 'football' | 'heart' | 'star';
   swirl?: number;
   qubits?: TwoQubitState;
+  /** Team: whose partners share the fog (rules.md §4.4). */
+  fogOwner?: FogOwner | null;
   camera?: CameraView;
   /** Side whose turn it is, for the ball cam. */
   active?: Side;
@@ -557,7 +561,18 @@ function Ball({
 }
 
 /** Nebula cloud over the board centre; grows and shrinks with the frame's fog amount. */
-function Fog({ motion, frames, inFog }: { motion: boolean; frames: Frames; inFog: boolean }) {
+function Fog({
+  motion,
+  frames,
+  inFog,
+  owner,
+}: {
+  motion: boolean;
+  frames: Frames;
+  inFog: boolean;
+  owner: FogOwner | null;
+}) {
+  const look = fogLook(owner);
   const ref = useRef<THREE.Points>(null);
   const geo = useMemo(() => {
     const n = 700;
@@ -565,11 +580,21 @@ function Fog({ motion, frames, inFog }: { motion: boolean; frames: Frames; inFog
     const col = new Float32Array(n * 3);
     let seed = 3;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const palette = [
-      [0.64, 0.42, 1],
-      [0.93, 0.16, 0.55],
-      [0.15, 0.9, 0.97],
-    ];
+    // Team: the cloud takes the owner's colour (rules.md §4.4); Solo keeps the nebula mix. The
+    // points add up, so the cloud uses the deep team colours; light ones blow out to white.
+    const rgb = (hex: string) => {
+      const c = new THREE.Color(hex);
+      return [c.r, c.g, c.b];
+    };
+    const purple = [0.64, 0.42, 1];
+    const palette =
+      owner === 'BLUE'
+        ? [rgb(colors.teamBlue), rgb(colors.teamBlue), purple]
+        : owner === 'RED'
+          ? [rgb(colors.teamRed), rgb(colors.teamRed), purple]
+          : owner === 'BOTH'
+            ? [rgb(colors.teamBlue), rgb(colors.teamRed), purple]
+            : [purple, [0.93, 0.16, 0.55], [0.15, 0.9, 0.97]];
     for (let i = 0; i < n; i++) {
       const r = Math.pow(rnd(), 0.6) * BOARD_RADIUS * 0.8;
       const a = rnd() * Math.PI * 2;
@@ -580,7 +605,7 @@ function Fog({ motion, frames, inFog }: { motion: boolean; frames: Frames; inFog
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     return g;
-  }, []);
+  }, [owner]);
   useFrame((state, dt) => {
     const pts = ref.current;
     if (!pts) return;
@@ -605,9 +630,15 @@ function Fog({ motion, frames, inFog }: { motion: boolean; frames: Frames; inFog
         />
       </points>
       {inFog && (
-        <Html position={[0, 1.2, 0]} center zIndexRange={LABEL_Z}>
-          <span className="b3d-fog-label" data-testid="fog">
-            fog
+        // Below the ball sphere's own label, so "fog (Blue)" is never hidden behind "Football".
+        <Html position={[0, 0.45, 0.9]} center zIndexRange={LABEL_Z}>
+          <span
+            className="b3d-fog-label"
+            data-testid="fog"
+            data-owner={owner ?? undefined}
+            style={owner ? { color: look.color, textShadow: `0 0 10px ${look.color}` } : undefined}
+          >
+            {look.label}
           </span>
         </Html>
       )}
@@ -730,22 +761,51 @@ function BlochSphere({
 const MAIN_SPHERE: Vec3 = [0, 2.6, 0];
 const PARTNER_SPHERE: Vec3 = [1.9, 2.2, 0.6];
 
-function Spheres({ frames, motion }: { frames: Frames; motion: boolean }) {
-  const link = useRef<THREE.Mesh>(null);
+/** Team: each partner floats beside its own side's end zone (rules.md §4.2). */
+function teamPartnerSpot(side: Side): Vec3 {
+  const [x, , z] = point3(END_ZONE[side]);
+  return [x * 1.25, 2.1, z * 1.25];
+}
+
+/** Glowing link from the ball's sphere to a partner sphere while they are entangled. */
+function Link({
+  to,
+  amount,
+  motion,
+  color = colors.accentPurple,
+}: {
+  to: Vec3;
+  amount: () => number;
+  motion: boolean;
+  color?: string;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
   const a = new THREE.Vector3(...MAIN_SPHERE);
-  const b = new THREE.Vector3(...PARTNER_SPHERE);
+  const b = new THREE.Vector3(...to);
   const mid = a.clone().add(b).multiplyScalar(0.5);
   const dir = b.clone().sub(a);
   const quat = new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize());
   useFrame((state) => {
-    const m = link.current;
+    const m = ref.current;
     if (!m) return;
-    // A glowing link joins the spheres while they are entangled (visual-design §3).
-    const k = frames().link;
+    const k = amount();
     m.visible = k > 0.01;
     const pulse = motion ? 0.75 + 0.25 * Math.sin(state.clock.elapsedTime * 3) : 1;
     (m.material as THREE.MeshBasicMaterial).opacity = 0.8 * k * pulse;
   });
+  return (
+    <mesh ref={ref} position={mid} quaternion={quat}>
+      <cylinderGeometry args={[0.035, 0.035, dir.length(), 10]} />
+      <meshBasicMaterial color={color} transparent opacity={0.8} />
+    </mesh>
+  );
+}
+
+/** How entangled a partner is with the ball: 1 when its Bloch vector has shrunk to zero. */
+const entangled = (frame: Frame, v: readonly number[]) =>
+  frame.fog > 0.01 ? frame.link * Math.max(0, 1 - Math.hypot(...v)) : 0;
+
+function Spheres({ frames, motion, team }: { frames: Frames; motion: boolean; team: boolean }) {
   return (
     <group>
       <BlochSphere
@@ -756,18 +816,52 @@ function Spheres({ frames, motion }: { frames: Frames; motion: boolean }) {
         pick={() => frames().bloch}
         motion={motion}
       />
-      <BlochSphere
-        position={PARTNER_SPHERE}
-        radius={0.42}
-        accent={colors.accentCyan}
-        label={en.game.partner}
-        pick={() => frames().partner}
-        motion={motion}
-      />
-      <mesh ref={link} position={mid} quaternion={quat}>
-        <cylinderGeometry args={[0.035, 0.035, dir.length(), 10]} />
-        <meshBasicMaterial color={colors.accentPurple} transparent opacity={0.8} />
-      </mesh>
+      {team ? (
+        <>
+          <BlochSphere
+            position={teamPartnerSpot('BLUE')}
+            radius={0.42}
+            accent={colors.teamBlueSoft}
+            label={en.game.bluePartner}
+            pick={() => frames().partner}
+            motion={motion}
+          />
+          <BlochSphere
+            position={teamPartnerSpot('RED')}
+            radius={0.42}
+            accent={colors.teamRedSoft}
+            label={en.game.redPartner}
+            pick={() => frames().partner2}
+            motion={motion}
+          />
+          {/* Only the partners that share the fog are linked (rules.md §4.4). */}
+          <Link
+            to={teamPartnerSpot('BLUE')}
+            amount={() => entangled(frames(), frames().partner)}
+            motion={motion}
+            color={colors.teamBlueSoft}
+          />
+          <Link
+            to={teamPartnerSpot('RED')}
+            amount={() => entangled(frames(), frames().partner2)}
+            motion={motion}
+            color={colors.teamRedSoft}
+          />
+        </>
+      ) : (
+        <>
+          <BlochSphere
+            position={PARTNER_SPHERE}
+            radius={0.42}
+            accent={colors.accentCyan}
+            label={en.game.partner}
+            pick={() => frames().partner}
+            motion={motion}
+          />
+          {/* A glowing link joins the spheres while they are entangled (visual-design §3). */}
+          <Link to={PARTNER_SPHERE} amount={() => frames().link} motion={motion} />
+        </>
+      )}
       {/* Beam and double-ring pad link the sphere to the board (visual-design §3). */}
       <Line
         points={[
@@ -804,6 +898,7 @@ export default function Board3D({
   ballShape = 'football',
   swirl = 100,
   qubits,
+  fogOwner = null,
   camera = 'GOAL',
   active,
   reduceMotion = false,
@@ -889,9 +984,9 @@ export default function Board3D({
             />
           </Html>
         )}
-        <Fog motion={motion} frames={frames} inFog={inFog} />
+        <Fog motion={motion} frames={frames} inFog={inFog} owner={fogOwner} />
         <Ball ball={ball} shape={ballShape} motion={motion} frames={frames} worldPos={ballPos} />
-        {qubits && <Spheres frames={frames} motion={motion} />}
+        {qubits && <Spheres frames={frames} motion={motion} team={qubits.length === 8} />}
       </Canvas>
       {!ready && (
         <div className="board3d__loading">

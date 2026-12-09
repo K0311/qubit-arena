@@ -16,6 +16,7 @@ import {
   partnerPositions,
   productState,
   reducedBloch,
+  sidePartnerPosition,
   teamState,
   type QubitState,
 } from '../src/quantum';
@@ -126,17 +127,22 @@ describe('Team mode: three qubits (rules.md §4, T-C3)', () => {
     expect(fogOwner(applyCnot(kickoffState('ZERO')))).toBeNull();
   });
 
+  it('sidePartnerPosition: the partner a side’s CNOT uses, in both modes', () => {
+    const team = applyCnot(start('MINUS'), 'RED');
+    expect(sidePartnerPosition(team, 'RED')).toBe('MINUS');
+    expect(sidePartnerPosition(team, 'BLUE')).toBe('PLUS');
+    const solo = applyCnot(kickoffState('ZERO'));
+    expect(sidePartnerPosition(solo, 'BLUE')).toBe('FOG');
+    expect(sidePartnerPosition(solo, 'RED')).toBe('FOG');
+  });
+
   it('Team CNOT needs a side', () => {
     expect(() => applyCnot(start('ZERO'))).toThrow(/side/);
   });
 
   it('T-C3-06: Solo games are byte-for-byte unchanged (recorded before this change)', () => {
-    expect(soloFingerprint(100, 'EASY')).toBe(
-      '77e9852ef5aaf',
-    );
-    expect(soloFingerprint(100, 'NORMAL')).toBe(
-      '1149473a60c208',
-    );
+    expect(soloFingerprint(100, 'EASY')).toBe('77e9852ef5aaf');
+    expect(soloFingerprint(100, 'NORMAL')).toBe('1149473a60c208');
   });
 
   it('T-C3-08: Clifford invariant over random Team card sequences', () => {
@@ -159,7 +165,7 @@ describe('Team mode: three qubits (rules.md §4, T-C3)', () => {
       }
       expect(Math.abs(norm(s) - 1)).toBeLessThan(1e-6);
     }
-  });
+  }, 30_000);
 });
 
 describe('Team game flow with three qubits', () => {

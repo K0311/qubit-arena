@@ -78,6 +78,10 @@ The Blender prototype has no CNOT, so this part is new design:
   * Both Bloch vectors shrink to the centre (length 0) and pulse.
   * A glowing link joins the two spheres while they are entangled.
   * The state panel shows the 4 amplitudes (rules.md §4.4).
+* **Team (three qubits, rules.md §4):** two partner spheres, Blue (soft blue accent) beside Blue's end zone and Red
+  (soft red accent) beside Red's. Only the partners that share the fog shrink and get a link (in their team colour).
+  The cloud takes the deep team colour of the fog's owner (blue, red, or blue and red for both) and is labelled
+  "fog (Blue)", "fog (Red)" or "fog (both)" below the ball sphere. The state panel shows the 8 amplitudes.
 * **Leaving the fog:** a CNOT that undoes it or a Measure shrinks the cloud into the ball at its new position.
 
 ## 4. Animations (from engine events)

@@ -198,6 +198,20 @@ export const en = {
   },
   game: {
     title: 'GAME',
+    /** Team fog label (rules.md §4.4); Solo keeps the plain word. */
+    fogOwner: {
+      BLUE: 'fog (Blue)',
+      RED: 'fog (Red)',
+      BOTH: 'fog (both)',
+      NONE: 'fog',
+    },
+    teamFogTip: {
+      title: 'Team fog',
+      text: 'Each team has its own partner qubit, and a CNOT uses your team’s partner. Only the team whose partner shares the fog can bring the ball back with CNOT; anyone can Measure it. Play your own CNOT in the other team’s fog and it becomes shared.',
+      close: 'Got it',
+    },
+    bluePartner: 'Blue partner',
+    redPartner: 'Red partner',
     turn: 'Turn',
     ball: 'Ball',
     score: 'Score',
@@ -332,6 +346,8 @@ export const en = {
   state: {
     state: 'State',
     pairNote: 'Entangled: only the two-qubit state |partner football⟩ is defined.',
+    teamPairNote:
+      'Entangled: only the three-qubit state |Blue partner, Red partner, football⟩ is defined.',
     probabilities: 'Probabilities (measure the ball)',
     bloch: 'Bloch vector (x, y, z)',
     globalPhase: 'Global phase',

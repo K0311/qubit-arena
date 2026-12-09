@@ -195,8 +195,7 @@ export function qubitPosition(state: QubitState, qubit: Qubit): BallPosition {
 export const ballPosition = (state: QubitState): BallPosition => qubitPosition(state, 'FOOTBALL');
 
 /** Solo's only partner. Team has two: use partnerPositions. */
-export const partnerPosition = (state: QubitState): BallPosition =>
-  qubitPosition(state, 'PARTNER');
+export const partnerPosition = (state: QubitState): BallPosition => qubitPosition(state, 'PARTNER');
 
 /** Team: where each side's partner is (FOG = entangled). */
 export function partnerPositions(state: QubitState): Readonly<Record<Side, BallPosition>> {
@@ -216,4 +215,17 @@ export function fogOwner(state: QubitState): FogOwner | null {
   const blue = p.BLUE === 'FOG';
   const red = p.RED === 'FOG';
   return blue && red ? 'BOTH' : blue ? 'BLUE' : red ? 'RED' : null;
+}
+
+/** The partner that `side`'s CNOT uses: Solo's only partner, or that side's partner in Team. */
+export function sidePartnerPosition(state: QubitState, side: Side): BallPosition {
+  if (!isTeam(state)) return partnerPosition(state);
+  return qubitPosition(state, side === 'BLUE' ? 'BLUE_PARTNER' : 'RED_PARTNER');
+}
+
+/** Reduced Bloch vectors of the partners: [Solo partner or Blue partner, Red partner or null]. */
+export function partnerBlochs(state: QubitState): readonly [BlochVector, BlochVector | null] {
+  return isTeam(state)
+    ? [reducedBloch(state, 'BLUE_PARTNER'), reducedBloch(state, 'RED_PARTNER')]
+    : [reducedBloch(state, 'PARTNER'), null];
 }

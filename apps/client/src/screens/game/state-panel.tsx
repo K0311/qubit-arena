@@ -1,4 +1,5 @@
-import type { BallPosition, BlochVector, TwoQubitState } from '@qa/engine';
+import type { BallPosition, BlochVector, Side, TwoQubitState } from '@qa/engine';
+import { colors } from '../../theme/tokens';
 import { en } from '../../i18n/en';
 import { KET } from '../../lib/format';
 import { describeState, formatAmplitude, formatVector } from '../../lib/quantum-format';
@@ -71,13 +72,16 @@ export function StatePanel({
   qubits,
   ball,
   partner,
+  partners,
   vectors,
 }: {
   qubits: TwoQubitState;
   ball: BallPosition;
   partner: BallPosition;
+  /** Team: both sides' partners (rules.md §4.2); `partner` is then unused. */
+  partners?: Readonly<Record<Side, BallPosition>>;
   /** Animated Bloch vectors; the numbers below always show the server state. */
-  vectors?: { bloch: readonly number[]; partner: readonly number[] };
+  vectors?: { bloch: readonly number[]; partner: readonly number[]; partner2?: readonly number[] };
 }) {
   const d = describeState(qubits);
   const fog = ball === 'FOG';
@@ -85,19 +89,36 @@ export function StatePanel({
   return (
     <section className="game-state panel" aria-label={en.game.quantumState}>
       <h2 className="panel__title">{en.game.quantumState}</h2>
-      <div className="game-state__spheres">
+      <div className={`game-state__spheres${partners ? ' game-state__spheres--team' : ''}`}>
         <Bloch
           v={vectors?.bloch ?? d.bloch}
           label={en.game.football}
           ket={KET[ball]!}
           accent="#598CFF"
         />
-        <Bloch
-          v={vectors?.partner ?? d.partnerBloch}
-          label={en.game.partner}
-          ket={KET[partner]!}
-          accent="#27E5F7"
-        />
+        {partners ? (
+          <>
+            <Bloch
+              v={vectors?.partner ?? d.partnerBloch}
+              label={en.game.bluePartner}
+              ket={KET[partners.BLUE]!}
+              accent={colors.teamBlueSoft}
+            />
+            <Bloch
+              v={vectors?.partner2 ?? d.partner2Bloch ?? [0, 0, 0]}
+              label={en.game.redPartner}
+              ket={KET[partners.RED]!}
+              accent={colors.teamRedSoft}
+            />
+          </>
+        ) : (
+          <Bloch
+            v={vectors?.partner ?? d.partnerBloch}
+            label={en.game.partner}
+            ket={KET[partner]!}
+            accent="#27E5F7"
+          />
+        )}
       </div>
 
       <div className="game-state__row">
@@ -107,7 +128,7 @@ export function StatePanel({
             ? `|ψ⟩ = ${formatAmplitude(d.single.alpha)}|0⟩ + ${formatAmplitude(d.single.beta)}|1⟩`
             : `|ψ⟩ = ${d.pair}`}
         </span>
-        {fog && <span className="caption">{t.pairNote}</span>}
+        {fog && <span className="caption">{partners ? t.teamPairNote : t.pairNote}</span>}
       </div>
 
       <div className="game-state__row">

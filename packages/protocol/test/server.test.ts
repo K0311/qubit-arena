@@ -98,8 +98,7 @@ describe('server → client messages (architecture.md §5)', () => {
     it('rejects other amplitude counts and a Team view without partners', () => {
       reject(msg({ ...team, qubits: team.qubits.slice(0, 6) }));
       reject(msg({ ...solo, qubits: [...solo.qubits, ...solo.qubits] }));
-      const { partners: _partners, ...noPartners } = team;
-      reject(msg(noPartners));
+      reject(msg({ ...team, partners: undefined }));
       reject(msg({ ...solo, partners: team.partners }));
       reject(msg({ ...team, fogOwner: 'GREEN' }));
     });
