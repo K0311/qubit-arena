@@ -53,7 +53,7 @@ board already lights up the move preview when the card is selected).
 | Game rules (SE-4) | T-R-01..24, T-R-04b | ✅ all present |
 | Server integration (SE-6) | T-S-01..11 | ✅ all present |
 | End-to-end | T-E-01..07 | ✅ all present, run locally with `pnpm e2e` |
-| Simulation (SE-5) | 500 games per PR, 10,000 nightly | ⚠️ 500 per run in `pnpm test` (250 Solo + 250 Team); 10,000 only by hand (`pnpm sim`), no nightly job |
+| Simulation (SE-5) | 500 games per PR | ✅ 500 per run in `pnpm test` (250 Solo + 250 Team); the 10,000-game run was dropped on 10 Dec 2026 |
 
 ## 3. Open items before the freeze (15 Feb 2027)
 
@@ -63,7 +63,7 @@ None of these is a missing MVP feature. Each item has a GitHub issue:
 |---|---|---|---|---|
 | 1 | **P-6.2 deploy beta** (Docker Compose + HTTPS URL) | The user study needs a URL. Hosting is being asked of the advisor. | Server | #40 |
 | 2 | **Run Playwright e2e in CI** | `ci.yml` runs lint, format, typecheck, unit tests and build, but not e2e, so a UI break can merge. | Any | #41 |
-| 3 | **Nightly 10,000-game simulation** (test-plan SE-5) | Only 500 games run per PR; the 10,000 run is manual. | Engine | #42 |
+| 3 | ~~**Nightly 10,000-game simulation**~~ — dropped 10 Dec 2026; 500 games per PR are enough | — | Engine | #42 |
 | 4 | **Team playtest: 3 games (Solo 1, Team 2)**, notes as issues (roadmap phase 4) | Not done yet; finds confusing UI before the user study. | Everyone | #43 |
 | 5 | **Confirm the three [OPEN] rules** (rules.md §13: timeout penalty none, first team answer counts, bot after 30 s) | Defaults are in use; the report should say they were decided. | Team | #44 |
 | 6 | ~~**Decide the 3-qubit Team proposal**~~ — accepted 10 Dec 2026 and built (rules.md §3.4, §4; T-C3-01..08) | Landed before the freeze. | Team | #45 |

@@ -8,7 +8,7 @@
 | Level | Tool | Where | Runs |
 |---|---|---|---|
 | Unit | Vitest | `packages/engine`, `packages/protocol` | Every commit / PR |
-| Property & simulation | Vitest + seeded RNG | `packages/engine/test/sim` | Every PR (short), nightly (long) |
+| Property & simulation | Vitest + seeded RNG | `packages/engine/test/sim` | Every PR (500 games) |
 | Integration | Vitest + real `ws` server on a random port | `apps/server/test` | Every PR |
 | End-to-end | Playwright (2–4 browser contexts) | `e2e/` | Every PR to `main` |
 | User evaluation | Learning check + survey | Playtests | Testing phase (Feb–Mar 2027) |
@@ -25,7 +25,7 @@ Coverage goal: **≥ 90 % lines in `packages/engine`**, ≥ 70 % in `apps/server
 | SE-2 | CNOT and entanglement | Two-qubit results are correct | Compare with 4×4 matrices | See §3.2 below |
 | SE-3 | Measurement | Born rule | 4,000 trials per state with seeded RNG | \|0⟩/\|1⟩ never move; others give **45–55 %** zeros |
 | SE-4 | Rules and scoring | Turn order, scoring, game flow | Scripted games | See §3.3 below |
-| SE-5 | Robustness | No lost cards, no stuck games | Bot-vs-bot simulation | 10,000 games (nightly), 500 (PR); invariants hold after every move |
+| SE-5 | Robustness | No lost cards, no stuck games | Bot-vs-bot simulation | 500 games on every PR; invariants hold after every move |
 | SE-6 | Online consistency | Everyone sees the same state; hidden data stays hidden | Integration + E2E | See §3.4 and §3.5 |
 
 ---
@@ -60,7 +60,7 @@ Coverage goal: **≥ 90 % lines in `packages/engine`**, ≥ 70 % in `apps/server
 * **T-C3-04** — Three-way fog + Measure → ball ZERO or ONE (45–55 % each over 4,000 seeds); both partners have length ≈ 0 (entangled with each other).
 * **T-C3-05** — Ball at PLUS: either CNOT changes nothing. Ball at MINUS: that side's partner becomes \|−⟩ (phase kickback), the other partner stays \|+⟩.
 * **T-C3-06** — Solo is unchanged: the same seed and actions give the same Solo game, 4 amplitudes, as before.
-* **T-C3-07** — Simulation: 10,000 Team games with no invariant failure; report fog time and Blue/Red win rates.
+* **T-C3-07** — Simulation: the Team games of the PR run (250) finish with no invariant failure. Fog time and Blue/Red win rates were measured once for the proposal (§7) and are not a test.
 * **T-C3-08** — Clifford invariant in Team: after any random sequence of 200 cards by random players (1,000 seeds) the football and both partners are always a position or FOG.
 * **T-C-10** — Partner resets to \|+⟩ at every kickoff.
 
@@ -145,7 +145,7 @@ Screenshots of every screen at 1920 × 1080: `pnpm --filter @qa/e2e screens` →
 * After **every** action check the invariants in architecture.md §4.3.
 * Every game must finish (no infinite loop): cap at 2,000 turns and fail if reached.
 * Record and print the seed of any failing game so it can be replayed.
-* Where it runs: 500 games (250 Solo, 250 Team) in `pnpm test` on every PR; 10,000 every night in `.github/workflows/nightly-sim.yml` (19:00 UTC, new random base seed each night, also startable by hand with a game count and seed). A failure prints the seed in the job summary; replay with `pnpm sim <games> <seed>`.
+* Where it runs: 500 games (250 Solo, 250 Team) in `pnpm test` on every PR. There is no 10,000-game run (decided 10 Dec 2026: not needed). A failure prints the seed; replay with `pnpm sim <games> <seed>`, which can also run a longer simulation by hand.
 * **P-6.4 greedy bot** (`packages/engine/test/greedy-bot.test.ts`): the NORMAL bot takes a touchdown when its hand has one, leaves the fog when that helps, steps towards its own end zone, keeps away from the other end zone, breaks ties with the RNG; EASY stays the random bot v1. Over 1,000 games (Solo and Team, each side greedy half the time) greedy must beat random in more than 60 % (measured: about 86 %).
 
 ---

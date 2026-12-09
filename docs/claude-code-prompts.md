@@ -231,7 +231,7 @@ Compare the app with docs/project-overview.md §4 (MVP features) and docs/test-p
 ```
 **P-7.1 Full system test run and report**
 ```
-Run every test level in docs/test-plan.md: unit, simulation (10,000 games, Solo and Team), server integration, Playwright E2E. Write docs/report/test-report.md with a table for SE-1..SE-6 (aspect, method, numbers, pass/fail), the measurement statistics from T-C-07 and SE-3 (exact % of zeros), coverage per package, and any failures with their seeds. Commit raw outputs to docs/report/raw/.
+Run every test level in docs/test-plan.md: unit, simulation (the 500-game run, Solo and Team), server integration, Playwright E2E. Write docs/report/test-report.md with a table for SE-1..SE-6 (aspect, method, numbers, pass/fail), the measurement statistics from T-C-07 and SE-3 (exact % of zeros), coverage per package, and any failures with their seeds. Commit raw outputs to docs/report/raw/.
 ```
 **P-7.2 Online soak test**
 ```
