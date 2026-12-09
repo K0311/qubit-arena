@@ -10,6 +10,7 @@ const open: TestClient[] = [];
 const NO_LIMITS = {
   messages: { capacity: 1e6, perSecond: 1e6 },
   chat: { capacity: 1e6, perSecond: 1e6 },
+  auth: { capacity: 1e6, perSecond: 1e6 },
 };
 
 async function setup(): Promise<number> {

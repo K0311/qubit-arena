@@ -184,9 +184,47 @@ const PROTOCOL_ERROR_CODES = [
   'NOT_ALL_READY',
   'GAME_IN_PROGRESS',
   'RATE_LIMITED',
+  // Accounts (P-6.1).
+  'NAME_TAKEN',
+  'BAD_LOGIN',
+  'NOT_SIGNED_IN',
+  /** The account database failed; the game itself is not affected. */
+  'SERVER_ERROR',
 ] as const;
 export const errorCodeSchema = z.enum([...ENGINE_ERROR_CODES, ...PROTOCOL_ERROR_CODES]);
 export const engineErrorCodeSchema = z.enum(ENGINE_ERROR_CODES);
+
+/** One mode's standing for an account (P-6.1). */
+const modeStatsSchema = z.strictObject({
+  rating: z.number().int(),
+  games: count,
+  wins: count,
+  draws: count,
+});
+
+export const leaderboardRowSchema = modeStatsSchema.extend({
+  rank: z.number().int().positive(),
+  name: z.string().min(1).max(24),
+});
+
+export const historyEntrySchema = z.strictObject({
+  matchId: z.number().int().positive(),
+  mode: modeSchema,
+  /** Wall-clock milliseconds (the server's clock; for display only). */
+  endedAt: count,
+  seat: seatSchema,
+  side: sideSchema,
+  winner: winnerSchema,
+  endReason: endReasonSchema,
+  blueScore: count,
+  redScore: count,
+  rated: z.boolean(),
+  ratingBefore: z.number().int().nullable(),
+  ratingAfter: z.number().int().nullable(),
+  players: z.array(
+    z.strictObject({ seat: seatSchema, side: sideSchema, name: z.string().min(1).max(24) }),
+  ),
+});
 
 export const serverMessageSchema = z.discriminatedUnion('type', [
   /**
@@ -233,6 +271,35 @@ export const serverMessageSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('PONG'), t: z.number() }),
   z.strictObject({ type: z.literal('ROOM_LIST'), rooms: z.array(roomSummarySchema) }),
+  // ---- accounts (P-6.1) ----
+  /**
+   * The session is signed in. The client keeps authToken (it proves who you are, not which seat
+   * you hold) and sends it back in RESUME_LOGIN after a reload.
+   */
+  z.strictObject({
+    type: z.literal('SIGNED_IN'),
+    account: z.strictObject({ name: z.string().min(1).max(24) }),
+    authToken: z.string().min(8).max(200),
+  }),
+  z.strictObject({ type: z.literal('SIGNED_OUT') }),
+  z.strictObject({
+    type: z.literal('LEADERBOARD'),
+    mode: modeSchema,
+    rows: z.array(leaderboardRowSchema),
+  }),
+  z.strictObject({
+    type: z.literal('PROFILE'),
+    name: z.string().min(1).max(24),
+    stats: z.strictObject({ SOLO: modeStatsSchema, TEAM: modeStatsSchema }),
+    history: z.array(historyEntrySchema),
+  }),
+  /** Sent to each account in a rated match once it is saved, for the result screen. */
+  z.strictObject({
+    type: z.literal('RATING_CHANGE'),
+    mode: modeSchema,
+    before: z.number().int(),
+    after: z.number().int(),
+  }),
 ]);
 
 export type ServerMessage = z.infer<typeof serverMessageSchema>;
@@ -240,4 +307,7 @@ export type ServerMessageType = ServerMessage['type'];
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 export type Room = z.infer<typeof roomSchema>;
 export type RoomSummary = z.infer<typeof roomSummarySchema>;
+export type LeaderboardRow = z.infer<typeof leaderboardRowSchema>;
+export type HistoryEntry = z.infer<typeof historyEntrySchema>;
+export type ModeStats = z.infer<typeof modeStatsSchema>;
 export type Clocks = z.infer<typeof clocksSchema>;

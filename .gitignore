@@ -11,3 +11,5 @@ playwright-report/
 test-results/
 .turbo/
 .vite/
+# Prisma client, made by `prisma generate` (runs on pnpm install).
+apps/server/src/generated/

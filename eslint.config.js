@@ -15,6 +15,7 @@ export default tseslint.config(
       '**/build/**',
       '**/coverage/**',
       '**/playwright-report/**',
+      '**/src/generated/**',
       '**/test-results/**',
     ],
   },

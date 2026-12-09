@@ -23,6 +23,9 @@ import {
   type RoomSettings,
   type ServerMessage,
 } from '@qa/protocol';
+import { Accounts, type SignedIn } from './accounts/accounts';
+import { MemoryStore } from './accounts/memory-store';
+import type { MatchSeat } from './accounts/store';
 import { newRoomCode, newSeed, newToken } from './random';
 import { LIMITS, newLimiter, type Limiter, type Limits } from './rate-limit';
 import { Room, roomConfig, type Connection, type Session } from './room';
@@ -41,7 +44,15 @@ export type GameServerOptions = {
   limits?: Limits;
   /** Fixed seed and deck for end-to-end tests; only set from NODE_ENV=test (test-hooks.ts). */
   testHooks?: TestHooks;
+  /** Accounts, match history and ratings (P-6.1). Default: in memory, lost on restart. */
+  accounts?: Accounts;
+  /** Wall clock for saved match times; the scheduler's clock may be a test clock. */
+  wallClock?: () => number;
 };
+
+/** Rows sent for GET_LEADERBOARD and matches for GET_PROFILE. */
+export const LEADERBOARD_SIZE = 50;
+export const HISTORY_SIZE = 20;
 
 /** rules.md §13 [OPEN] item 3 default. */
 export const BOT_DELAY_MS = 30_000;
@@ -73,6 +84,10 @@ export class GameServer {
   private readonly limiters = new WeakMap<Session, Limiter>();
   private readonly rooms = new Map<string, Room>();
   private nextSessionId = 1;
+  private readonly accounts: Accounts;
+  private readonly wallClock: () => number;
+  /** Database work in flight; idle() waits for it (tests, shutdown). */
+  private readonly pending = new Set<Promise<void>>();
 
   constructor(options: GameServerOptions = {}) {
     this.scheduler = options.scheduler ?? realScheduler();
@@ -81,6 +96,29 @@ export class GameServer {
     this.botThinkMs = options.botThinkMs ?? BOT_THINK_MS;
     this.limits = options.limits ?? LIMITS;
     this.testHooks = options.testHooks;
+    this.wallClock = options.wallClock ?? Date.now;
+    this.accounts =
+      options.accounts ??
+      new Accounts(new MemoryStore(), { secret: newToken() + newToken(), now: this.wallClock });
+  }
+
+  /** Resolves once every database call started so far (and any it started) has finished. */
+  async idle(): Promise<void> {
+    while (this.pending.size > 0) await Promise.all([...this.pending]);
+  }
+
+  /**
+   * Run account work off the message path. The game never waits for the database: a failure
+   * is logged and reported to `session` as SERVER_ERROR, and play goes on.
+   */
+  private background(session: Session | null, work: () => Promise<void>): void {
+    const p = work()
+      .catch((e: unknown) => {
+        console.error('[accounts]', e);
+        if (session) this.error(session, fail('SERVER_ERROR', 'account service unavailable'));
+      })
+      .finally(() => this.pending.delete(p));
+    this.pending.add(p);
   }
 
   // ---- connection layer ------------------------------------------------------------------
@@ -98,6 +136,7 @@ export class GameServer {
       name: 'Player',
       conn,
       room: null,
+      account: null,
     };
     this.sessions.set(session.token, session);
     this.send(session, {
@@ -181,7 +220,7 @@ export class GameServer {
       case 'CREATE_ROOM': {
         const problem = this.leaveForNewRoom(session);
         if (problem) return problem;
-        session.name = msg.playerName;
+        session.name = this.nameFor(session, msg.playerName);
         const room = this.newRoom(
           msg.mode,
           msg.visibility,
@@ -270,7 +309,113 @@ export class GameServer {
         if (!session.room) return fail('NOT_IN_ROOM', 'not in a room');
         this.leaveRoom(session);
         return;
+      case 'REGISTER':
+        return this.signIn(session, async () => {
+          const res = await this.accounts.register(msg.name, msg.password);
+          return res === 'NAME_TAKEN' ? fail('NAME_TAKEN', 'that name is taken') : res;
+        });
+      case 'LOGIN':
+        return this.signIn(session, async () => {
+          const res = await this.accounts.login(msg.name, msg.password);
+          return res ?? fail('BAD_LOGIN', 'wrong name or password');
+        });
+      case 'RESUME_LOGIN':
+        return this.signIn(session, async () => {
+          const res = await this.accounts.resume(msg.authToken);
+          return res ?? fail('BAD_LOGIN', 'sign in again');
+        });
+      case 'LOGOUT':
+        session.account = null;
+        this.send(session, { type: 'SIGNED_OUT' });
+        return;
+      case 'GET_LEADERBOARD':
+        this.background(session, async () => {
+          const rows = await this.accounts.store.leaderboard(msg.mode, LEADERBOARD_SIZE);
+          this.send(session, { type: 'LEADERBOARD', mode: msg.mode, rows });
+        });
+        return;
+      case 'GET_PROFILE': {
+        const account = session.account;
+        if (!account) return fail('NOT_SIGNED_IN', 'sign in to see your profile');
+        this.background(session, async () => {
+          const [stats, history] = await Promise.all([
+            this.accounts.store.stats(account.id),
+            this.accounts.store.history(account.id, HISTORY_SIZE),
+          ]);
+          this.send(session, {
+            type: 'PROFILE',
+            name: account.name,
+            stats,
+            history: history.map((h) => ({ ...h, endedAt: h.endedAt.getTime() })),
+          });
+        });
+        return;
+      }
     }
+  }
+
+  // ---- accounts (P-6.1) ------------------------------------------------------------------
+
+  /** A signed-in player always plays under the account name, so the leaderboard name is theirs. */
+  private nameFor(session: Session, wanted: string): string {
+    return session.account?.name ?? wanted;
+  }
+
+  private signIn(session: Session, attempt: () => Promise<SignedIn | Failure>): Failure | void {
+    if (!this.limiter(session).auth.take(this.scheduler.now())) {
+      return fail('RATE_LIMITED', 'too many sign-in attempts; wait a minute');
+    }
+    this.background(session, async () => {
+      const res = await attempt();
+      if ('code' in res) {
+        this.error(session, res);
+        return;
+      }
+      const { user, authToken } = res;
+      session.account = { id: user.id, name: user.name };
+      this.send(session, { type: 'SIGNED_IN', account: { name: user.name }, authToken });
+      // In a room that has not started, the seat shows the account name at once.
+      const room = session.room;
+      if (room && room.status === 'WAITING') {
+        session.name = user.name;
+        this.broadcastRoom(room);
+      }
+    });
+  }
+
+  /**
+   * Save a finished match (not a tutorial, and only if an account played) and tell every
+   * account in a rated match its new rating. Uses the seats as they were at kickoff.
+   */
+  private recordMatch(room: Room): void {
+    const state = room.state;
+    const start = room.match;
+    if (!state || !start || room.tutorial !== null || !state.winner || !state.endReason) return;
+    if (start.seats.every((s) => s.userId === null)) return;
+    const endedAt = new Date(this.wallClock());
+    this.background(null, async () => {
+      const saved = await this.accounts.store.saveMatch({
+        mode: room.mode,
+        startedAt: start.startedAt,
+        endedAt,
+        endReason: state.endReason!,
+        blueScore: state.score.BLUE,
+        redScore: state.score.RED,
+        winner: state.winner!,
+        seats: start.seats,
+      });
+      if (!saved.rated) return;
+      for (const s of saved.seats) {
+        const session = start.sessions.get(s.seat);
+        if (!session || s.ratingBefore === null || s.ratingAfter === null) continue;
+        this.send(session, {
+          type: 'RATING_CHANGE',
+          mode: room.mode,
+          before: s.ratingBefore,
+          after: s.ratingAfter,
+        });
+      }
+    });
   }
 
   private updateSettings(session: Session, settings: RoomSettings): Failure | void {
@@ -323,7 +468,7 @@ export class GameServer {
   private botGame(session: Session, mode: Mode, name: string, level: BotLevel): Failure | void {
     const problem = this.leaveForNewRoom(session);
     if (problem) return problem;
-    session.name = name;
+    session.name = this.nameFor(session, name);
     const room = this.newRoom(mode, 'PRIVATE', 'Bot Arena', roomConfig(mode));
     room.botLevel = level;
     this.sit(room, session, 'P1', true);
@@ -339,7 +484,7 @@ export class GameServer {
   private tutorialGame(session: Session, lesson: number, name: string): Failure | void {
     const problem = this.leaveForNewRoom(session);
     if (problem) return problem;
-    session.name = name;
+    session.name = this.nameFor(session, name);
     const room = this.newRoom('SOLO', 'PRIVATE', `Tutorial ${lesson}`, roomConfig('SOLO'));
     room.tutorial = lesson;
     room.botLevel = 'EASY';
@@ -357,6 +502,7 @@ export class GameServer {
       name: `Q-Bot ${p}`,
       conn: null,
       room,
+      account: null,
     };
     room.seats.set(p, { session: bot, ready: true, left: false, bot: true, addedBot: true });
   }
@@ -387,12 +533,12 @@ export class GameServer {
       if (!seat) return fail('ROOM_FULL', 'no free seat');
       const problem = this.leaveForNewRoom(session);
       if (problem) return problem;
-      session.name = name;
+      session.name = this.nameFor(session, name);
       this.sit(room, session, seat, room.quick);
     } else {
       const problem = this.leaveForNewRoom(session);
       if (problem) return problem;
-      session.name = name;
+      session.name = this.nameFor(session, name);
       room.spectators.add(session);
       session.room = room;
     }
@@ -408,7 +554,7 @@ export class GameServer {
     if (open) return this.join(session, open.code, 'PLAYER', name);
     const problem = this.leaveForNewRoom(session);
     if (problem) return problem;
-    session.name = name;
+    session.name = this.nameFor(session, name);
     const room = this.newRoom(mode, 'PUBLIC', 'Quick match', roomConfig(mode), true);
     this.sit(room, session, 'P1', true);
     room.host = session;
@@ -635,6 +781,7 @@ export class GameServer {
         : createTutorialGame(room.tutorial, room.config);
     room.state = state;
     room.status = 'PLAYING';
+    room.match = this.matchStart(room);
     // The lesson deck replaces the room's deck counts, so the room shows what is really in play.
     if (room.tutorial !== null) room.config = state.config;
     this.broadcastRoom(room);
@@ -660,6 +807,24 @@ export class GameServer {
     this.botsEmote(room, 'HELLO');
   }
 
+  /** Who is in each seat at kickoff, for the saved match (P-6.1). */
+  private matchStart(room: Room): Room['match'] {
+    const seats: MatchSeat[] = [];
+    const sessions = new Map<PlayerId, Session>();
+    for (const [p, seat] of room.seats) {
+      if (!seat) continue;
+      const account = seat.addedBot ? null : seat.session.account;
+      seats.push({
+        seat: p,
+        side: room.sideOf(p),
+        name: account?.name ?? seat.session.name,
+        userId: account?.id ?? null,
+      });
+      sessions.set(p, seat.session);
+    }
+    return { startedAt: new Date(this.wallClock()), seats, sessions };
+  }
+
   private act(session: Session, build: (player: PlayerId) => Action): Failure | void {
     const room = session.room;
     if (!room?.state) return fail('WRONG_PHASE', 'no game is running');
@@ -680,6 +845,7 @@ export class GameServer {
     this.pushGame(room, res.events);
     if (res.state.phase === 'FINISHED') {
       room.status = 'FINISHED';
+      this.recordMatch(room);
       this.botsEmote(room, 'GG');
       if (room.isEmpty()) {
         this.closeRoom(room);

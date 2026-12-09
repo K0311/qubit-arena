@@ -9,16 +9,27 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "cli": "tsx scripts/cli.ts",
-    "start": "tsx src/index.ts"
+    "start": "tsx src/index.ts",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@qa/engine": "workspace:*",
     "@qa/protocol": "workspace:*",
+    "bcryptjs": "3.0.3",
+    "pg": "^8.23.1",
     "ws": "^8.22.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
+    "pglite-prisma-adapter": "0.7.2",
+    "prisma": "7.10.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"

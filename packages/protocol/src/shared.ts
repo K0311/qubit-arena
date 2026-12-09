@@ -22,6 +22,18 @@ export const count = z.number().int().nonnegative();
 export const stateVersionSchema = count;
 
 export const playerNameSchema = z.string().trim().min(1).max(24);
+/**
+ * Account name (P-6.1): shown on the leaderboard, so letters (any script), digits, spaces and
+ * _ . - only. Unique without regard to letter case; the server checks that.
+ */
+export const accountNameSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(24)
+  .regex(/^[\p{L}\p{M}\p{N} _.-]+$/u);
+/** bcrypt reads at most 72 bytes; longer passwords would be cut silently. */
+export const passwordSchema = z.string().min(8).max(72);
 export const roomNameSchema = z.string().trim().min(1).max(40);
 /** Join code such as `QX7-42` (ui-spec §5). */
 export const roomCodeSchema = z.string().regex(/^[A-Z0-9]{2,6}(-[A-Z0-9]{2,6})?$/);

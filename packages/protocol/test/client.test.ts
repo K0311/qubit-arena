@@ -42,6 +42,13 @@ const VALID: readonly ClientMessage[] = [
   { type: 'TUTORIAL', lesson: 5, playerName: 'Bo' },
   { type: 'EMOTE', emote: 'GG' },
   { type: 'EMOTE', emote: 'WOW' },
+  { type: 'REGISTER', name: 'Ann', password: 'correct horse' },
+  { type: 'REGISTER', name: 'นักฟิสิกส์ 01', password: '12345678' },
+  { type: 'LOGIN', name: 'ann', password: 'x' },
+  { type: 'RESUME_LOGIN', authToken: 'v1.1.1800000000000.abcdefghijklmnop' },
+  { type: 'LOGOUT' },
+  { type: 'GET_LEADERBOARD', mode: 'SOLO' },
+  { type: 'GET_PROFILE' },
 ];
 
 const reject = (raw: unknown) => {
@@ -53,8 +60,19 @@ const reject = (raw: unknown) => {
 describe('client → server messages (architecture.md §5)', () => {
   it('covers every client message type', () => {
     // The 10 in architecture.md §5 plus READY, LIST_ROOMS, UPDATE_SETTINGS, REMATCH and the
-    // Bot Arena messages ADD_BOT, REMOVE_BOT and BOT_GAME, TUTORIAL (P-5.3) and EMOTE.
-    expect(new Set(VALID.map((m) => m.type)).size).toBe(19);
+    // Bot Arena messages ADD_BOT, REMOVE_BOT and BOT_GAME, TUTORIAL (P-5.3), EMOTE and the
+    // six account messages of P-6.1.
+    expect(new Set(VALID.map((m) => m.type)).size).toBe(25);
+  });
+
+  it('account names: 3–24 letters, digits, spaces, _ . -; passwords 8–72 characters', () => {
+    reject({ type: 'REGISTER', name: 'Al', password: '12345678' });
+    reject({ type: 'REGISTER', name: 'x'.repeat(25), password: '12345678' });
+    reject({ type: 'REGISTER', name: 'Ann<script>', password: '12345678' });
+    reject({ type: 'REGISTER', name: 'Ann', password: '1234567' });
+    reject({ type: 'REGISTER', name: 'Ann', password: 'x'.repeat(73) });
+    reject({ type: 'LOGIN', name: 'Ann', password: '' });
+    reject({ type: 'GET_LEADERBOARD' });
   });
 
   it.each(VALID.map((m) => [m.type, m] as const))('accepts a valid %s', (_, msg) => {

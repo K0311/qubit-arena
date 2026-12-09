@@ -4,3 +4,6 @@ packages:
   - e2e
 allowBuilds:
   esbuild: true
+  # Prisma 7 generates its client in WebAssembly mode; the native engine downloads are not needed.
+  '@prisma/engines': false
+  prisma: false

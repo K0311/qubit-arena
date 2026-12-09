@@ -11,6 +11,7 @@ import {
   type Side,
 } from '@qa/engine';
 import type { Room as RoomInfo, RoomSettings, RoomSummary } from '@qa/protocol';
+import type { MatchSeat } from './accounts/store';
 import type { TimerHandle } from './scheduler';
 
 export interface Connection {
@@ -25,6 +26,8 @@ export type Session = {
   name: string;
   conn: Connection | null;
   room: Room | null;
+  /** Signed-in account (P-6.1); a guest has none. Survives reconnects like the seat does. */
+  account: { readonly id: number; readonly name: string } | null;
 };
 
 export type Seat = {
@@ -66,6 +69,12 @@ export class Room {
   rng: Rng | null = null;
   /** Every bot in this room plays at this level (P-6.4); EASY is the rules.md §10 bot v1. */
   botLevel: BotLevel = 'EASY';
+  /** Seats and start time of the running or last match, for match history (P-6.1). */
+  match: {
+    startedAt: Date;
+    seats: MatchSeat[];
+    sessions: Map<PlayerId, Session>;
+  } | null = null;
   /** Tutorial lesson (rules.md §11) when this room is a tutorial; it then has no clocks. */
   tutorial: number | null = null;
   /** stateVersion on ROOM_STATE, GAME_VIEW and EVENT (architecture.md §5). */

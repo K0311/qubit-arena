@@ -8,3 +8,4 @@ test-results
 # Specs are hand-formatted, so leave them alone.
 docs
 *.md
+apps/server/src/generated
