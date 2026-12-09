@@ -52,6 +52,7 @@ pnpm --filter @qa/e2e screens  # screenshots of every screen at 1920×1080 → e
 pnpm sim [games] [seed]        # bot-vs-bot simulation (default 10,000 games)
 pnpm --filter @qa/engine sim:fog [games] [EASY|NORMAL] [SOLO|TEAM]  # fog length per deck (docs/proposals/deck-fog-length.md)
 pnpm --filter @qa/server cli   # terminal client for the game server (PORT 8080 by default)
+docker compose up -d --build   # Postgres + server + client (needs .env from .env.example)
 pnpm --filter @qa/server start # game server only; the client connects to VITE_SERVER_URL (default ws://<host>:8080)
 pnpm --filter @qa/server db:migrate  # create/upgrade the account tables in DATABASE_URL (PostgreSQL)
 pnpm --filter @qa/server db:generate # regenerate the Prisma client (also runs on pnpm install)

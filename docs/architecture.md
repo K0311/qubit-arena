@@ -29,7 +29,7 @@ qubit-arena/
 │  ├─ server/             # Node.js + WebSocket game server
 │  └─ client/             # React + Vite + three.js web client
 ├─ e2e/                   # Playwright end-to-end tests
-├─ docker-compose.yml     # postgres, redis, server, client
+├─ docker-compose.yml     # postgres, server, client (deploy/ holds the Dockerfiles)
 └─ .github/workflows/ci.yml
 ```
 
@@ -200,7 +200,7 @@ Ranking rules (P-6.1; not game rules, so not in rules.md):
 
 * Unit tests (Vitest) for engine and protocol; integration tests for server rooms; Playwright E2E for full games — see [test-plan.md](test-plan.md).
 * GitHub Actions: install → lint → typecheck → unit tests → build → E2E (on PRs to `main`).
-* `docker-compose.yml` runs postgres, redis, server and client for local dev and the demo server.
+* `docker-compose.yml` runs Postgres, the game server and the client (nginx) for the demo server. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` and `AUTH_SECRET`, then `docker compose up -d --build`. The server applies Prisma migrations at start. The client is a static build: `VITE_SERVER_URL` is baked in at build time; empty means `ws(s)://<page host>:8080`, and behind HTTPS use `wss://<host>/ws`, which nginx forwards to the server. Redis is not used yet (rooms live in one process). `.github/workflows/docker.yml` builds the images and smoke-tests the stack.
 * The game server needs a host that keeps a long-running WebSocket process (a VM, the faculty server, or a container platform). The static client can be hosted separately.
 
 ## 10. Security checklist
