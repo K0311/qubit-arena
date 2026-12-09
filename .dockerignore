@@ -1,0 +1,17 @@
+# Keep the build context small and never send local secrets or generated files.
+**/node_modules
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+**/.vite
+apps/server/src/generated
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+docs
+reference
+*.log

@@ -95,7 +95,7 @@
 
 ## เฟส 7 — Testing + user study (16 ก.พ. – 20 มี.ค.)
 
-- [ ] P-6.2 Docker Compose + deploy **beta** (ต้องมี URL ให้ผู้ทดสอบเข้าได้)
+- [ ] P-6.2 Docker Compose + deploy **beta** (ต้องมี URL ให้ผู้ทดสอบเข้าได้) — Docker Compose, Dockerfiles และ `.env.example` พร้อมแล้ว เหลือเลือก host (#40) แล้วเอาขึ้น
 - [ ] P-7.1 Full system test run + test report (SE-1..SE-6)
 - [ ] P-7.2 Online soak test (4 ผู้เล่นจริง/บอท 2 ชั่วโมง)
 - [ ] P-7.3 Learning check + survey pages ในเกม (ตาม `docs/user-study.md`)
