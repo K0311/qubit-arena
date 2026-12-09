@@ -1,5 +1,7 @@
 import { create } from 'zustand';
-import type { Room, RoomSummary, ServerMessage } from '@qa/protocol';
+import type { Mode } from '@qa/engine';
+import type { LeaderboardRow, Room, RoomSummary, ServerMessage } from '@qa/protocol';
+import { authToken } from './auth-token';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
 export type GameViewData = Of<'GAME_VIEW'>['view'];
@@ -11,6 +13,11 @@ export type EmoteLine = Of<'EMOTE'> & { id: number };
 export type You = Of<'ROOM_STATE'>['you'];
 export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
 export type Toast = { id: number; text: string; tone: 'error' | 'info' };
+export type Profile = Of<'PROFILE'>;
+export type RatingChange = Of<'RATING_CHANGE'>;
+
+/** Errors the account screen shows next to its form instead of as a toast. */
+const AUTH_ERRORS = new Set(['NAME_TAKEN', 'BAD_LOGIN']);
 
 const MAX_EVENTS = 300;
 const MAX_CHAT = 100;
@@ -32,6 +39,14 @@ type GameState = {
   /** Highest stateVersion seen in this room; older messages are ignored (architecture.md §5). */
   stateVersion: number;
   toasts: Toast[];
+  /** Signed-in account (P-6.1); null for a guest. */
+  account: { name: string } | null;
+  /** Last sign-in problem, for the account form. */
+  authError: string | null;
+  leaderboard: Record<Mode, LeaderboardRow[] | null>;
+  profile: Profile | null;
+  /** Your rating change from the game just finished in this room. */
+  ratingChange: RatingChange | null;
   setStatus: (status: ConnectionStatus) => void;
   receive: (msg: ServerMessage) => void;
   /** We sent LEAVE: the server stops sending this room, so forget it here. */
@@ -50,6 +65,7 @@ const emptyRoom = {
   chat: [],
   emotes: [],
   stateVersion: -1,
+  ratingChange: null,
 } satisfies Partial<GameState>;
 
 let nextToastId = 1;
@@ -64,6 +80,10 @@ export const useGame = create<GameState>()((set, get) => ({
   token: null,
   roomList: null,
   toasts: [],
+  account: null,
+  authError: null,
+  leaderboard: { SOLO: null, TEAM: null },
+  profile: null,
   ...emptyRoom,
 
   setStatus: (status) => set({ status }),
@@ -84,6 +104,8 @@ export const useGame = create<GameState>()((set, get) => ({
           room: msg.room,
           you: msg.you,
           stateVersion: msg.stateVersion,
+          // Play Again: the last game's rating change no longer applies.
+          ...(msg.room.status === 'WAITING' ? { ratingChange: null } : {}),
         });
         return;
       }
@@ -113,7 +135,29 @@ export const useGame = create<GameState>()((set, get) => ({
         set({ roomList: msg.rooms });
         return;
       case 'ERROR':
+        if (msg.code === 'BAD_LOGIN') authToken.clear();
+        if (AUTH_ERRORS.has(msg.code)) {
+          set({ authError: msg.message });
+          return;
+        }
         get().pushToast(msg.message, 'error');
+        return;
+      case 'SIGNED_IN':
+        authToken.set(msg.authToken);
+        set({ account: msg.account, authError: null });
+        return;
+      case 'SIGNED_OUT':
+        authToken.clear();
+        set({ account: null, profile: null });
+        return;
+      case 'LEADERBOARD':
+        set({ leaderboard: { ...s.leaderboard, [msg.mode]: msg.rows } });
+        return;
+      case 'PROFILE':
+        set({ profile: msg });
+        return;
+      case 'RATING_CHANGE':
+        set({ ratingChange: msg });
         return;
       case 'PONG':
         return;

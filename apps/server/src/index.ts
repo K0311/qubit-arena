@@ -8,7 +8,7 @@ const port = Number(process.env.PORT ?? 8080);
 // TEST_SEED / TEST_DECK are read only when NODE_ENV=test (test-plan §3.5).
 const testHooks = testHooksFromEnv(process.env);
 
-const { store, kind } = openStore(process.env);
+const { store, kind } = await openStore(process.env);
 // Without AUTH_SECRET every restart signs everyone out; fine for development only.
 const secret = process.env.AUTH_SECRET ?? randomBytes(32).toString('base64url');
 const accounts = new Accounts(store, { secret });

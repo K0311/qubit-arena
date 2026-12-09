@@ -15,6 +15,8 @@ import { Placeholder } from './screens/placeholder';
 import { SettingsScreen } from './screens/settings';
 import { AboutScreen } from './screens/about';
 import { TutorialScreen } from './screens/tutorial';
+import { AccountScreen } from './screens/account';
+import { LeaderboardScreen } from './screens/leaderboard';
 import { applyDocumentSettings, useSettings } from './state/settings';
 import { useAudio } from './lib/sound/use-sound';
 
@@ -78,6 +80,8 @@ export function App() {
           <Route path="/tutorial" element={<TutorialScreen />} />
           <Route path="/tutorial/:lesson" element={<TutorialScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/account" element={<AccountScreen />} />
+          <Route path="/leaderboard" element={<LeaderboardScreen />} />
           <Route path="/about" element={<AboutScreen />} />
           <Route path="/study/*" element={<Placeholder title="Study" />} />
           <Route path="*" element={<Navigate to="/" replace />} />

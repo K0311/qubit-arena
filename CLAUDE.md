@@ -53,6 +53,9 @@ pnpm sim [games] [seed]        # bot-vs-bot simulation (default 10,000 games)
 pnpm --filter @qa/engine sim:fog [games] [EASY|NORMAL] [SOLO|TEAM]  # fog length per deck (docs/proposals/deck-fog-length.md)
 pnpm --filter @qa/server cli   # terminal client for the game server (PORT 8080 by default)
 pnpm --filter @qa/server start # game server only; the client connects to VITE_SERVER_URL (default ws://<host>:8080)
+pnpm --filter @qa/server db:migrate  # create/upgrade the account tables in DATABASE_URL (PostgreSQL)
+pnpm --filter @qa/server db:generate # regenerate the Prisma client (also runs on pnpm install)
+# Server env: DATABASE_URL (accounts in PostgreSQL; in memory without it), AUTH_SECRET (keeps sign-ins across restarts)
 ```
 (Update this list if you add or rename scripts.)
 

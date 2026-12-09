@@ -18,6 +18,8 @@ export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }
   const navigate = useNavigate();
   const leftRoom = useGame((s) => s.leftRoom);
   const logGameMs = useGame((s) => s.clocks?.logGameMs);
+  // Arrives a moment after the game ends, once the server has saved it (P-6.1).
+  const rating = useGame((s) => s.ratingChange);
   const stats = useMemo(() => matchStats(view.log, logGameMs ?? []), [view.log, logGameMs]);
   const insights = useMemo(
     () => gameInsights(view.log, view.config.mode, view.viewer),
@@ -80,6 +82,14 @@ export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }
           {reason}
         </span>
         {why && <p className="result__why muted">{why}</p>}
+        {rating && (
+          <span
+            className={`pill pill--cyan result__rating ${rating.after >= rating.before ? 'is-up' : 'is-down'}`}
+            data-testid="result-rating"
+          >
+            {t.rating(rating.before, rating.after)}
+          </span>
+        )}
 
         <table className="result__table">
           <thead>
