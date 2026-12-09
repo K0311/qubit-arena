@@ -1,5 +1,5 @@
 import type { SingleGate } from './gates';
-import type { KickoffPosition, TwoQubitState } from './quantum';
+import type { KickoffPosition, QubitState } from './quantum';
 import type { BallPosition } from './states';
 
 export type CardKind = SingleGate | 'MEASURE' | 'CNOT';
@@ -69,8 +69,8 @@ export type GameEvent =
 export type GameState = {
   readonly config: GameConfig;
   readonly phase: Phase;
-  /** 4 amplitudes |p f⟩ (partner first). */
-  readonly qubits: TwoQubitState;
+  /** Solo: 4 amplitudes |p f⟩. Team: 8 amplitudes |b r f⟩ (rules.md §4.1). */
+  readonly qubits: QubitState;
   readonly hands: Hands;
   /** Server only: never sent to a client (rules.md §9). */
   readonly deck: readonly Card[];

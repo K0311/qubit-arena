@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/rng';
 import { buildDeck, DEFAULT_DECK_COUNTS, deckSize } from '../src/deck';
 import { applyAction, createGame, defaultConfig, sideOf, TURN_ORDER } from '../src/game';
-import { ballPosition, partnerPosition } from '../src/quantum';
+import { ballPosition, partnerPosition, partnerPositions } from '../src/quantum';
 import type { CardKind, GameEvent, PlayerId } from '../src/types';
 import { cards, die, scenario, scripted } from './helpers';
 
@@ -118,7 +118,11 @@ describe('deck and setup (rules.md §3.5, §5)', () => {
       const kickoff = events.find((e) => e.type === 'KICKOFF');
       expect(kickoff).toMatchObject({ side: blue ? 'BLUE' : 'RED' });
       expect(['ZERO', 'ONE']).toContain(ballPosition(state.qubits));
-      expect(partnerPosition(state.qubits)).toBe('PLUS');
+      if (mode === 'TEAM') {
+        expect(partnerPositions(state.qubits)).toEqual({ BLUE: 'PLUS', RED: 'PLUS' });
+      } else {
+        expect(partnerPosition(state.qubits)).toBe('PLUS');
+      }
       expect(state.turn).toBe(nextPlayer as PlayerId);
     },
   );

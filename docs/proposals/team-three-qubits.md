@@ -1,7 +1,7 @@
 # Proposal: three qubits in Team mode
 
-**Status: PROPOSED — needs team approval.** Nothing here is a rule yet. `rules.md` stays the source of truth until
-the team agrees and the text in §4 below is copied into it. No code is written before that (CLAUDE.md golden rule 1).
+**Status: ACCEPTED on 10 Dec 2026** with the defaults in §5. The rule text is now in rules.md §3.4 and §4, which is the
+source of truth; this file keeps the reasoning. Test IDs are in test-plan.md §3.2 (T-C3-01..08).
 
 ![Team board mock-up](team-three-qubits-board.svg)
 

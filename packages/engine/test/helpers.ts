@@ -1,6 +1,6 @@
 import { mulberry32, type Rng } from '../src/rng';
 import { createGame, defaultConfig } from '../src/game';
-import { productState } from '../src/quantum';
+import { productState, teamState } from '../src/quantum';
 import type { Position } from '../src/states';
 import type { Card, CardKind, GameConfig, GameState, Mode, PlayerId, Side } from '../src/types';
 
@@ -34,7 +34,11 @@ export function scenario(mode: Mode, o: ScenarioOptions = {}): GameState {
   return {
     ...state,
     turn: o.turn ?? state.turn,
-    qubits: o.ball ? productState('PLUS', o.ball) : state.qubits,
+    qubits: o.ball
+      ? mode === 'TEAM'
+        ? teamState('PLUS', 'PLUS', o.ball)
+        : productState('PLUS', o.ball)
+      : state.qubits,
     hands: o.hands ? { ...state.hands, ...o.hands } : state.hands,
     deck: o.deck ?? state.deck,
     score: o.score ?? state.score,

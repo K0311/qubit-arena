@@ -107,7 +107,9 @@ Where the football goes when each card is played. **These 42 results are the acc
 
 ### 3.4 CNOT card
 
-Two-qubit gate: **control = partner qubit, target = football**. See §4.
+Two-qubit gate: **control = a partner qubit, target = football**. In Solo the control is the only partner. In Team
+the control is **the partner of the player's own side** (Blue players use the Blue partner, Red players the Red
+partner). See §4.
 
 ### 3.5 Deck
 
@@ -121,6 +123,9 @@ Default deck: **55 cards**. All counts are configurable in room settings.
 
 ## 4. Partner qubit, CNOT and the fog
 
+Solo uses two qubits (football + one partner). Team uses three (football + a Blue partner + a Red partner); see the
+Team items in §4.1, §4.2 and §4.4 (decided 10 Dec 2026, docs/proposals/team-three-qubits.md).
+
 ### 4.1 State model
 
 * The engine always stores the **two-qubit state** as 4 complex amplitudes in the basis \|p f⟩ = \|00⟩, \|01⟩, \|10⟩, \|11⟩,
@@ -128,6 +133,10 @@ Default deck: **55 cards**. All counts are configurable in room settings.
 * Single-qubit gate G on the football is applied as **I ⊗ G** (4×4).
 * Measure on the football is a projective measurement of qubit *f* in the z basis, followed by renormalisation.
 * CNOT (control p, target f) is the matrix [[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]].
+* **Team:** the engine stores the **three-qubit state** as 8 complex amplitudes in the basis \|b r f⟩, where
+  *b* = Blue partner, *r* = Red partner, *f* = football (lowest bit). A single-qubit gate G on the football is applied
+  as **I ⊗ I ⊗ G**. Blue CNOT is the 8×8 CNOT with control *b* and target *f*; Red CNOT is the same with control *r*.
+  Both are built from the matrices (projectors and Kronecker products), never written out by hand.
 * All cards in the game are Clifford operations, so the football is always either **one of the six positions** or
   **maximally entangled** (fog). There is no other case; assert this after every move in debug builds.
 
@@ -136,6 +145,8 @@ Default deck: **55 cards**. All counts are configurable in room settings.
 * The partner starts at **\|+⟩** at every kickoff (start of every round).
 * Players cannot play cards directly on the partner. Only CNOT and Measure (through correlation) change it.
 * The UI shows the partner on a second Bloch sphere.
+* **Team:** both partners start at **\|+⟩** at every kickoff and both reset after a touchdown. The UI shows each
+  partner on its own small Bloch sphere beside that team's end zone.
 
 ### 4.3 Effect of CNOT with the partner at \|+⟩
 
@@ -159,6 +170,15 @@ General rule (any partner state): compute the new 4-amplitude state; then
 * A second **CNOT** can undo the entanglement (CNOT is its own inverse) and return the ball to a position.
 * After a measurement, CNOT acts on the football like **I** if the partner is \|0⟩ and like **X** if the partner is \|1⟩.
 * The move preview for a card in the fog shows "stays in fog", "leaves fog → position", or "measure: 50 % \|0⟩ / 50 % \|1⟩".
+* **Team:** the rules above are unchanged. Measure collapses the football to \|0⟩ or \|1⟩ and both partners collapse to
+  the correlated state (they may stay entangled with each other). A CNOT returns the ball to a position only when the
+  result says so (football reduced Bloch length ≈ 1); the engine decides this from the state, never from a list of
+  cases.
+* **Team fog owner:** while the ball is in the fog, the partners whose reduced Bloch vector has length ≈ 0 are
+  entangled with it. The fog is shown **blue** (Blue partner only), **red** (Red partner only) or **purple** (both),
+  always with a text label too: "Fog (Blue)", "Fog (Red)", "Fog (both)". Example: Blue CNOT hides the ball in Blue's
+  fog; only Blue's CNOT or a Measure can bring it back. If Red then plays CNOT the fog becomes three-way; a further
+  Blue CNOT hands the fog to Red.
 
 ---
 
@@ -303,5 +323,7 @@ Local hot-seat play, replays, mobile apps. Sound and music are optional and adde
 Decided on 10 Nov 2026: opening roll in both modes (higher roll plays first, tie re-rolls); Solo uses the same target score (7) and time limit (15 min) as Team; Team order P1 → P3 → P2 → P4.
 
 Decided on 12 Nov 2026: in the Quantum Challenge a bot answers for its side only when that side has no connected human player.
+
+Decided on 10 Dec 2026: Team mode uses three qubits, one partner per side, and CNOT uses the player's own side's partner (§3.4, §4; docs/proposals/team-three-qubits.md). Deck counts stay as they are; the fog owner is shown in colour and in words; the greedy bot uses its own side's CNOT; Tutorial lesson 5 stays two-qubit and Team games show a "Team fog" tip the first time the ball enters the fog.
 
 Decided on 4 Dec 2026: default deck √X 8, Measure 5, CNOT 5 (was 12, 3, 3; still 55 cards) so the ball leaves the fog sooner (docs/proposals/deck-fog-length.md).

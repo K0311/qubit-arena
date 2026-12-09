@@ -51,6 +51,17 @@ Coverage goal: **≥ 90 % lines in `packages/engine`**, ≥ 70 % in `apps/server
 * **T-C-07** — In the fog, Measure gives ZERO or ONE and the partner collapses to the correlated state; repeat over 4,000 seeds: 45–55 % each.
 * **T-C-08** — After measuring with partner \|0⟩, CNOT acts as I; with partner \|1⟩, CNOT acts as X.
 * **T-C-09** — Clifford invariant: after any random sequence of 200 cards (1,000 seeds) the football is always a position or FOG.
+
+**Team mode, three qubits (rules.md §4, decided 10 Dec 2026):**
+
+* **T-C3-01** — Both partners \|+⟩; Blue CNOT with the ball at ZERO, ONE, PLUS_I, MINUS_I → ball FOG, fog owner Blue only (Blue partner length ≈ 0, Red partner \|+⟩). Same for Red.
+* **T-C3-02** — The same side's CNOT twice → the exact starting state; both partners \|+⟩.
+* **T-C3-03** — Blue CNOT, Red CNOT → fog owned by both; then Blue CNOT → fog owned by Red only; Red CNOT instead → back to Blue's fog.
+* **T-C3-04** — Three-way fog + Measure → ball ZERO or ONE (45–55 % each over 4,000 seeds); both partners have length ≈ 0 (entangled with each other).
+* **T-C3-05** — Ball at PLUS: either CNOT changes nothing. Ball at MINUS: that side's partner becomes \|−⟩ (phase kickback), the other partner stays \|+⟩.
+* **T-C3-06** — Solo is unchanged: the same seed and actions give the same Solo game, 4 amplitudes, as before.
+* **T-C3-07** — Simulation: 10,000 Team games with no invariant failure; report fog time and Blue/Red win rates.
+* **T-C3-08** — Clifford invariant in Team: after any random sequence of 200 cards by random players (1,000 seeds) the football and both partners are always a position or FOG.
 * **T-C-10** — Partner resets to \|+⟩ at every kickoff.
 
 ### 3.3 Engine — game rules (SE-4)
