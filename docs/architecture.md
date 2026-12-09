@@ -110,9 +110,9 @@ type Action =
 
 All messages are JSON with a `type` field and are validated with zod on both sides.
 
-**Client → server:** `CREATE_ROOM`, `JOIN_ROOM`, `QUICK_MATCH`, `TAKE_SEAT`, `READY`, `START_GAME`, `PLAY_CARD`, `CHAT`, `EMOTE`, `CHALLENGE_ANSWER`, `LEAVE`, `PING`, `LIST_ROOMS`, `UPDATE_SETTINGS`, `REMATCH`, `ADD_BOT`, `REMOVE_BOT`, `BOT_GAME`.
+**Client → server:** `CREATE_ROOM`, `JOIN_ROOM`, `QUICK_MATCH`, `TAKE_SEAT`, `READY`, `START_GAME`, `PLAY_CARD`, `CHAT`, `EMOTE`, `CHALLENGE_ANSWER`, `LEAVE`, `PING`, `LIST_ROOMS`, `UPDATE_SETTINGS`, `REMATCH`, `ADD_BOT`, `REMOVE_BOT`, `BOT_GAME`, `TUTORIAL`; accounts (P-6.1): `REGISTER`, `LOGIN`, `RESUME_LOGIN`, `LOGOUT`, `GET_LEADERBOARD`, `GET_PROFILE`.
 
-**Server → client:** `WELCOME` (session token), `ROOM_STATE` (lobby), `GAME_VIEW` (filtered state), `EVENT` (card played, touchdown, kickoff, measure result, timeout, game over), `CHAT`, `EMOTE`, `ERROR`, `PONG`, `ROOM_LIST` (lobby rows).
+**Server → client:** `WELCOME` (session token), `ROOM_STATE` (lobby), `GAME_VIEW` (filtered state), `EVENT` (card played, touchdown, kickoff, measure result, timeout, game over), `CHAT`, `EMOTE`, `ERROR`, `PONG`, `ROOM_LIST` (lobby rows); accounts (P-6.1): `SIGNED_IN` (account name + auth token), `SIGNED_OUT`, `LEADERBOARD`, `PROFILE`, `RATING_CHANGE`.
 
 Rules:
 * `GAME_VIEW` is built per player with `viewFor()`; never broadcast one object to all.
@@ -131,6 +131,7 @@ Rules:
 * Quantum Challenge events: `CHALLENGE_ANSWERED` names the side and the `player` who submitted; `CHALLENGE_RESULT` carries the correct choice and a one-line `explanation`, sent only after both sides answered. The view's `challenge.sideChoice` is the viewer's own side's submitted choice and is never sent to the other side or spectators.
 * The client bundle must not contain the quiz bank: `@qa/engine` is marked `sideEffects: false` so unused modules are dropped, and the client build fails if any question id or prompt is in the output (`apps/client/scripts/check-bundle.ts`).
 * `UPDATE_SETTINGS` lets the host change the match settings before the game (ui-spec.md §6). The mode cannot change; the server checks the deck can deal every seat and clears everyone's ready.
+* Accounts (P-6.1, §8): `REGISTER`/`LOGIN` answer `SIGNED_IN { account: { name }, authToken }` or `ERROR` `NAME_TAKEN` / `BAD_LOGIN` (the same message for a wrong password and an unknown name). The client keeps `authToken` in `localStorage` and sends `RESUME_LOGIN` whenever a connection gets a new session (first visit, server restart); a reconnect to the same session stays signed in. Sign-in messages share their own rate limit (5, then one per 10 s). A signed-in player always plays under the account name. Account work never blocks the game: a database failure is logged and answered with `ERROR SERVER_ERROR`.
 
 ## 6. Server (`apps/server`)
 
@@ -180,12 +181,20 @@ Round 4 uses a simple **2D SVG board** so the game is playable early. Round 5 re
 
 ## 8. Data (round 6)
 
-| Table | Fields (sketch) |
+PostgreSQL through Prisma 7 (`apps/server/prisma/schema.prisma`, migrations in `prisma/migrations`), behind the `AccountStore` interface (`apps/server/src/accounts/store.ts`). With `DATABASE_URL` set the server uses PostgreSQL (`pnpm --filter @qa/server db:migrate` creates the tables); without it accounts live in memory, which is enough for development and the unit and e2e tests. The same contract tests run on the memory store and on the Prisma store over PGlite (PostgreSQL in WebAssembly, in the test process) with the real migration, so no database server is needed to test the SQL.
+
+| Table | Fields |
 |---|---|
-| `users` | id, displayName, passwordHash or OAuth id, createdAt |
-| `matches` | id, mode, startedAt, endedAt, endReason, blueScore, redScore |
-| `match_players` | matchId, userId, seat, side |
-| `ratings` | userId, mode, rating, gamesPlayed |
+| `users` | id, display_name, name_key (lower-case, unique), password_hash (bcrypt), created_at |
+| `matches` | id, mode, started_at, ended_at, end_reason, blue_score, red_score, winner, rated |
+| `match_players` | match_id, seat, side, name (as shown in the game), user_id (null for guests and bots), rating_before, rating_after |
+| `ratings` | user_id, mode, rating, games_played, wins, draws |
+
+Ranking rules (P-6.1; not game rules, so not in rules.md):
+* Elo per mode, everyone starts at **1000**, **K = 32**. A Team side plays at its average rating and both teammates get the same change. Changes are whole numbers and the two sides always sum to zero.
+* A match is **rated** only when every seat is held by a different signed-in account at kickoff (no bots, no guests, not one person in two seats), so the leaderboard cannot be farmed against bots. A player who disconnects keeps their seat (rules.md §10) and the match still counts.
+* Every finished match with at least one account is saved for match history, rated or not. Tutorial games are never saved.
+* Passwords: 8–72 characters, stored only as bcrypt hashes (cost 10). Auth tokens are `v1.<userId>.<expiresAt>.<HMAC-SHA256>` signed with `AUTH_SECRET`, valid 30 days; without `AUTH_SECRET` the server makes a random one at start, so a restart signs everyone out. Sign out only forgets the token in the browser.
 
 ## 9. Testing and deployment
 
@@ -201,3 +210,4 @@ Round 4 uses a simple **2D SVG board** so the game is playable early. Round 5 re
 * Rate-limit chat and actions per connection.
 * Escape chat text in the UI.
 * Secrets (DB password, session secret) only in environment variables, never in git.
+* Passwords only as bcrypt hashes; no message to a client ever carries a password, a hash or a user id (strict schemas, protocol tests). Sign-in attempts are rate-limited per connection.

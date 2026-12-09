@@ -1,0 +1,75 @@
+// Accounts, match history and ratings (architecture.md §8, P-6.1).
+// Run `pnpm --filter @qa/server db:migrate` against DATABASE_URL to create the tables.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  // The server runs on Node with a driver adapter (pg, or PGlite in tests).
+  runtime  = "nodejs"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  displayName  String        @map("display_name")
+  /// Lower-cased name: two accounts cannot differ only in letter case.
+  nameKey      String        @unique @map("name_key")
+  passwordHash String        @map("password_hash")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  ratings      Rating[]
+  matches      MatchPlayer[]
+
+  @@map("users")
+}
+
+model Match {
+  id        Int           @id @default(autoincrement())
+  mode      String
+  startedAt DateTime      @map("started_at")
+  endedAt   DateTime      @map("ended_at")
+  endReason String        @map("end_reason")
+  blueScore Int           @map("blue_score")
+  redScore  Int           @map("red_score")
+  winner    String
+  /// Counted for the leaderboard (only when every seat was a signed-in account).
+  rated     Boolean
+  players   MatchPlayer[]
+
+  @@index([endedAt])
+  @@map("matches")
+}
+
+model MatchPlayer {
+  matchId      Int     @map("match_id")
+  match        Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  seat         String
+  side         String
+  /// Name shown in the game; kept for guests and bots, which have no account.
+  name         String
+  userId       Int?    @map("user_id")
+  user         User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ratingBefore Int?    @map("rating_before")
+  ratingAfter  Int?    @map("rating_after")
+
+  @@id([matchId, seat])
+  @@index([userId])
+  @@map("match_players")
+}
+
+model Rating {
+  userId      Int    @map("user_id")
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode        String
+  rating      Int
+  gamesPlayed Int    @map("games_played")
+  wins        Int
+  draws       Int
+
+  @@id([userId, mode])
+  @@index([mode, rating])
+  @@map("ratings")
+}

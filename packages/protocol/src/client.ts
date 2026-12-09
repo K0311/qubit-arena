@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
+  accountNameSchema,
   botLevelSchema,
   cardKindSchema,
   chatTextSchema,
   emoteSchema,
   modeSchema,
+  passwordSchema,
   playerNameSchema,
   roomCodeSchema,
   roomNameSchema,
@@ -122,6 +124,25 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
     lesson: z.number().int().min(1).max(TUTORIAL_LESSON_COUNT),
     playerName: playerNameSchema,
   }),
+  // ---- accounts (P-6.1) ----
+  /** New account; the session is signed in on success (SIGNED_IN). */
+  z.strictObject({
+    type: z.literal('REGISTER'),
+    name: accountNameSchema,
+    password: passwordSchema,
+  }),
+  /** Any length up to the bcrypt limit, so a wrong guess fails as BAD_LOGIN, not BAD_MESSAGE. */
+  z.strictObject({
+    type: z.literal('LOGIN'),
+    name: z.string().trim().min(1).max(24),
+    password: z.string().min(1).max(72),
+  }),
+  /** Sign in again with the authToken from an earlier SIGNED_IN (new tab, server restart). */
+  z.strictObject({ type: z.literal('RESUME_LOGIN'), authToken: z.string().min(8).max(200) }),
+  z.strictObject({ type: z.literal('LOGOUT') }),
+  z.strictObject({ type: z.literal('GET_LEADERBOARD'), mode: modeSchema }),
+  /** Your own ratings and recent matches; needs a signed-in session. */
+  z.strictObject({ type: z.literal('GET_PROFILE') }),
 ]);
 
 export type ClientMessage = z.infer<typeof clientMessageSchema>;

@@ -7,6 +7,7 @@ import { Toggle } from '../components/ui/toggle';
 import { en } from '../i18n/en';
 import { usePlayerName } from '../state/player-name';
 import { useSettings, type Settings } from '../state/settings';
+import { useGame } from '../state/store';
 import { CAMERA_VIEWS, hasWebGL } from '../components/board3d/layout';
 
 function Choice<T extends string | number>({
@@ -51,6 +52,7 @@ export function SettingsScreen() {
   const set = (patch: Partial<Settings>) => s.set(patch);
   const [name, setName] = usePlayerName();
   const [draft, setDraft] = useState(name);
+  const account = useGame((st) => st.account);
   const t = en.settings;
   const [webgl] = useState(hasWebGL);
   const board3d = s.board === '3D' && webgl;
@@ -116,31 +118,59 @@ export function SettingsScreen() {
         <div className="settings-col">
           <Panel title={t.account} className="settings-account">
             {/* Same badge as the main menu, so the two places to set the name read as one thing. */}
-            <div className="badge settings-account__badge" aria-hidden="true">
-              <span className="caption">{en.badge.label}</span>
-              <span className="badge__name">{name}</span>
-            </div>
-            <form
-              className="settings-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setName(draft);
-              }}
-            >
-              <label className="stepper__label" htmlFor="settings-name">
-                {t.displayName}
-              </label>
-              <input
-                id="settings-name"
-                value={draft}
-                maxLength={24}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-              <Button size="small" type="submit" disabled={draft.trim() === name}>
-                {en.badge.save}
-              </Button>
-            </form>
-            <p className="caption settings-account__note">{t.nameNote}</p>
+            {account ? (
+              <>
+                {/* Signed in (P-6.1): games use the account name, so there is nothing to edit. */}
+                <div className="badge settings-account__badge" aria-hidden="true">
+                  <span className="caption">{en.badge.account}</span>
+                  <span className="badge__name">{account.name}</span>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  data-testid="settings-account"
+                  onClick={() => navigate('/account')}
+                >
+                  {en.badge.account} →
+                </Button>
+              </>
+            ) : (
+              <>
+                <div className="badge settings-account__badge" aria-hidden="true">
+                  <span className="caption">{en.badge.label}</span>
+                  <span className="badge__name">{name}</span>
+                </div>
+                <form
+                  className="settings-row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setName(draft);
+                  }}
+                >
+                  <label className="stepper__label" htmlFor="settings-name">
+                    {t.displayName}
+                  </label>
+                  <input
+                    id="settings-name"
+                    value={draft}
+                    maxLength={24}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <Button size="small" type="submit" disabled={draft.trim() === name}>
+                    {en.badge.save}
+                  </Button>
+                </form>
+                <p className="caption settings-account__note">{t.nameNote}</p>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  data-testid="settings-sign-in"
+                  onClick={() => navigate('/account')}
+                >
+                  {en.badge.signIn}
+                </Button>
+              </>
+            )}
           </Panel>
           <Panel title={t.gameplay}>
             <Choice

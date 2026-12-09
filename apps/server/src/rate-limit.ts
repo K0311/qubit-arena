@@ -32,14 +32,17 @@ export const LIMITS = {
   /** Every client message except PING. */
   messages: { capacity: 20, perSecond: 10 },
   chat: { capacity: 5, perSecond: 1 },
+  /** REGISTER, LOGIN, RESUME_LOGIN: slows password guessing and bcrypt work (P-6.1). */
+  auth: { capacity: 5, perSecond: 0.1 },
 } as const;
 
 export type Limits = {
   readonly [K in keyof typeof LIMITS]: { capacity: number; perSecond: number };
 };
-export type Limiter = { messages: Bucket; chat: Bucket };
+export type Limiter = { messages: Bucket; chat: Bucket; auth: Bucket };
 
 export const newLimiter = (now: number, limits: Limits = LIMITS): Limiter => ({
   messages: new Bucket(limits.messages.capacity, limits.messages.perSecond, now),
   chat: new Bucket(limits.chat.capacity, limits.chat.perSecond, now),
+  auth: new Bucket(limits.auth.capacity, limits.auth.perSecond, now),
 });

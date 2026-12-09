@@ -1,4 +1,5 @@
 import { encodeMessage, parseServerMessage, type ClientMessage } from '@qa/protocol';
+import { authToken } from '../state/auth-token';
 import { useGame } from '../state/store';
 
 const TOKEN_KEY = 'qa.token';
@@ -73,7 +74,15 @@ export class GameConnection {
         console.warn('[net] ignored invalid server message:', res.error);
         return;
       }
-      if (res.msg.type === 'WELCOME') storage.set(res.msg.token);
+      if (res.msg.type === 'WELCOME') {
+        // A new server session (first visit, or the server restarted) is a guest until we sign
+        // it in again; a reconnect to the same session is still signed in.
+        const fresh = storage.get() !== res.msg.token;
+        storage.set(res.msg.token);
+        const auth = authToken.get();
+        if (fresh && auth) this.send({ type: 'RESUME_LOGIN', authToken: auth });
+        if (fresh) useGame.setState({ account: null });
+      }
       useGame.getState().receive(res.msg);
     };
     ws.onclose = () => {

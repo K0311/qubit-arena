@@ -106,6 +106,8 @@ All three fonts are on Google Fonts; self-host them with `@fontsource/*` so the 
 | 10 | Settings | `/settings` | `ref-06` (toggles) |
 | 11 | Card library / About | `/about` | `ref-02-gate-cards.png` |
 | 12 | Study pages | `/study/*` | built in P-7.3 from [user-study.md](user-study.md) |
+| 13 | Account (sign in, profile) | `/account` | — (§16) |
+| 14 | Leaderboard | `/leaderboard` | — (§17) |
 
 Phase names are the engine's: `LOBBY`, `KICKOFF`, `PLAYING`, `CHALLENGE`, `FINISHED`.
 Reconnecting, errors and "waiting for server" are shown as a toast or a banner; they are not separate routes. The net banner sits top centre (cyan while connecting, gold when the connection is lost) with a spinner and the line "This happens automatically; no need to reload." Toasts sit bottom centre as glass cards with a coloured left bar and icon (cyan `i` info, red `!` error) and a × to dismiss; they also fade after 4 s.
@@ -118,9 +120,9 @@ A player who leaves the room or game screen without pressing Leave (the browser'
 **Main menu** (`ref-01`):
 
 * Left half: logo **"QUBIT ARENA"** (Display, glow) with a football swooshing around it, tagline **"Play. Learn. Master Quantum."**, one line explaining the game.
-* Menu buttons stacked on the left, 360 px wide: **Play** (Primary) · **Tutorial** · **Settings** · **About**. No "Quit" — it is a web page.
+* Menu buttons stacked on the left, 360 px wide: **Play** (Primary) · **Tutorial** · **Leaderboard** · **Settings** · **About**. No "Quit" — it is a web page.
 * Right half: decorative scene. Round 4: a static CSS scene. Round 5: the 3D board in the "low cinematic" camera (visual-design §5) slowly orbiting.
-* Top right: player badge (name and a pencil icon; click to rename. Level/rank only after P-6.1).
+* Top right: player badge. A guest sees their name with a pencil icon (click to rename) and a **Sign in** button; a signed-in player sees **Account** and the account name, which opens `/account` (§16).
 * Footer: version and "Senior project · Faculty of ICT, Mahidol University".
 
 **Mode select** (`ref-03`): three cards side by side, centred in the screen height (one column on narrow screens). The icon is the match-up as team-coloured seat domes with a gold "VS", as on the board; buttons span the card width.
@@ -321,6 +323,7 @@ Adapted from the right half of `ref-06`.
 * **Reason** pill: "Reached the target score (7)", "Time's up", "All cards played", or "Quantum Challenge 3 : 2" (rules.md §8: the result screen must show the reason). A muted line under the pill says why that decides the winner, e.g. "Tied on points, so the Quantum Challenge decided it.", so a 0 : 0 win does not look like a bug. Scores use Exo 2 tabular figures (Orbitron's zero is slashed).
 * Player stats table: seat chip, touchdowns, cards played, Measure, CNOT. Match summary: turns, entanglements, failed punts, longest time in fog.
 * **What this game showed** (`result-insights`): up to 3 cards, most important first, each a quantum idea this game actually showed, with its count from the event log: entanglement (CNOT into the fog), one measurement collapsing both qubits, CNOT undoing itself, measurement picking 0 or 1 (with the results), superposition from H, failed punt, a hidden phase (Z or S on |0⟩/|1⟩). A player sees their own team's cards (the fog counts for everyone); a spectator sees the whole game. With nothing to show, a tip to try CNOT.
+* After a rated game (P-6.1), a cyan pill under the reason: "Rating 1000 → 1016 (+16)" (`result-rating`). It appears a moment after the result, once the server has saved the match; unrated games show nothing.
 * Buttons: **Play Again** (same room, rematch vote), **Main Menu**, and — only while the user study is running — **Take the learning check →**.
 * Background: the 3D board, grown to the whole screen, in the low cinematic camera; the HUD fades out (2D board: the dimmed game screen).
 
@@ -347,7 +350,7 @@ Personal settings only (room settings live in the room, §6). Saved in `localSto
 | Gameplay | Animation speed | 1× |
 | Gameplay | Ball shape: football / heart / star | football |
 | Audio (P-6.3) | Sound effects / Music / Volume | on / on / 40 % |
-| Account | Display name | — |
+| Account | Display name (guests); signed in: the account name and an **Account →** button instead | — |
 
 The move preview and the Play Card confirmation are part of every turn (rules.md §6.1) and have **no** setting.
 
@@ -367,7 +370,7 @@ The board animations are in **visual-design §4** (hop along the edge, Bloch vec
 
 ## 14. Test ids (for Playwright)
 
-Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`.
+Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`.
 
 ## 15. Differences from the reference images
 
@@ -387,3 +390,19 @@ Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `m
 | ref-06 settings | Game mode, target, timer, tips, sound, music in one panel | Split: room settings (§6) and personal settings (§12); sound hidden until P-6.3 |
 | ref-06 result | Score and two buttons | Add end reason, stats, and the learning-check link during the study |
 | ref-07 action log | "Player 1", "State: \|+⟩" only | Seat names, game-clock time, from → to, plus touchdown / kickoff / timeout / fog rows, all from server events |
+
+---
+
+## 16. Account (`/account`, P-6.1)
+
+Accounts are optional: a guest plays everything. An account keeps a rating per mode and a match history.
+
+* **Guest**: one panel (cyan frame, 520 px) with a segmented control **Sign in · Create account**, then **Name** and **Password** fields and the submit button. Create account shows the rules under the fields (name 3–24 letters, digits, spaces, `_ . -`; password at least 8 characters) and checks them before sending. The server's answer ("that name is taken", "wrong name or password") shows in a red line above the button (`account-error`), not as a toast. A muted note says guests can play and which games count for the leaderboard.
+* **Signed in**: a gold panel "Signed in as *name*" with **Leaderboard →** and **Sign out**; two cards, Solo 1v1 and Team 2v2, each with the rating in large gold Display figures, the number of games and "W · D · L"; then **Recent matches** (last 20): date, mode, result (Win green, Loss red, Draw), score `7 : 3`, the other players, and the rating change (`+16` green, `−16` red, or "not rated").
+
+## 17. Leaderboard (`/leaderboard`, P-6.1)
+
+* Segmented control **Solo 1v1 · Team 2v2** (Solo first); a guest also gets **Sign in to get ranked**.
+* One panel with a table of the top 50: rank (1–3 in gold, silver, bronze), player, rating (gold), games, wins. Your own row is tinted cyan and marked "· you".
+* Empty mode: "Nobody is ranked in this mode yet. Play a game where every seat is a signed-in player to get on the board."
+* A caption under the table explains the rating: Elo per mode, everyone starts at 1000, only games where every seat is a signed-in player count.

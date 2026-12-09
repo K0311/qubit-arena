@@ -182,8 +182,67 @@ describe('server → client messages (architecture.md §5)', () => {
       },
     ],
     ['ROOM_LIST (empty)', { type: 'ROOM_LIST', rooms: [] }],
+    [
+      'SIGNED_IN',
+      { type: 'SIGNED_IN', account: { name: 'Ann' }, authToken: 'v1.1.1800000000000.abcdefgh' },
+    ],
+    ['SIGNED_OUT', { type: 'SIGNED_OUT' }],
+    ['ERROR (account code)', { type: 'ERROR', code: 'NAME_TAKEN', message: 'taken' }],
+    [
+      'LEADERBOARD',
+      {
+        type: 'LEADERBOARD',
+        mode: 'SOLO',
+        rows: [{ rank: 1, name: 'Ann', rating: 1016, games: 1, wins: 1, draws: 0 }],
+      },
+    ],
+    [
+      'PROFILE',
+      {
+        type: 'PROFILE',
+        name: 'Ann',
+        stats: {
+          SOLO: { rating: 1016, games: 1, wins: 1, draws: 0 },
+          TEAM: { rating: 1000, games: 0, wins: 0, draws: 0 },
+        },
+        history: [
+          {
+            matchId: 7,
+            mode: 'SOLO',
+            endedAt: 1_800_000_000_000,
+            seat: 'P1',
+            side: 'BLUE',
+            winner: 'BLUE',
+            endReason: 'TARGET',
+            blueScore: 7,
+            redScore: 3,
+            rated: true,
+            ratingBefore: 1000,
+            ratingAfter: 1016,
+            players: [
+              { seat: 'P1', side: 'BLUE', name: 'Ann' },
+              { seat: 'P2', side: 'RED', name: 'Bob' },
+            ],
+          },
+        ],
+      },
+    ],
+    ['RATING_CHANGE', { type: 'RATING_CHANGE', mode: 'TEAM', before: 1000, after: 984 }],
   ])('accepts a valid %s', (_, msg) => {
     expect(accept(msg)).toEqual(msg);
+  });
+
+  it('an account message never carries a password or its hash', () => {
+    reject({
+      type: 'SIGNED_IN',
+      account: { name: 'Ann', passwordHash: 'x' },
+      authToken: 'abcdefgh',
+    });
+    reject({
+      type: 'LEADERBOARD',
+      mode: 'SOLO',
+      rows: [{ rank: 1, name: 'Ann', rating: 1, games: 1, wins: 1, draws: 0, userId: 3 }],
+    });
   });
 
   it('rejects malformed server messages', () => {

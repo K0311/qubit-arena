@@ -565,3 +565,8 @@
 :root[data-motion='reduce'] .bloch__fog {
   animation: none;
 }
+/* Rating change after a rated game (P-6.1). */
+.result__rating {
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}

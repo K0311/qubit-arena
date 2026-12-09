@@ -97,6 +97,21 @@ Coverage goal: **≥ 90 % lines in `packages/engine`**, ≥ 70 % in `apps/server
 * **T-S-10** — Quantum Challenge: a bot answers for its side only when no human player of that side is connected (rules.md §8.1).
 * **T-S-11** — Bot Arena: only the host adds/removes bots, only before the game; bots are ready, never take a human's seat, play their own turns, stay after Play Again; the room closes when its last human leaves; `BOT_GAME` starts a private Solo/Team game at once. P-6.4: rooms start at bot level EASY, only the host changes it (`UPDATE_SETTINGS { botLevel }`), and a NORMAL bot takes the touchdown its hand offers.
 
+### 3.4a Accounts and ranking (P-6.1)
+
+Server tests in `apps/server/test/accounts.test.ts`; the store contract (`account-store.test.ts`) runs on both stores, the Prisma one on PGlite; Elo in `elo.test.ts`.
+
+* **T-A-01** — Register signs the session in; the password is stored only as a bcrypt hash; a name taken in any letter case is refused (`NAME_TAKEN`).
+* **T-A-02** — Login with the right password signs in; a wrong password and an unknown name give the same `BAD_LOGIN`.
+* **T-A-03** — The auth token signs a new connection in; a changed or expired token does not.
+* **T-A-04** — A signed-in player plays under the account name.
+* **T-A-05** — A Solo game between two accounts is saved and rated (+16 / −16 between equals); both get `RATING_CHANGE`; the leaderboard lists them.
+* **T-A-06** — A Bot Arena game is saved in history but not rated.
+* **T-A-07** — Tutorial games and games with no account are not saved.
+* **T-A-08** — `GET_PROFILE` needs a sign-in; `LOGOUT` signs out.
+* **T-A-09** — Sign-in attempts are rate-limited.
+* **T-A-10** — A failing database gives `SERVER_ERROR` and the game goes on.
+
 ### 3.5 End-to-end (Playwright)
 
 * **T-E-01** — Solo 1v1: two browser contexts create/join a room and play until the game ends (use a test seed and a test deck so the game is short).
@@ -106,6 +121,7 @@ Coverage goal: **≥ 90 % lines in `packages/engine`**, ≥ 70 % in `apps/server
 * **T-E-05** — Reload during a game → the player returns to the same game.
 * **T-E-06** — Tutorial lesson 1 can be completed.
 * **T-E-07** — Bot Arena: one player picks "Solo vs Bot" and plays a whole game against the bot.
+* **T-E-08** — Accounts (P-6.1): two players create accounts, play a whole Solo game, see their rating change on the result screen and both appear on the leaderboard; a reload keeps the sign-in.
 
 Test hooks: the server accepts `TEST_SEED` and `TEST_DECK` **only** when `NODE_ENV=test`.
 `TEST_SEED` is a whole number used as every match's seed; `TEST_DECK` lists card counts such as `H3,X3,Z2,S2,SX2,MEASURE3,CNOT3` (missing kinds are 0) and replaces the deck of every game (`apps/server/src/test-hooks.ts`).

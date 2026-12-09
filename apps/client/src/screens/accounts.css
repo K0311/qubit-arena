@@ -1,0 +1,126 @@
+/* ---- Account (ui-spec §16) and Leaderboard (ui-spec §17) ---- */
+.account,
+.leaderboard {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.account__form {
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.account__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.account__rules {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.account__error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--team-red);
+  border-radius: 6px;
+  background: #c8323f22;
+  color: var(--team-red-soft);
+}
+.account__note {
+  margin: 0;
+  font-size: 14px;
+}
+.account__profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.account__who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.account__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.account__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.account__stats .panel p {
+  margin: 0;
+}
+.account__rating {
+  font-family: var(--font-display);
+  font-size: 44px;
+  color: var(--accent-gold);
+  line-height: 1.1;
+}
+.account__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.account__table th,
+.account__table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgb(42 58 134 / 0.5);
+}
+.account__table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.account__result--win {
+  color: var(--accent-green);
+  font-weight: 700;
+}
+.account__result--loss {
+  color: var(--team-red-soft);
+}
+.is-up {
+  color: var(--accent-green);
+}
+.is-down {
+  color: var(--team-red-soft);
+}
+.leaderboard__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.leaderboard__table tr.is-you td {
+  background: #27e5f71a;
+}
+.leaderboard__rating {
+  font-family: var(--font-display);
+  color: var(--accent-gold);
+}
+.leaderboard__medal {
+  font-weight: 800;
+}
+.leaderboard__medal--1 {
+  color: var(--accent-gold);
+}
+.leaderboard__medal--2 {
+  color: #d7dcef;
+}
+.leaderboard__medal--3 {
+  color: #e2a26b;
+}
+@media (max-width: 800px) {
+  .account__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -4,9 +4,46 @@ import { boardPoint, POSITIONS } from '@qa/engine';
 import { Button } from '../components/ui/button';
 import { en } from '../i18n/en';
 import { usePlayerName } from '../state/player-name';
+import { useGame } from '../state/store';
 import { KET } from '../lib/format';
 
+/** Signed in: the account name, which opens the account screen (ui-spec §16). */
+function AccountBadge({ name }: { name: string }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      className="badge badge--account"
+      data-testid="player-badge"
+      onClick={() => navigate('/account')}
+      title={en.badge.account}
+    >
+      <span className="caption">{en.badge.account}</span>
+      <span className="badge__name">{name}</span>
+    </button>
+  );
+}
+
 function PlayerBadge() {
+  const account = useGame((s) => s.account);
+  const navigate = useNavigate();
+  if (account) return <AccountBadge name={account.name} />;
+  return (
+    <div className="row">
+      <GuestBadge />
+      <Button
+        variant="secondary"
+        size="small"
+        data-testid="menu-sign-in"
+        onClick={() => navigate('/account')}
+      >
+        {en.badge.signIn}
+      </Button>
+    </div>
+  );
+}
+
+function GuestBadge() {
   const [name, setName] = usePlayerName();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -103,6 +140,13 @@ export function MainMenu() {
               onClick={() => navigate('/tutorial')}
             >
               {en.menu.tutorial}
+            </Button>
+            <Button
+              variant="secondary"
+              data-testid="menu-leaderboard"
+              onClick={() => navigate('/leaderboard')}
+            >
+              {en.menu.leaderboard}
             </Button>
             <Button variant="secondary" onClick={() => navigate('/settings')}>
               {en.menu.settings}

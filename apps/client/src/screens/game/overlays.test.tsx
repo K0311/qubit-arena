@@ -200,6 +200,19 @@ describe('Result overlay (ui-spec §10)', () => {
     unmount();
   });
 
+  it('a rated game shows the rating change (P-6.1); an unrated one shows none', () => {
+    push(finished(), 'P1', true);
+    const { unmount } = renderGame();
+    expect(screen.queryByTestId('result-rating')).toBeNull();
+    act(() =>
+      useGame
+        .getState()
+        .receive({ type: 'RATING_CHANGE', mode: 'SOLO', before: 1000, after: 1016 }),
+    );
+    expect(screen.getByTestId('result-rating').textContent).toBe('Rating 1000 → 1016 (+16)');
+    unmount();
+  });
+
   it('the losing side sees DEFEAT; spectators get no Play Again', () => {
     const s = finished();
     push(s, 'P2', true);

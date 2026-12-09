@@ -11,6 +11,7 @@ import type { Connection, Session } from '../src/room';
 export const NO_LIMITS = {
   messages: { capacity: 1e6, perSecond: 1e6 },
   chat: { capacity: 1e6, perSecond: 1e6 },
+  auth: { capacity: 1e6, perSecond: 1e6 },
 };
 
 /** In-memory client: the GameServer is transport-free, so whole games run synchronously. */
