@@ -332,6 +332,7 @@ Adapted from the right half of `ref-06`.
 * Same game layout (Solo) against the tutorial bot (rules.md §11). Lessons use fixed decks so each lesson always works (implementation detail, not a game rule).
 * Left column replaced by the **lesson list** 1–5 (done ✓, current highlighted, locked).
 * A coach bubble near the board explains one step at a time and points at the dome or card; the right card in the hand is highlighted.
+* Before the learner picks a card, the board already glows on the dome the coached card leads to (the same target ring as the move preview), and the coach adds the preview line, e.g. "X → |1⟩ · the glowing dome" (`tutorial-target`). A card that takes the ball into the fog shows only its line ("Enters the fog") and no dome.
 * Right column: lesson **goal** checklist and a progress bar; the state panel is shown from lesson 2 on.
 * Lesson 5 (CNOT and fog) shows entering the fog and leaving it by Measure and by a second CNOT played right after the first.
 
