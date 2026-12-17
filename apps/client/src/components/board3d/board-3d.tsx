@@ -16,7 +16,7 @@ import {
 } from '@qa/engine';
 import { en } from '../../i18n/en';
 import { CARD_LABEL, KET } from '../../lib/format';
-import { fogLook } from '../../lib/fog-owner';
+import { fogCloudPalette, fogLook } from '../../lib/fog-owner';
 import type { MovePreview } from '../../lib/preview';
 import { stateColors } from '../../theme/state-colors';
 import { colors } from '../../theme/tokens';
@@ -580,21 +580,15 @@ function Fog({
     const col = new Float32Array(n * 3);
     let seed = 3;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    // Team: the cloud takes the owner's colour (rules.md §4.4); Solo keeps the nebula mix. The
-    // points add up, so the cloud uses the deep team colours; light ones blow out to white.
-    const rgb = (hex: string) => {
+    // Team: the cloud takes the owner's colour (rules.md §4.4); Solo keeps the nebula mix.
+    const palette = fogCloudPalette(owner)?.map((hex) => {
       const c = new THREE.Color(hex);
       return [c.r, c.g, c.b];
-    };
-    const purple = [0.64, 0.42, 1];
-    const palette =
-      owner === 'BLUE'
-        ? [rgb(colors.teamBlue), rgb(colors.teamBlue), purple]
-        : owner === 'RED'
-          ? [rgb(colors.teamRed), rgb(colors.teamRed), purple]
-          : owner === 'BOTH'
-            ? [rgb(colors.teamBlue), rgb(colors.teamRed), purple]
-            : [purple, [0.93, 0.16, 0.55], [0.15, 0.9, 0.97]];
+    }) ?? [
+      [0.64, 0.42, 1],
+      [0.93, 0.16, 0.55],
+      [0.15, 0.9, 0.97],
+    ];
     for (let i = 0; i < n; i++) {
       const r = Math.pow(rnd(), 0.6) * BOARD_RADIUS * 0.8;
       const a = rnd() * Math.PI * 2;
