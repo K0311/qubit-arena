@@ -10,8 +10,7 @@ RUN pnpm install --frozen-lockfile
 
 # Baked in at build time. Empty: the page connects to ws(s)://<its own host>:8080.
 ARG VITE_SERVER_URL=""
-ARG VITE_STUDY=""
-ENV VITE_SERVER_URL=$VITE_SERVER_URL VITE_STUDY=$VITE_STUDY
+ENV VITE_SERVER_URL=$VITE_SERVER_URL
 RUN pnpm --filter @qa/client build
 
 FROM nginx:1.29-alpine

@@ -394,6 +394,17 @@ export class GameServer {
     return this.studies.get(code) ?? (await this.accounts.store.getStudy(code));
   }
 
+  /**
+   * Every participant's latest record, for the export (P-7.4). Saves in flight finish first,
+   * and the cache wins over the database in case one of them failed.
+   */
+  async studyRecords(): Promise<StudyRecord[]> {
+    await this.idle();
+    const all = new Map((await this.accounts.store.listStudies()).map((r) => [r.code, r]));
+    for (const [code, r] of this.studies) all.set(code, r);
+    return [...all.values()];
+  }
+
   /** The cached record, or the saved one, or a new one; two tabs asking at once share a load. */
   private loadStudy(code: string): Promise<StudyRecord> {
     const cached = this.studies.get(code);
