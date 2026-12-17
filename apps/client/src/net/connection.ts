@@ -1,5 +1,6 @@
 import { encodeMessage, parseServerMessage, type ClientMessage } from '@qa/protocol';
 import { authToken } from '../state/auth-token';
+import { studyCode } from '../state/study-code';
 import { useGame } from '../state/store';
 
 const TOKEN_KEY = 'qa.token';
@@ -81,6 +82,9 @@ export class GameConnection {
         storage.set(res.msg.token);
         const auth = authToken.get();
         if (fresh && auth) this.send({ type: 'RESUME_LOGIN', authToken: auth });
+        // A new server session forgets which study this tab was doing; the server kept it.
+        const study = studyCode.get();
+        if (fresh && study) this.send({ type: 'STUDY_START', code: study });
         if (fresh) useGame.setState({ account: null });
       }
       useGame.getState().receive(res.msg);

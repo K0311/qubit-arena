@@ -48,3 +48,24 @@ export const emoteSchema = z.enum(EMOTES);
 export type Emote = z.infer<typeof emoteSchema>;
 
 export const sideRecord = <T extends z.ZodType>(value: T) => z.record(sideSchema, value);
+
+// ---- study mode (P-7.3, user-study.md) ----
+
+/** Participant code from the facilitator, e.g. "P07". Upper-cased by the server. */
+export const studyCodeSchema = z.string().regex(/^[A-Za-z0-9-]{2,16}$/, 'participant code');
+/** The steps of user-study.md §1, in order. */
+export const studyStageSchema = z.enum([
+  'CONSENT',
+  'PRE',
+  'TUTORIAL',
+  'GAME',
+  'POST',
+  'SURVEY',
+  'DONE',
+]);
+export const studyTestSchema = z.enum(['PRE', 'POST']);
+/** user-study.md §2 background: prior quantum computing experience. */
+export const studyExperienceSchema = z.enum(['NONE', 'HEARD', 'STUDIED']);
+/** Likert items 1–8 for everyone, 9–10 after a Team game (user-study.md §4). */
+export const LIKERT_ITEMS = { SOLO: 8, TEAM: 10 } as const;
+export const STUDY_OPEN_MAX = 1000;

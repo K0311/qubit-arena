@@ -4,22 +4,30 @@ Used in the Testing step of the game development process (roadmap phase 7). Impl
 The questions below are also the content for the in-game study pages (prompt P-7.3).
 
 > ✓ Approved by the project advisor (Rawesak Tanawongsuwan) on 11 Nov 2026. No further approval or ethics review is needed before collecting data.
+>
+> **Changed on 17 Dec 2026 (confirm with the advisor):** the pre-test and the post-test now use **one set of 10 questions** (the old Set A and Set B together) instead of two sets of 5, and the tutorial covers lessons 1–5 so the CNOT question has been taught. The study runs inside the game (`/study`, P-7.3).
 
 ## 1. Procedure (about 30 minutes)
 
 | Step | Time | What happens |
 |---|---|---|
 | 1 | 2 min | Welcome, explain the study, consent form |
-| 2 | 5 min | **Pre-test** (Set A or B, chosen at random) |
-| 3 | 5 min | Tutorial lessons 1–4 |
-| 4 | 15 min | One game (Solo vs a teammate, or Team 2v2) |
-| 5 | 5 min | **Post-test** (the other set) + survey |
+| 2 | 6 min | **Pre-test**: the 10 questions of §3 |
+| 3 | 7 min | Tutorial lessons 1–5 |
+| 4 | 15 min | One game (Solo or Team 2v2, against people or bots) |
+| 5 | 8 min | **Post-test**: the same 10 questions + survey |
 
-Counterbalancing: half of the participants get Set A first, half get Set B first, so the two sets do not bias the result.
+About 40 minutes in all. Each participant gets a code from the facilitator (e.g. `P07`) and opens `/study?code=P07`.
+
+**Same questions twice.** Answering the same questions again can raise the post-test score on its own (the testing effect). The game limits this:
+* The questions and their choices come in a new random order each time.
+* Nothing says whether an answer was right, and the correct answers appear only after the post-test.
+* The result records whether the game ended in a Quantum Challenge, whose questions are like these, so the analysis can check those participants separately.
+* The analysis also reports each question on its own, not only the total.
 
 ## 2. Consent text (shown before the pre-test)
 
-> You are invited to try Qubit Arena, a game for learning basic quantum computing, as part of a senior project at the Faculty of ICT, Mahidol University. You will answer a short quiz, play the game, then answer a similar quiz and a short survey. It takes about 30 minutes. Participation is voluntary and you may stop at any time. We record your quiz answers, survey answers and basic game statistics with an anonymous participant code; we do not record your name. Results are used only for this project report.
+> You are invited to try Qubit Arena, a game for learning basic quantum computing, as part of a senior project at the Faculty of ICT, Mahidol University. You will answer a short quiz, learn the game in a tutorial, play one game, then answer the same quiz again and a short survey. It takes about 40 minutes. Participation is voluntary and you may stop at any time. We record your quiz answers, survey answers and basic game statistics with an anonymous participant code; we do not record your name. Results are used only for this project report.
 >
 > ☐ I agree to take part.
 
@@ -27,10 +35,9 @@ Collected background (optional): year of study, programme, prior quantum computi
 
 ## 3. Learning check
 
-Each set has 5 multiple-choice questions of the same difficulty. One point per correct answer. ✓ marks the correct answer.
-All answers follow [rules.md](rules.md) §3.
-
-### Set A
+One set of 10 multiple-choice questions, used for both the pre-test and the post-test. One point per correct answer (0–10). ✓ marks the correct answer.
+All answers follow [rules.md](rules.md) §3 and §4. The server holds the questions and the answers (`apps/server/src/study/questions.ts`) and never sends an answer before the post-test is done.
+Question ids: Q1–Q5 were Set A, Q6–Q10 were Set B.
 
 1. The ball is at \|0⟩. You play **H**. Where does it go?
    a) \|1⟩ b) \|+⟩ ✓ c) \|−⟩ d) It stays at \|0⟩
@@ -42,18 +49,15 @@ All answers follow [rules.md](rules.md) §3.
    a) X b) Z c) H ✓ d) Measure
 5. The partner qubit is at \|+⟩ and the ball is at \|0⟩. You play **CNOT**. What happens?
    a) Nothing b) The ball goes to \|1⟩ c) The ball becomes entangled and enters the fog ✓ d) The ball scores
-
-### Set B
-
-1. The ball is at \|1⟩. You play **H**. Where does it go?
+6. The ball is at \|1⟩. You play **H**. Where does it go?
    a) \|0⟩ b) \|+⟩ c) \|−⟩ ✓ d) It stays at \|1⟩
-2. The ball is at \|i⟩. You play **Measure**. What happens?
+7. The ball is at \|i⟩. You play **Measure**. What happens?
    a) 50 % \|0⟩, 50 % \|1⟩ ✓ b) It stays at \|i⟩ c) It always goes to \|1⟩ d) It goes to \|−i⟩
-3. The ball is at \|i⟩. You play **S**. Where does it go?
+8. The ball is at \|i⟩. You play **S**. Where does it go?
    a) \|+⟩ b) \|−i⟩ c) \|−⟩ ✓ d) \|0⟩
-4. You are Red (end zone \|−⟩). The ball is at \|1⟩. Which card scores in one move?
+9. You are Red (end zone \|−⟩). The ball is at \|1⟩. Which card scores in one move?
    a) H ✓ b) X c) Z d) S
-5. The partner qubit is at \|+⟩ and the ball is at \|+⟩. You play **CNOT**. What happens?
+10. The partner qubit is at \|+⟩ and the ball is at \|+⟩. You play **CNOT**. What happens?
    a) Nothing changes ✓ b) The ball enters the fog c) The ball goes to \|−⟩ d) The ball goes to \|0⟩
 
 ## 4. Survey (after the post-test)
@@ -80,10 +84,10 @@ Open questions:
 
 ## 5. Data and analysis
 
-* Store: participant code, set order, pre score, post score, each answer, survey answers, mode played, game length, timestamp. No names.
+* Store: participant code, background, pre score, post score, each answer with the order it was shown in and the seconds taken, survey answers, mode played, game length and result, whether the game had a Quantum Challenge, timestamps. No names. Saved on the server per participant code (`study_participants`, architecture.md §8).
 * Export as CSV (prompt P-7.4).
 * Report (prompt P-7.5):
-  * Mean and median pre vs post score; per-question correct rate before vs after.
+  * Mean and median pre vs post score; per-question correct rate before vs after (the same question both times).
   * Paired comparison (Wilcoxon signed-rank test, because scores are small integers and samples are small). Report the p-value and effect size; do not over-claim with small n.
   * Likert: median and distribution per item; group by aspect.
   * Summary of open answers by theme.

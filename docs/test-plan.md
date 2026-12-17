@@ -123,6 +123,20 @@ Server tests in `apps/server/test/accounts.test.ts`; the store contract (`accoun
 * **T-A-09** — Sign-in attempts are rate-limited.
 * **T-A-10** — A failing database gives `SERVER_ERROR` and the game goes on.
 
+### 3.4b Study mode (P-7.3)
+
+Server tests in `apps/server/test/study.test.ts`; the store contract runs on the memory store and on the Prisma store over PGlite (`study-store.test.ts`). The flow is user-study.md §1.
+
+* **T-ST-01** — `STUDY_START` with a new participant code opens the study at consent; the same code later resumes it at the same step, also after a reconnect or on a new connection.
+* **T-ST-02** — The steps go in order: consent → pre-test → tutorial → game → post-test → survey → done. A message for another step is refused (`WRONG_PHASE`) and each test is taken only once.
+* **T-ST-03** — Before the post-test is done the server sends no answer, no explanation and no score (audited on every message).
+* **T-ST-04** — The pre-test and the post-test ask the same 10 questions. Each shows the questions and their choices in its own random order, and the two orders differ.
+* **T-ST-05** — An answer sheet must answer every question once with a valid choice. The server scores it, saves each answer as the original choice with the order shown and the time taken.
+* **T-ST-06** — The answer key agrees with the engine: every gate question's answer is the position `GATE_TABLE` gives, and the CNOT questions agree with `applyCnot` (CLAUDE.md rule 5).
+* **T-ST-07** — A finished game (not a tutorial) moves the study from game to post-test and saves the mode, length, score, result and whether a Quantum Challenge was played.
+* **T-ST-08** — The survey takes items 1–8 after a Solo game and 1–10 after a Team game, each 1–5, and three open answers of at most 1,000 characters. Done returns both scores and, per question, the correct answer and the two answers given.
+* **T-ST-09** — The memory store and the Prisma store save and load the same participant record.
+
 ### 3.5 End-to-end (Playwright)
 
 * **T-E-01** — Solo 1v1: two browser contexts create/join a room and play until the game ends (use a test seed and a test deck so the game is short).
@@ -132,6 +146,7 @@ Server tests in `apps/server/test/accounts.test.ts`; the store contract (`accoun
 * **T-E-05** — Reload during a game → the player returns to the same game.
 * **T-E-06** — Tutorial lesson 1 can be completed.
 * **T-E-07** — Bot Arena: one player picks "Solo vs Bot" and plays a whole game against the bot.
+* **T-E-09** — Study (P-7.3): one participant goes through the whole study with a code (consent, pre-test, tutorial, a game against a bot, post-test, survey) and sees the scores and answers at the end.
 * **T-E-08** — Accounts (P-6.1): two players create accounts, play a whole Solo game, see their rating change on the result screen and both appear on the leaderboard; a reload keeps the sign-in.
 
 Test hooks: the server accepts `TEST_SEED` and `TEST_DECK` **only** when `NODE_ENV=test`.
@@ -155,17 +170,17 @@ Screenshots of every screen at 1920 × 1080: `pnpm --filter @qa/e2e screens` →
 | Aspect | Instrument |
 |---|---|
 | Ease of use | Likert questions (1–5) after playing |
-| Gate understanding | **Learning check** before and after playing (same difficulty, different questions) |
+| Gate understanding | **Learning check** before and after playing (the same 10 questions, in a new order) |
 | Visual clarity | Likert questions + observation notes |
 | Game engagement | Likert questions + open comment |
 | Team interaction | Likert questions for Team 2v2 sessions |
 
-Procedure (about 30 minutes per session):
+Procedure (about 40 minutes per session, in the game at `/study?code=…`, user-study.md §1):
 
 1. Consent and short introduction (2 min).
-2. Pre-test learning check: 5 questions on gates and measurement (5 min).
-3. Tutorial (5 min), then one Solo or Team game (15 min).
-4. Post-test learning check + survey (5 min).
+2. Pre-test learning check: 10 questions on gates, measurement and CNOT (6 min).
+3. Tutorial lessons 1–5 (7 min), then one Solo or Team game (15 min).
+4. Post-test: the same 10 questions in a new order, then the survey (8 min).
 
 Analysis: compare pre- and post-test scores (paired comparison); report Likert medians. Number of participants: at least 20 (see project-overview §5); recruit ICT students early.
 
