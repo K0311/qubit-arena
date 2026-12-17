@@ -31,6 +31,8 @@ services:
     environment:
       DATABASE_URL: postgresql://qubit_arena:${POSTGRES_PASSWORD}@db:5432/qubit_arena
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      # Empty: the study export (/admin/study.csv) is off.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
     ports:
       - '${SERVER_PORT:-8080}:8080'
 
@@ -40,7 +42,6 @@ services:
       dockerfile: deploy/client.Dockerfile
       args:
         VITE_SERVER_URL: ${VITE_SERVER_URL:-}
-        VITE_STUDY: ${VITE_STUDY:-}
     restart: unless-stopped
     depends_on:
       - server

@@ -9,6 +9,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "cli": "tsx scripts/cli.ts",
+    "study:export": "tsx scripts/study-export.ts",
     "start": "tsx src/index.ts",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",

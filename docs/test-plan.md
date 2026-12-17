@@ -136,6 +136,8 @@ Server tests in `apps/server/test/study.test.ts`; the store contract runs on the
 * **T-ST-07** — A finished game (not a tutorial) moves the study from game to post-test and saves the mode, length, score, result and whether a Quantum Challenge was played.
 * **T-ST-08** — The survey takes items 1–8 after a Solo game and 1–10 after a Team game, each 1–5, and three open answers of at most 1,000 characters. Done returns both scores and, per question, the correct answer and the two answers given.
 * **T-ST-09** — The memory store and the Prisma store save and load the same participant record.
+* **T-ST-10** — The CSV export (`study-export.test.ts`) has one row per participant in code order with the same columns for everyone: scores, gain, question orders, each answer as its §3 letter with right/wrong, position and seconds, the game, Likert 1–10 and open answers. Commas, quotes and new lines survive; text that starts like a formula is prefixed with `'`; the file starts with a UTF-8 BOM.
+* **T-ST-11** — `GET /admin/study.csv` is 404 without `ADMIN_TOKEN`, 401 with a missing or wrong token, and with the right one returns the CSV (no-store, attachment) with every study at its latest step. WebSocket connections still work on the same port.
 
 ### 3.5 End-to-end (Playwright)
 

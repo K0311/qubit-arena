@@ -85,7 +85,7 @@ Open questions:
 ## 5. Data and analysis
 
 * Store: participant code, background, pre score, post score, each answer with the order it was shown in and the seconds taken, survey answers, mode played, game length and result, whether the game had a Quantum Challenge, timestamps. No names. Saved on the server per participant code (`study_participants`, architecture.md §8).
-* Export as CSV (prompt P-7.4).
+* Export as CSV (P-7.4): start the server with `ADMIN_TOKEN` set, then `ADMIN_TOKEN=… pnpm study:export results.csv --server http://<host>:8080`. One row per participant code: step reached, background, pre and post score and gain, the question order of each test, and for every question in each test the answer (letter as in §3), right or wrong, position shown and seconds; the game (mode, side, seconds, score, winner, end, challenge); Likert 1–10 (9–10 empty after Solo); open answers; time stamps. Open answers that start like a spreadsheet formula get a leading `'`.
 * Report (prompt P-7.5):
   * Mean and median pre vs post score; per-question correct rate before vs after (the same question both times).
   * Paired comparison (Wilcoxon signed-rank test, because scores are small integers and samples are small). Report the p-value and effect size; do not over-claim with small n.
