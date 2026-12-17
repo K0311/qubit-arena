@@ -28,6 +28,8 @@ export type Session = {
   room: Room | null;
   /** Signed-in account (P-6.1); a guest has none. Survives reconnects like the seat does. */
   account: { readonly id: number; readonly name: string } | null;
+  /** Participant code of the user study this tab is doing (P-7.3), or null. */
+  study: string | null;
 };
 
 export type Seat = {
@@ -72,6 +74,8 @@ export class Room {
   /** Seats and start time of the running or last match, for match history (P-6.1). */
   match: {
     startedAt: Date;
+    /** Scheduler time at kickoff, for the study game's length (P-7.3). */
+    startedTick: number;
     seats: MatchSeat[];
     sessions: Map<PlayerId, Session>;
   } | null = null;

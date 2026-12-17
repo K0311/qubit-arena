@@ -110,9 +110,9 @@ type Action =
 
 All messages are JSON with a `type` field and are validated with zod on both sides.
 
-**Client → server:** `CREATE_ROOM`, `JOIN_ROOM`, `QUICK_MATCH`, `TAKE_SEAT`, `READY`, `START_GAME`, `PLAY_CARD`, `CHAT`, `EMOTE`, `CHALLENGE_ANSWER`, `LEAVE`, `PING`, `LIST_ROOMS`, `UPDATE_SETTINGS`, `REMATCH`, `ADD_BOT`, `REMOVE_BOT`, `BOT_GAME`, `TUTORIAL`; accounts (P-6.1): `REGISTER`, `LOGIN`, `RESUME_LOGIN`, `LOGOUT`, `GET_LEADERBOARD`, `GET_PROFILE`.
+**Client → server:** `CREATE_ROOM`, `JOIN_ROOM`, `QUICK_MATCH`, `TAKE_SEAT`, `READY`, `START_GAME`, `PLAY_CARD`, `CHAT`, `EMOTE`, `CHALLENGE_ANSWER`, `LEAVE`, `PING`, `LIST_ROOMS`, `UPDATE_SETTINGS`, `REMATCH`, `ADD_BOT`, `REMOVE_BOT`, `BOT_GAME`, `TUTORIAL`; accounts (P-6.1): `REGISTER`, `LOGIN`, `RESUME_LOGIN`, `LOGOUT`, `GET_LEADERBOARD`, `GET_PROFILE`; study (P-7.3): `STUDY_START`, `STUDY_CONSENT`, `STUDY_ANSWERS`, `STUDY_TUTORIAL_DONE`, `STUDY_SURVEY`.
 
-**Server → client:** `WELCOME` (session token), `ROOM_STATE` (lobby), `GAME_VIEW` (filtered state), `EVENT` (card played, touchdown, kickoff, measure result, timeout, game over), `CHAT`, `EMOTE`, `ERROR`, `PONG`, `ROOM_LIST` (lobby rows); accounts (P-6.1): `SIGNED_IN` (account name + auth token), `SIGNED_OUT`, `LEADERBOARD`, `PROFILE`, `RATING_CHANGE`.
+**Server → client:** `WELCOME` (session token), `ROOM_STATE` (lobby), `GAME_VIEW` (filtered state), `EVENT` (card played, touchdown, kickoff, measure result, timeout, game over), `CHAT`, `EMOTE`, `ERROR`, `PONG`, `ROOM_LIST` (lobby rows); accounts (P-6.1): `SIGNED_IN` (account name + auth token), `SIGNED_OUT`, `LEADERBOARD`, `PROFILE`, `RATING_CHANGE`; study (P-7.3): `STUDY_STATE` (the participant's step, and the questions without answers during a test; the scores and answers only when done).
 
 Rules:
 * `GAME_VIEW` is built per player with `viewFor()`; never broadcast one object to all.
@@ -145,6 +145,7 @@ Rules:
 | Bot seats | Plays for disconnected players after the delay in rules.md §10 |
 | Chat | Team-only chat channel; basic length limit and rate limit |
 | Persistence (round 6) | Save finished matches and ratings to PostgreSQL |
+| Study (P-7.3) | The user study's steps per participant code (`src/study/`): questions and answers stay on the server, answers are scored there, a finished game moves the study on |
 
 ## 7. Client (`apps/client`)
 
@@ -189,6 +190,7 @@ PostgreSQL through Prisma 7 (`apps/server/prisma/schema.prisma`, migrations in `
 | `matches` | id, mode, started_at, ended_at, end_reason, blue_score, red_score, winner, rated |
 | `match_players` | match_id, seat, side, name (as shown in the game), user_id (null for guests and bots), rating_before, rating_after |
 | `ratings` | user_id, mode, rating, games_played, wins, draws |
+| `study_participants` | code (participant code, primary key), record (JSON: step, background, question orders, answers, scores, game, survey), created_at, updated_at |
 
 Ranking rules (P-6.1; not game rules, so not in rules.md):
 * Elo per mode, everyone starts at **1000**, **K = 32**. A Team side plays at its average rating and both teammates get the same change. Changes are whole numbers and the two sides always sum to zero.

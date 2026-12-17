@@ -1,5 +1,6 @@
 import type { EndReason, Mode, PlayerId, Side, Winner } from '@qa/engine';
 import type { PrismaClient } from '../generated/prisma/client';
+import type { StudyRecord } from '../study/study';
 import {
   byStanding,
   isRated,
@@ -174,5 +175,26 @@ export class PrismaStore implements AccountStore {
 
   close(): Promise<void> {
     return this.onClose();
+  }
+
+  // The study record is one JSON document (architecture.md §8): it is written by this server
+  // only and read whole, so columns per answer would add nothing but migrations.
+  async getStudy(code: string): Promise<StudyRecord | null> {
+    const row = await this.db.studyParticipant.findUnique({ where: { code } });
+    return row ? (row.record as unknown as StudyRecord) : null;
+  }
+
+  async saveStudy(record: StudyRecord): Promise<void> {
+    const data = { record: record as unknown as object };
+    await this.db.studyParticipant.upsert({
+      where: { code: record.code },
+      create: { code: record.code, ...data },
+      update: data,
+    });
+  }
+
+  async listStudies(): Promise<StudyRecord[]> {
+    const rows = await this.db.studyParticipant.findMany({ orderBy: { createdAt: 'asc' } });
+    return rows.map((r) => r.record as unknown as StudyRecord);
   }
 }

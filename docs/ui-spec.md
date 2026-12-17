@@ -105,7 +105,7 @@ All three fonts are on Google Fonts; self-host them with `@fontsource/*` so the 
 | 9 | Tutorial | `/tutorial/:lesson` | — |
 | 10 | Settings | `/settings` | `ref-06` (toggles) |
 | 11 | Card library / About | `/about` | `ref-02-gate-cards.png` |
-| 12 | Study pages | `/study/*` | built in P-7.3 from [user-study.md](user-study.md) |
+| 12 | Study pages | `/study?code=…` | §18, from [user-study.md](user-study.md) |
 | 13 | Account (sign in, profile) | `/account` | — (§16) |
 | 14 | Leaderboard | `/leaderboard` | — (§17) |
 
@@ -373,7 +373,7 @@ The board animations are in **visual-design §4** (hop along the edge, Bloch vec
 
 ## 14. Test ids (for Playwright)
 
-Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`.
+Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`, study (§18): `study-code`, `study-code-submit`, `study-consent-agree`, `study-experience-{NONE|HEARD|STUDIED}`, `study-start`, `study-question`, `study-progress`, `study-choice-{0..5}`, `study-next`, `study-tutorial-lesson-{1..5}`, `study-tutorial-done`, `study-game-{SOLO|TEAM}`, `study-likert-{item}-{1..5}`, `study-open-{confusing|helped|comments}`, `study-survey-submit`, `study-score-pre`, `study-score-post`, `study-review`, `study-bar`, `study-continue`.
 
 ## 15. Differences from the reference images
 
@@ -409,3 +409,18 @@ Accounts are optional: a guest plays everything. An account keeps a rating per m
 * One panel with a table of the top 50: rank (1–3 in gold, silver, bronze), player, rating (gold), games, wins. Your own row is tinted cyan and marked "· you".
 * Empty mode: "Nobody is ranked in this mode yet. Play a game where every seat is a signed-in player to get on the board."
 * A caption under the table explains the rating: Elo per mode, everyone starts at 1000, only games where every seat is a signed-in player count.
+
+## 18. Study (`/study?code=…`, P-7.3)
+
+The user study of [user-study.md](user-study.md) run inside the game. The server keeps each participant's step, so a reload or a new tab with the same code continues where it stopped. One glass panel (720 px, cyan frame) per step, with a small step line on top: "Study · P07 · Step 2 of 6".
+
+1. **Code** (only without `?code=`): one field "Participant code" (letters, digits and `-`, 2–16) and **Start**.
+2. **Consent**: the consent text of user-study.md §2, the optional background (year of study, programme, quantum computing experience: none / heard of it / studied it) and the checkbox "I agree to take part". **Start the quiz** is enabled once the box is ticked.
+3. **Pre-test / Post-test**: one question at a time, "Question 3 of 10" with a thin progress bar, the question in large type and the choices as full-width buttons (kets in the ket font). **Next** saves the choice and moves on; there is no going back and no sign of right or wrong. The last **Next** reads **Submit** and sends all answers.
+4. **Tutorial**: the five lessons as rows (title + **Open**), a tick on each lesson opened, and **I finished the tutorial** below. Opening a lesson goes to `/tutorial/:lesson`; the study bar (below) brings the player back.
+5. **Game**: "Play one game." **Solo vs bot** and **Team with bots** (Bot Arena, NORMAL bots), or a line telling a facilitator's group to join their room from the lobby. The game itself is unchanged. When it ends the server moves the study on, and the result overlay and the study bar offer **Continue the study**.
+6. **Survey**: the Likert items of user-study.md §4 (1 = strongly disagree … 5 = strongly agree) as five round buttons per row; items 9–10 only after a Team game; the three open questions as text boxes. **Submit** is enabled once every shown item has an answer.
+7. **Done**: "Thank you!" with the two scores side by side ("Before 4 / 10 · After 8 / 10"), then a review table: each question, its correct answer, and the answers given before and after (✓ green, ✗ red).
+
+**Study bar** (`study-bar`): while a study is active and the player is on another screen and not in a room (e.g. the main menu after leaving a tutorial), a small gold bar at the bottom centre shows "Study P07 · step name" and **Back to study**. In a room it hides: it would cover the game, and the result overlay has its own **Continue the study** (`study-continue`).
+

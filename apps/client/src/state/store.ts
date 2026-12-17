@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Mode } from '@qa/engine';
 import type { LeaderboardRow, Room, RoomSummary, ServerMessage } from '@qa/protocol';
 import { authToken } from './auth-token';
+import { studyCode } from './study-code';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
 export type GameViewData = Of<'GAME_VIEW'>['view'];
@@ -15,6 +16,7 @@ export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
 export type Toast = { id: number; text: string; tone: 'error' | 'info' };
 export type Profile = Of<'PROFILE'>;
 export type RatingChange = Of<'RATING_CHANGE'>;
+export type StudyState = Of<'STUDY_STATE'>;
 
 /** Errors the account screen shows next to its form instead of as a toast. */
 const AUTH_ERRORS = new Set(['NAME_TAKEN', 'BAD_LOGIN']);
@@ -47,6 +49,8 @@ type GameState = {
   profile: Profile | null;
   /** Your rating change from the game just finished in this room. */
   ratingChange: RatingChange | null;
+  /** The user study this tab is doing (P-7.3, ui-spec §18), as the server last sent it. */
+  study: StudyState | null;
   setStatus: (status: ConnectionStatus) => void;
   receive: (msg: ServerMessage) => void;
   /** We sent LEAVE: the server stops sending this room, so forget it here. */
@@ -84,6 +88,7 @@ export const useGame = create<GameState>()((set, get) => ({
   authError: null,
   leaderboard: { SOLO: null, TEAM: null },
   profile: null,
+  study: null,
   ...emptyRoom,
 
   setStatus: (status) => set({ status }),
@@ -158,6 +163,10 @@ export const useGame = create<GameState>()((set, get) => ({
         return;
       case 'RATING_CHANGE':
         set({ ratingChange: msg });
+        return;
+      case 'STUDY_STATE':
+        studyCode.set(msg.code);
+        set({ study: msg });
         return;
       case 'PONG':
         return;
