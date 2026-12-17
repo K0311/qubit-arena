@@ -10,6 +10,8 @@ export const colors = {
   accentCyan: '#27E5F7',
   accentGold: '#FFD14D',
   accentPurple: '#A26BFF',
+  // The 3D fog cloud adds its points together, so a shared Team fog needs a deep purple.
+  accentPurpleDeep: '#5A2DB8',
   accentGreen: '#3DDC97',
   teamBlue: '#1F5BD6',
   teamBlueSoft: '#7FB2FF',
