@@ -98,7 +98,7 @@
 - [ ] P-6.2 Docker Compose + deploy **beta** (ต้องมี URL ให้ผู้ทดสอบเข้าได้) — Docker Compose, Dockerfiles และ `.env.example` พร้อมแล้ว เหลือเลือก host (#40) แล้วเอาขึ้น
 - [ ] P-7.1 Full system test run + test report (SE-1..SE-6)
 - [ ] P-7.2 Online soak test (4 ผู้เล่นจริง/บอท 2 ชั่วโมง)
-- [ ] P-7.3 Learning check + survey pages ในเกม (ตาม `docs/user-study.md`)
+- [x] P-7.3 Learning check + survey pages ในเกม (ตาม `docs/user-study.md`) — `/study?code=…`; pre/post ใช้ข้อชุดเดียวกัน 10 ข้อ สลับลำดับ (17 ธ.ค. 2026, รอยืนยันกับอาจารย์); T-ST-01..09, T-E-09
 - [ ] P-7.4 Export ผลการศึกษาเป็น CSV
 - [x] 👤 ขออนุมัติจากอาจารย์ที่ปรึกษาก่อนเก็บข้อมูลผู้ใช้ (และ ethics ถ้าคณะกำหนด)
 - [ ] 👤 รับสมัครผู้เข้าร่วม (เป้าหมาย ≥ 20 คน) และจัด session

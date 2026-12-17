@@ -58,7 +58,10 @@
 }
 .study__question {
   margin: 0;
+  /* Not the display font: Orbitron's slashed zero turns |0⟩ into something like |Ø⟩. */
+  font-family: var(--font-body);
   font-size: 24px;
+  font-weight: 600;
   line-height: 1.4;
 }
 .study__choices {
