@@ -1,6 +1,8 @@
+import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 import { MAX_CLIENT_MESSAGE_LENGTH } from '@qa/protocol';
+import { adminHandler } from './admin';
 import { GameServer, type GameServerOptions } from './game-server';
 import type { Connection } from './room';
 
@@ -10,6 +12,8 @@ export type ServerOptions = GameServerOptions & {
   host?: string;
   /** Ping every client this often; one that misses a pong is dropped. */
   heartbeatMs?: number;
+  /** Turns on GET /admin/study.csv for this bearer token (P-7.4); unset, the route is off. */
+  adminToken?: string;
 };
 
 export type RunningServer = {
@@ -18,12 +22,15 @@ export type RunningServer = {
   close(): Promise<void>;
 };
 
-/** Connection layer (architecture.md §6): WebSocket transport, session token, heartbeat. */
+/**
+ * Connection layer (architecture.md §6): WebSocket transport, session token, heartbeat, and on
+ * the same port the admin export over plain HTTP.
+ */
 export function startServer(options: ServerOptions = {}): Promise<RunningServer> {
   const game = new GameServer(options);
+  const http = createServer(adminHandler(game, options.adminToken));
   const wss = new WebSocketServer({
-    port: options.port ?? 0,
-    ...(options.host ? { host: options.host } : {}),
+    server: http,
     // Room for the JSON plus multi-byte characters; parseClientMessage enforces the real cap.
     maxPayload: MAX_CLIENT_MESSAGE_LENGTH * 4,
   });
@@ -60,16 +67,19 @@ export function startServer(options: ServerOptions = {}): Promise<RunningServer>
   heartbeat.unref();
 
   return new Promise((resolve, reject) => {
-    wss.once('error', reject);
-    wss.once('listening', () => {
+    http.once('error', reject);
+    http.listen(options.port ?? 0, options.host, () => {
       resolve({
-        port: (wss.address() as AddressInfo).port,
+        port: (http.address() as AddressInfo).port,
         game,
         close: () =>
           new Promise<void>((done) => {
             clearInterval(heartbeat);
             for (const ws of wss.clients) ws.terminate();
-            wss.close(() => done());
+            wss.close(() => {
+              http.closeAllConnections();
+              http.close(() => done());
+            });
           }),
       });
     });

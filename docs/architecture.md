@@ -110,9 +110,9 @@ type Action =
 
 All messages are JSON with a `type` field and are validated with zod on both sides.
 
-**Client → server:** `CREATE_ROOM`, `JOIN_ROOM`, `QUICK_MATCH`, `TAKE_SEAT`, `READY`, `START_GAME`, `PLAY_CARD`, `CHAT`, `EMOTE`, `CHALLENGE_ANSWER`, `LEAVE`, `PING`, `LIST_ROOMS`, `UPDATE_SETTINGS`, `REMATCH`, `ADD_BOT`, `REMOVE_BOT`, `BOT_GAME`, `TUTORIAL`; accounts (P-6.1): `REGISTER`, `LOGIN`, `RESUME_LOGIN`, `LOGOUT`, `GET_LEADERBOARD`, `GET_PROFILE`.
+**Client → server:** `CREATE_ROOM`, `JOIN_ROOM`, `QUICK_MATCH`, `TAKE_SEAT`, `READY`, `START_GAME`, `PLAY_CARD`, `CHAT`, `EMOTE`, `CHALLENGE_ANSWER`, `LEAVE`, `PING`, `LIST_ROOMS`, `UPDATE_SETTINGS`, `REMATCH`, `ADD_BOT`, `REMOVE_BOT`, `BOT_GAME`, `TUTORIAL`; accounts (P-6.1): `REGISTER`, `LOGIN`, `RESUME_LOGIN`, `LOGOUT`, `GET_LEADERBOARD`, `GET_PROFILE`; study (P-7.3): `STUDY_START`, `STUDY_CONSENT`, `STUDY_ANSWERS`, `STUDY_TUTORIAL_DONE`, `STUDY_SURVEY`.
 
-**Server → client:** `WELCOME` (session token), `ROOM_STATE` (lobby), `GAME_VIEW` (filtered state), `EVENT` (card played, touchdown, kickoff, measure result, timeout, game over), `CHAT`, `EMOTE`, `ERROR`, `PONG`, `ROOM_LIST` (lobby rows); accounts (P-6.1): `SIGNED_IN` (account name + auth token), `SIGNED_OUT`, `LEADERBOARD`, `PROFILE`, `RATING_CHANGE`.
+**Server → client:** `WELCOME` (session token), `ROOM_STATE` (lobby), `GAME_VIEW` (filtered state), `EVENT` (card played, touchdown, kickoff, measure result, timeout, game over), `CHAT`, `EMOTE`, `ERROR`, `PONG`, `ROOM_LIST` (lobby rows); accounts (P-6.1): `SIGNED_IN` (account name + auth token), `SIGNED_OUT`, `LEADERBOARD`, `PROFILE`, `RATING_CHANGE`; study (P-7.3): `STUDY_STATE` (the participant's step, and the questions without answers during a test; the scores and answers only when done).
 
 Rules:
 * `GAME_VIEW` is built per player with `viewFor()`; never broadcast one object to all.
@@ -145,6 +145,8 @@ Rules:
 | Bot seats | Plays for disconnected players after the delay in rules.md §10 |
 | Chat | Team-only chat channel; basic length limit and rate limit |
 | Persistence (round 6) | Save finished matches and ratings to PostgreSQL |
+| Study (P-7.3) | The user study's steps per participant code (`src/study/`): questions and answers stay on the server, answers are scored there, a finished game moves the study on |
+| Admin export (P-7.4) | Plain HTTP on the WebSocket's port: only `GET /admin/study.csv` with `Authorization: Bearer <ADMIN_TOKEN>`, which returns every participant as CSV (`src/study/export.ts`). Without `ADMIN_TOKEN` the route is 404; a wrong token is 401 (compared in constant time). `pnpm study:export` downloads it |
 
 ## 7. Client (`apps/client`)
 
@@ -189,6 +191,7 @@ PostgreSQL through Prisma 7 (`apps/server/prisma/schema.prisma`, migrations in `
 | `matches` | id, mode, started_at, ended_at, end_reason, blue_score, red_score, winner, rated |
 | `match_players` | match_id, seat, side, name (as shown in the game), user_id (null for guests and bots), rating_before, rating_after |
 | `ratings` | user_id, mode, rating, games_played, wins, draws |
+| `study_participants` | code (participant code, primary key), record (JSON: step, background, question orders, answers, scores, game, survey), created_at, updated_at |
 
 Ranking rules (P-6.1; not game rules, so not in rules.md):
 * Elo per mode, everyone starts at **1000**, **K = 32**. A Team side plays at its average rating and both teammates get the same change. Changes are whole numbers and the two sides always sum to zero.
@@ -200,7 +203,7 @@ Ranking rules (P-6.1; not game rules, so not in rules.md):
 
 * Unit tests (Vitest) for engine and protocol; integration tests for server rooms; Playwright E2E for full games — see [test-plan.md](test-plan.md).
 * GitHub Actions: install → lint → typecheck → unit tests → build → E2E (on PRs to `main`).
-* `docker-compose.yml` runs Postgres, the game server and the client (nginx) for the demo server. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` and `AUTH_SECRET`, then `docker compose up -d --build`. The server applies Prisma migrations at start. The client is a static build: `VITE_SERVER_URL` is baked in at build time; empty means `ws(s)://<page host>:8080`, and behind HTTPS use `wss://<host>/ws`, which nginx forwards to the server. Redis is not used yet (rooms live in one process). `.github/workflows/docker.yml` builds the images and smoke-tests the stack.
+* `docker-compose.yml` runs Postgres, the game server and the client (nginx) for the demo server. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` and `AUTH_SECRET`, then `docker compose up -d --build`. The server applies Prisma migrations at start. The client is a static build: `VITE_SERVER_URL` is baked in at build time; empty means `ws(s)://<page host>:8080`, and behind HTTPS use `wss://<host>/ws`, which nginx forwards to the server. Redis is not used yet (rooms live in one process). `.github/workflows/docker.yml` builds the images and smoke-tests the stack. Set `ADMIN_TOKEN` in `.env` before a study to download the results with `pnpm study:export --server http://<host>:8080`.
 * The game server needs a host that keeps a long-running WebSocket process (a VM, the faculty server, or a container platform). The static client can be hosted separately.
 
 ## 10. Security checklist

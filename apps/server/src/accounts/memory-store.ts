@@ -1,4 +1,5 @@
 import type { Mode } from '@qa/engine';
+import type { StudyRecord } from '../study/study';
 import {
   byStanding,
   isRated,
@@ -103,6 +104,24 @@ export class MemoryStore implements AccountStore {
           players: m.seats.map((s) => ({ seat: s.seat, side: s.side, name: s.name })),
         };
       });
+  }
+
+  private readonly studies = new Map<string, StudyRecord>();
+
+  async getStudy(code: string): Promise<StudyRecord | null> {
+    const r = this.studies.get(code);
+    // A copy, as a database would give: callers never share an object with the store.
+    return r ? structuredClone(r) : null;
+  }
+
+  async saveStudy(record: StudyRecord): Promise<void> {
+    this.studies.set(record.code, structuredClone(record));
+  }
+
+  async listStudies(): Promise<StudyRecord[]> {
+    return [...this.studies.values()]
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map((r) => structuredClone(r));
   }
 
   async close(): Promise<void> {}

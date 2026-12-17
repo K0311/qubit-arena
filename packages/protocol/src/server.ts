@@ -18,6 +18,8 @@ import {
   sideRecord,
   sideSchema,
   stateVersionSchema,
+  studyCodeSchema,
+  studyStageSchema,
   visibilitySchema,
   winnerSchema,
 } from './shared';
@@ -245,6 +247,57 @@ export const historyEntrySchema = z.strictObject({
   ),
 });
 
+const studyQuestionSchema = z.strictObject({
+  id: z.string().min(1).max(16),
+  prompt: z.string().min(1).max(300),
+  choices: z.array(z.string().min(1).max(120)).min(2).max(6),
+});
+
+const studyResultSchema = z.strictObject({
+  pre: count,
+  post: count,
+  total: z.number().int().positive(),
+  review: z.array(
+    z.strictObject({
+      id: z.string().min(1).max(16),
+      prompt: z.string().min(1).max(300),
+      correct: z.string().min(1).max(120),
+      pre: z.string().min(1).max(120),
+      post: z.string().min(1).max(120),
+      preCorrect: z.boolean(),
+      postCorrect: z.boolean(),
+    }),
+  ),
+});
+
+/**
+ * A participant's study (P-7.3). The questions come without answers and only while a test is
+ * open; scores and correct answers come only once the study is done (user-study.md §1).
+ */
+const studyStateSchema = z
+  .strictObject({
+    type: z.literal('STUDY_STATE'),
+    code: studyCodeSchema,
+    stage: studyStageSchema,
+    /** Mode of the study game once played; decides the Team survey items. */
+    gameMode: modeSchema.nullable(),
+    questions: z.array(studyQuestionSchema).max(20),
+    result: studyResultSchema.nullable(),
+  })
+  .superRefine((msg, ctx) => {
+    const testing = msg.stage === 'PRE' || msg.stage === 'POST';
+    if (!testing && msg.questions.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['questions'],
+        message: 'questions only during a test',
+      });
+    }
+    if ((msg.stage === 'DONE') !== (msg.result !== null)) {
+      ctx.addIssue({ code: 'custom', path: ['result'], message: 'result only when done' });
+    }
+  });
+
 export const serverMessageSchema = z.discriminatedUnion('type', [
   /**
    * First message on every connection. The client keeps the token and reconnects with it to
@@ -319,6 +372,7 @@ export const serverMessageSchema = z.discriminatedUnion('type', [
     before: z.number().int(),
     after: z.number().int(),
   }),
+  studyStateSchema,
 ]);
 
 export type ServerMessage = z.infer<typeof serverMessageSchema>;
@@ -330,3 +384,5 @@ export type LeaderboardRow = z.infer<typeof leaderboardRowSchema>;
 export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 export type ModeStats = z.infer<typeof modeStatsSchema>;
 export type Clocks = z.infer<typeof clocksSchema>;
+export type StudyQuestionView = z.infer<typeof studyQuestionSchema>;
+export type StudyResult = z.infer<typeof studyResultSchema>;

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { SpaceBackground } from './components/space-background';
 import { ConnectionBanner } from './components/connection-banner';
 import { InRoomBar } from './components/in-room-bar';
+import { StudyBar } from './components/study-bar';
 import { Toasts } from './components/ui/toast';
 import { connection } from './net/connection';
 import { useGame } from './state/store';
@@ -11,12 +12,12 @@ import { ModeSelect } from './screens/mode-select';
 import { Lobby } from './screens/lobby';
 import { RoomScreen } from './screens/room';
 import { GameScreen } from './screens/game/game-screen';
-import { Placeholder } from './screens/placeholder';
 import { SettingsScreen } from './screens/settings';
 import { AboutScreen } from './screens/about';
 import { TutorialScreen } from './screens/tutorial';
 import { AccountScreen } from './screens/account';
 import { LeaderboardScreen } from './screens/leaderboard';
+import { StudyScreen } from './screens/study';
 import { applyDocumentSettings, useSettings } from './state/settings';
 import { useAudio } from './lib/sound/use-sound';
 
@@ -69,6 +70,7 @@ export function App() {
       <SpaceBackground />
       <ConnectionBanner />
       <InRoomBar />
+      <StudyBar />
       <RouteSync />
       <RouteFade>
         <Routes>
@@ -83,7 +85,7 @@ export function App() {
           <Route path="/account" element={<AccountScreen />} />
           <Route path="/leaderboard" element={<LeaderboardScreen />} />
           <Route path="/about" element={<AboutScreen />} />
-          <Route path="/study/*" element={<Placeholder title="Study" />} />
+          <Route path="/study" element={<StudyScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </RouteFade>

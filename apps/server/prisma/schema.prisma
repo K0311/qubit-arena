@@ -73,3 +73,14 @@ model Rating {
   @@index([mode, rating])
   @@map("ratings")
 }
+
+/// A user-study participant (P-7.3, user-study.md §5): the whole record as JSON, keyed by the
+/// anonymous participant code. No names.
+model StudyParticipant {
+  code      String   @id
+  record    Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("study_participants")
+}

@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import {
   applyAction,
   botAction,
@@ -30,6 +31,17 @@ import { newRoomCode, newSeed, newToken } from './random';
 import { LIMITS, newLimiter, type Limiter, type Limits } from './rate-limit';
 import { Room, roomConfig, type Connection, type Session } from './room';
 import { realScheduler, type Scheduler } from './scheduler';
+import {
+  finishGame,
+  finishTutorial,
+  giveConsent,
+  newStudy,
+  studyState,
+  submitSurvey,
+  submitTest,
+  type StudyFailure,
+  type StudyRecord,
+} from './study/study';
 import type { TestHooks } from './test-hooks';
 
 export type GameServerOptions = {
@@ -86,6 +98,9 @@ export class GameServer {
   private nextSessionId = 1;
   private readonly accounts: Accounts;
   private readonly wallClock: () => number;
+  /** User-study participants seen since start (P-7.3); the store has every one. */
+  private readonly studies = new Map<string, StudyRecord>();
+  private readonly studyLoads = new Map<string, Promise<StudyRecord>>();
   /** Database work in flight; idle() waits for it (tests, shutdown). */
   private readonly pending = new Set<Promise<void>>();
 
@@ -137,6 +152,7 @@ export class GameServer {
       conn,
       room: null,
       account: null,
+      study: null,
     };
     this.sessions.set(session.token, session);
     this.send(session, {
@@ -334,6 +350,23 @@ export class GameServer {
           this.send(session, { type: 'LEADERBOARD', mode: msg.mode, rows });
         });
         return;
+      case 'STUDY_START':
+        this.background(session, async () => {
+          const record = await this.loadStudy(msg.code.toUpperCase());
+          session.study = record.code;
+          this.send(session, studyState(record));
+        });
+        return;
+      case 'STUDY_CONSENT':
+        return this.studyStep(session, (r, now) => giveConsent(r, msg.background, now));
+      case 'STUDY_ANSWERS':
+        return this.studyStep(session, (r, now) => submitTest(r, msg.test, msg.answers, now));
+      case 'STUDY_TUTORIAL_DONE':
+        return this.studyStep(session, (r, now) => finishTutorial(r, now));
+      case 'STUDY_SURVEY':
+        return this.studyStep(session, (r, now) =>
+          submitSurvey(r, { likert: msg.likert, open: msg.open }, now),
+        );
       case 'GET_PROFILE': {
         const account = session.account;
         if (!account) return fail('NOT_SIGNED_IN', 'sign in to see your profile');
@@ -351,6 +384,86 @@ export class GameServer {
         });
         return;
       }
+    }
+  }
+
+  // ---- user study (P-7.3) -----------------------------------------------------------------
+
+  /** A participant's record, for tests and the export (P-7.4). */
+  async studyRecord(code: string): Promise<StudyRecord | null> {
+    return this.studies.get(code) ?? (await this.accounts.store.getStudy(code));
+  }
+
+  /**
+   * Every participant's latest record, for the export (P-7.4). Saves in flight finish first,
+   * and the cache wins over the database in case one of them failed.
+   */
+  async studyRecords(): Promise<StudyRecord[]> {
+    await this.idle();
+    const all = new Map((await this.accounts.store.listStudies()).map((r) => [r.code, r]));
+    for (const [code, r] of this.studies) all.set(code, r);
+    return [...all.values()];
+  }
+
+  /** The cached record, or the saved one, or a new one; two tabs asking at once share a load. */
+  private loadStudy(code: string): Promise<StudyRecord> {
+    const cached = this.studies.get(code);
+    if (cached) return Promise.resolve(cached);
+    let load = this.studyLoads.get(code);
+    if (!load) {
+      load = (async () => {
+        const saved = await this.accounts.store.getStudy(code);
+        const record = saved ?? newStudy(code, new Date(this.wallClock()), randomInt);
+        if (!saved) await this.accounts.store.saveStudy(record);
+        this.studies.set(code, record);
+        return record;
+      })().finally(() => this.studyLoads.delete(code));
+      this.studyLoads.set(code, load);
+    }
+    return load;
+  }
+
+  /** Steps run on the cached record at once; the save follows in the background. */
+  private studyStep(
+    session: Session,
+    step: (r: StudyRecord, now: Date) => StudyRecord | StudyFailure,
+  ): Failure | void {
+    const record = session.study ? this.studies.get(session.study) : undefined;
+    if (!record) return fail('WRONG_PHASE', 'start the study with your participant code first');
+    const next = step(record, new Date(this.wallClock()));
+    if ('message' in next) return next;
+    this.saveStudy(next);
+  }
+
+  private saveStudy(record: StudyRecord): void {
+    this.studies.set(record.code, record);
+    for (const s of this.sessions.values()) {
+      if (s.study === record.code) this.send(s, studyState(record));
+    }
+    this.background(null, () => this.accounts.store.saveStudy(record));
+  }
+
+  /** A finished game (never a tutorial) moves its players' studies on to the post-test. */
+  private recordStudyGames(room: Room): void {
+    const state = room.state;
+    const start = room.match;
+    if (!state || !start || room.tutorial !== null || !state.winner || !state.endReason) return;
+    for (const [seat, session] of start.sessions) {
+      const record = session.study ? this.studies.get(session.study) : undefined;
+      if (!record) continue;
+      const next = finishGame(record, {
+        mode: room.mode,
+        side: room.sideOf(seat),
+        // The scheduler's clock, not the wall clock: it is the one the game's timers run on.
+        durationMs: this.scheduler.now() - start.startedTick,
+        blueScore: state.score.BLUE,
+        redScore: state.score.RED,
+        winner: state.winner,
+        endReason: state.endReason,
+        challenge: state.log.some((e) => e.type === 'CHALLENGE_STARTED'),
+        finishedAt: new Date(this.wallClock()).toISOString(),
+      });
+      if (next) this.saveStudy(next);
     }
   }
 
@@ -503,6 +616,7 @@ export class GameServer {
       conn: null,
       room,
       account: null,
+      study: null,
     };
     room.seats.set(p, { session: bot, ready: true, left: false, bot: true, addedBot: true });
   }
@@ -822,7 +936,12 @@ export class GameServer {
       });
       sessions.set(p, seat.session);
     }
-    return { startedAt: new Date(this.wallClock()), seats, sessions };
+    return {
+      startedAt: new Date(this.wallClock()),
+      startedTick: this.scheduler.now(),
+      seats,
+      sessions,
+    };
   }
 
   private act(session: Session, build: (player: PlayerId) => Action): Failure | void {
@@ -846,6 +965,7 @@ export class GameServer {
     if (res.state.phase === 'FINISHED') {
       room.status = 'FINISHED';
       this.recordMatch(room);
+      this.recordStudyGames(room);
       this.botsEmote(room, 'GG');
       if (room.isEmpty()) {
         this.closeRoom(room);

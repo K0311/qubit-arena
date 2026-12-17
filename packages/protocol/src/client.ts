@@ -11,6 +11,10 @@ import {
   roomCodeSchema,
   roomNameSchema,
   seatSchema,
+  STUDY_OPEN_MAX,
+  studyCodeSchema,
+  studyExperienceSchema,
+  studyTestSchema,
   visibilitySchema,
 } from './shared';
 
@@ -143,6 +147,46 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('GET_LEADERBOARD'), mode: modeSchema }),
   /** Your own ratings and recent matches; needs a signed-in session. */
   z.strictObject({ type: z.literal('GET_PROFILE') }),
+  // ---- study mode (P-7.3, user-study.md) ----
+  /** Open or resume a participant's study; the server answers with STUDY_STATE. */
+  z.strictObject({ type: z.literal('STUDY_START'), code: studyCodeSchema }),
+  /** "I agree to take part" with the optional background of user-study.md §2. */
+  z.strictObject({
+    type: z.literal('STUDY_CONSENT'),
+    background: z.strictObject({
+      year: z.string().trim().max(40).optional(),
+      programme: z.string().trim().max(80).optional(),
+      experience: studyExperienceSchema.optional(),
+    }),
+  }),
+  /**
+   * The whole answer sheet of one test. `choice` is the index as shown (the server knows the
+   * order it sent); `ms` is the time spent on the question. Scoring happens on the server.
+   */
+  z.strictObject({
+    type: z.literal('STUDY_ANSWERS'),
+    test: studyTestSchema,
+    answers: z
+      .array(
+        z.strictObject({
+          questionId: z.string().min(1).max(16),
+          choice: z.number().int().min(0).max(5),
+          ms: z.number().int().min(0).max(3_600_000),
+        }),
+      )
+      .max(20),
+  }),
+  z.strictObject({ type: z.literal('STUDY_TUTORIAL_DONE') }),
+  /** Likert answers in item order (1–5 each) and the three open answers (user-study.md §4). */
+  z.strictObject({
+    type: z.literal('STUDY_SURVEY'),
+    likert: z.array(z.number().int().min(1).max(5)).min(8).max(10),
+    open: z.strictObject({
+      confusing: z.string().max(STUDY_OPEN_MAX),
+      helped: z.string().max(STUDY_OPEN_MAX),
+      comments: z.string().max(STUDY_OPEN_MAX),
+    }),
+  }),
 ]);
 
 export type ClientMessage = z.infer<typeof clientMessageSchema>;

@@ -11,7 +11,6 @@ import { send } from '../../net/connection';
 import { useGame, type GameViewData } from '../../state/store';
 
 /** Shown only while the user study runs (ui-spec §10). */
-const STUDY = import.meta.env.VITE_STUDY === '1';
 
 /** ui-spec §10 Result overlay: winner, score, end reason, stats and the next step. */
 export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }) {
@@ -20,6 +19,8 @@ export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }
   const logGameMs = useGame((s) => s.clocks?.logGameMs);
   // Arrives a moment after the game ends, once the server has saved it (P-6.1).
   const rating = useGame((s) => s.ratingChange);
+  // The study game just ended (ui-spec §18): the server already moved the study to the post-test.
+  const studyNext = useGame((s) => s.study?.stage === 'POST' && s.study.gameMode !== null);
   const stats = useMemo(() => matchStats(view.log, logGameMs ?? []), [view.log, logGameMs]);
   const insights = useMemo(
     () => gameInsights(view.log, view.config.mode, view.viewer),
@@ -166,9 +167,9 @@ export function ResultOverlay({ view, room }: { view: GameViewData; room: Room }
           <Button variant="secondary" onClick={mainMenu}>
             {t.mainMenu}
           </Button>
-          {STUDY && you && (
-            <Button variant="secondary" onClick={() => navigate('/study')}>
-              {t.learningCheck}
+          {studyNext && (
+            <Button data-testid="study-continue" onClick={() => navigate('/study')}>
+              {en.study.continue}
             </Button>
           )}
         </div>

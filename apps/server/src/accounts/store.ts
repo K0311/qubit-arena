@@ -1,4 +1,5 @@
 import type { EndReason, Mode, PlayerId, Side, Winner } from '@qa/engine';
+import type { StudyRecord } from '../study/study';
 import { rateMatch, START_RATING } from './elo';
 
 export type UserRecord = {
@@ -59,7 +60,7 @@ export type HistoryEntry = {
 };
 
 /**
- * Where accounts, finished matches and ratings live (architecture.md §8). MemoryStore serves
+ * Where accounts, finished matches, ratings and user-study records live (architecture.md §8). MemoryStore serves
  * the unit tests; PrismaStore serves PostgreSQL in production and PGlite in its own tests. Both
  * pass the same contract tests (test/account-store.test.ts).
  */
@@ -76,6 +77,12 @@ export interface AccountStore {
   leaderboard(mode: Mode, limit: number): Promise<LeaderboardRow[]>;
   /** The account's most recent matches, newest first. */
   history(userId: number, limit: number): Promise<HistoryEntry[]>;
+  /** A user-study participant by code (P-7.3), or null for a new code. */
+  getStudy(code: string): Promise<StudyRecord | null>;
+  /** Creates or replaces the participant's record. */
+  saveStudy(record: StudyRecord): Promise<void>;
+  /** Every participant, oldest first (export, P-7.4). */
+  listStudies(): Promise<StudyRecord[]>;
   close(): Promise<void>;
 }
 

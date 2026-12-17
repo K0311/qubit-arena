@@ -13,8 +13,18 @@ const { store, kind } = await openStore(process.env);
 const secret = process.env.AUTH_SECRET ?? randomBytes(32).toString('base64url');
 const accounts = new Accounts(store, { secret });
 
-const server = await startServer({ port, accounts, ...(testHooks ? { testHooks } : {}) });
+// Turns on the study export (P-7.4); without it /admin/study.csv does not exist.
+const adminToken = process.env.ADMIN_TOKEN || undefined;
+const server = await startServer({
+  port,
+  accounts,
+  ...(adminToken ? { adminToken } : {}),
+  ...(testHooks ? { testHooks } : {}),
+});
 console.log(`[server] Qubit Arena listening on ws://localhost:${server.port}`);
 console.log(`[server] accounts: ${kind}`);
 if (!process.env.AUTH_SECRET) console.log('[server] AUTH_SECRET not set: sign-ins end on restart');
+console.log(
+  `[server] study export: ${adminToken ? 'on (/admin/study.csv)' : 'off (no ADMIN_TOKEN)'}`,
+);
 if (testHooks) console.log('[server] TEST MODE: fixed seed/deck', JSON.stringify(testHooks));
