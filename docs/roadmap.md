@@ -98,7 +98,7 @@
 แผนและข้อที่ทีมตัดสินใจ: `docs/proposals/ui-redesign.md` · ดีไซน์: `docs/design-handoff/DESIGN-SPEC.md` · 1 PR ต่อ 1 ข้อ เปลี่ยนแค่หน้าตา
 
 - [x] UI-1 สี ฟอนต์ และ docs (ui-spec §2, `theme/tokens.css`, `tokens.test.ts`)
-- [ ] UI-2 ชิ้นส่วนกลาง (ปุ่ม แผง สวิตช์ segmented modal toast)
+- [x] UI-2 ชิ้นส่วนกลาง (ปุ่ม แผง สวิตช์ segmented modal toast)
 - [ ] UI-3 ท้องฟ้า canvas เดียวนอก Routes
 - [ ] UI-4 Main menu
 - [ ] UI-5 Choose a mode

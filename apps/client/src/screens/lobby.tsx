@@ -201,7 +201,7 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
 
   return (
     <div className="lobby__side">
-      <Panel title={en.lobby.quick} accent="cyan">
+      <Panel title={en.lobby.quick}>
         <p className="muted">{en.lobby.quickHint}</p>
         <div className="quick-tiles">
           {quickModes.map((m) => (
@@ -330,38 +330,34 @@ export function Lobby() {
         </Button>
       </header>
       <div className="lobby__grid">
-        <Panel className="lobby-rooms">
+        <Panel
+          className="lobby-rooms"
+          title={en.lobby.rooms}
+          aside={
+            <span data-testid="lobby-room-count">{en.lobby.roomCount(rooms?.length ?? 0)}</span>
+          }
+        >
           <div className="lobby-rooms__head">
-            <div className="row">
-              <h2 className="panel__title">{en.lobby.rooms}</h2>
-              <span data-testid="lobby-room-count">
-                <Pill tone={rooms && rooms.length > 0 ? 'green' : 'grey'}>
-                  {en.lobby.roomCount(rooms?.length ?? 0)}
-                </Pill>
-              </span>
-            </div>
-            <div className="row wrap">
-              <span className="lobby-live">
-                <i aria-hidden="true" />
-                {en.lobby.live}
-              </span>
-              {!locked && (
-                <div className="segmented" role="tablist">
-                  {filters.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={filter === f.id}
-                      className={filter === f.id ? 'is-on' : ''}
-                      onClick={() => setParams(f.id === 'all' ? {} : { mode: f.id })}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <span className="lobby-live">
+              <i aria-hidden="true" />
+              {en.lobby.live}
+            </span>
+            {!locked && (
+              <div className="segmented" role="tablist">
+                {filters.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f.id}
+                    className={filter === f.id ? 'is-on' : ''}
+                    onClick={() => setParams(f.id === 'all' ? {} : { mode: f.id })}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <RoomList filter={filter} rooms={rooms} />
         </Panel>

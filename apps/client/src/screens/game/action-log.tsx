@@ -1,3 +1,4 @@
+import { PanelHead } from '../../components/ui/panel';
 import type { Room } from '@qa/protocol';
 import { en } from '../../i18n/en';
 import { CARD_LABEL } from '../../lib/format';
@@ -15,7 +16,7 @@ function Dot({ row }: { row: LogRow }) {
 export function ActionLog({ rows, room }: { rows: readonly LogRow[]; room: Room }) {
   return (
     <section className="game-log panel" aria-label={en.game.actionLog}>
-      <h2 className="panel__title">{en.game.actionLog}</h2>
+      <PanelHead title={en.game.actionLog} />
       <ol className="log" data-testid="action-log">
         {rows.length === 0 && <li className="log__empty muted">{en.log.empty}</li>}
         {[...rows].reverse().map((r) => (

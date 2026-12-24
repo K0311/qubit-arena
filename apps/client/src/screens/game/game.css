@@ -20,12 +20,20 @@
   position: absolute;
 }
 .stage .panel {
-  padding: 14px 18px;
+  --panel-y: 12px;
+  --panel-x: 18px;
 }
-.stage .panel__title {
-  font-size: 15px;
-  letter-spacing: 0.1em;
-  margin-bottom: 10px;
+.stage .panel__head {
+  min-height: 34px;
+  padding-block: 4px;
+}
+/* Bars that float over the board, not panels: no thick frame. */
+.stage .hud-score,
+.stage .hud-clocks,
+.stage .emote-picker__menu {
+  background: var(--hud);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-hud);
 }
 
 /* ---- top row ---- */
@@ -347,6 +355,7 @@
 }
 .modal .game-ref {
   position: static;
+  overflow: auto;
   max-height: 60vh;
 }
 
@@ -457,13 +466,16 @@
   gap: 8px;
 }
 .game-play .btn.game-play__idle {
+  justify-content: center;
   opacity: 1;
   font-size: 15px;
   white-space: nowrap;
   background: rgb(11 14 31 / 0.6);
   border: 2px dashed #eceef666;
   color: var(--text-muted);
-  box-shadow: none;
+}
+.game-play__idle.btn::after {
+  content: none;
 }
 .game-play .caption {
   font-size: 12px;
@@ -491,9 +503,6 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.game-state .panel__title {
-  color: var(--accent-cyan);
 }
 .game-state__kets {
   display: grid;

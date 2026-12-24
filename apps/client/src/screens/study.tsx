@@ -27,7 +27,7 @@ function CodeForm({ initial }: { initial: string }) {
     send({ type: 'STUDY_START', code: clean });
   };
   return (
-    <Panel accent="cyan" className="study__panel">
+    <Panel className="study__panel">
       <form onSubmit={submit} className="study__form">
         <label className="field">
           <span className="caption">{t.codeLabel}</span>
@@ -57,7 +57,7 @@ function Consent() {
   const [programme, setProgramme] = useState('');
   const [experience, setExperience] = useState<(typeof EXPERIENCE)[number] | null>(null);
   return (
-    <Panel accent="cyan" className="study__panel">
+    <Panel className="study__panel">
       <p className="study__consent">{t.consent}</p>
       <fieldset className="study__background">
         <legend className="caption">{t.background}</legend>
@@ -150,7 +150,7 @@ function Quiz({ test, questions }: { test: 'PRE' | 'POST'; questions: StudyQuest
     setIndex(index + 1);
   };
   return (
-    <Panel accent="cyan" className="study__panel">
+    <Panel className="study__panel">
       {index === 0 && <p className="muted">{t.quizIntro(questions.length)}</p>}
       <p className="caption" data-testid="study-progress">
         {t.question(index + 1, questions.length)}
@@ -188,7 +188,7 @@ function Tutorial() {
   const done = loadDone().filter((id) => LESSONS.some((l) => l.id === id));
   const next = LESSONS.find((l) => !done.includes(l.id))?.id ?? 1;
   return (
-    <Panel accent="cyan" className="study__panel">
+    <Panel className="study__panel">
       <p>{t.tutorialIntro}</p>
       <ol className="study__lessons">
         {LESSONS.map((l) => (
@@ -219,7 +219,7 @@ function Game() {
   const play = (mode: 'SOLO' | 'TEAM') =>
     send({ type: 'BOT_GAME', mode, playerName: name, level: 'NORMAL' });
   return (
-    <Panel accent="cyan" className="study__panel">
+    <Panel className="study__panel">
       <p>{t.gameIntro}</p>
       <div className="row wrap">
         <Button data-testid="study-game-SOLO" onClick={() => play('SOLO')}>
@@ -244,7 +244,7 @@ function Survey({ team }: { team: boolean }) {
   const [sent, setSent] = useState(false);
   const complete = likert.every((v) => v !== null);
   return (
-    <Panel accent="cyan" className="study__panel">
+    <Panel className="study__panel">
       <p className="muted small">{t.surveyIntro}</p>
       <ol className="study__likert">
         {items.map((text, i) => (

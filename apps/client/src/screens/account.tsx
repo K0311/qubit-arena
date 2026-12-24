@@ -41,7 +41,7 @@ function AuthForm() {
   };
 
   return (
-    <Panel accent="cyan" className="account__form">
+    <Panel className="account__form">
       <div className="segmented" role="tablist">
         {(['signIn', 'register'] as const).map((x) => (
           <button

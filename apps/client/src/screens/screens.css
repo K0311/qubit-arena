@@ -37,28 +37,6 @@
   font-size: 13px;
 }
 
-/* ---- segmented control (filters, mode, visibility) ---- */
-.segmented {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--surface-raised);
-  border: 1.5px solid var(--stroke-subtle);
-}
-.segmented button {
-  border: none;
-  background: transparent;
-  padding: 8px 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.segmented button.is-on {
-  background: #eceef622;
-  color: var(--accent-cyan);
-}
-
 /* ---- main menu (§4) ---- */
 .menu {
   min-height: 100vh;
@@ -378,12 +356,6 @@ button.badge:hover {
 .settings-row input {
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--stroke-subtle);
-  background: var(--bg-deep);
-  color: var(--text-primary);
-  font: inherit;
 }
 .settings-screen .settings-row {
   flex-direction: column;
@@ -399,34 +371,6 @@ button.badge:hover {
 .settings-screen form.settings-row label {
   width: 100%;
 }
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  border: 1px solid var(--stroke-subtle);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.segmented button {
-  padding: 7px 12px;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.segmented button.is-on {
-  background: var(--accent-cyan);
-  color: var(--bg-deep);
-  font-weight: 600;
-}
-.segmented button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ---- about and card library (ui-spec §8) ---- */
 .about {
   max-width: 1400px;

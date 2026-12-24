@@ -1,3 +1,4 @@
+import { PanelHead } from '../../components/ui/panel';
 import type { BallPosition, BlochVector, Side, TwoQubitState } from '@qa/engine';
 import { colors } from '../../theme/tokens';
 import { en } from '../../i18n/en';
@@ -88,7 +89,7 @@ export function StatePanel({
   const t = en.state;
   return (
     <section className="game-state panel" aria-label={en.game.quantumState}>
-      <h2 className="panel__title">{en.game.quantumState}</h2>
+      <PanelHead title={en.game.quantumState} />
       <div className={`game-state__spheres${partners ? ' game-state__spheres--team' : ''}`}>
         <Bloch
           v={vectors?.bloch ?? d.bloch}

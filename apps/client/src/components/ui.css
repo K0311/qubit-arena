@@ -42,121 +42,182 @@
 }
 
 /* ---- panel ---- */
+/* Dark body, light 3 px frame, violet header band. A panel that wants other padding sets
+   --panel-y / --panel-x, because the band uses them to reach the frame. */
 .panel {
-  background: color-mix(in srgb, var(--surface-panel) 85%, transparent);
-  border: 1.5px solid var(--stroke-subtle);
-  border-radius: var(--radius-panel);
-  padding: var(--space-5);
-  backdrop-filter: blur(6px);
+  --panel-y: 20px;
+  --panel-x: 24px;
+  background: var(--card);
+  border: 3px solid var(--frame);
+  border-radius: var(--r-panel);
+  padding: var(--panel-y) var(--panel-x);
+}
+.panel__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  margin: calc(-1 * var(--panel-y)) calc(-1 * var(--panel-x)) var(--panel-y);
+  padding: 6px var(--panel-x);
+  /* Follows the inside of the frame, so the panel itself need not clip focus rings. */
+  border-radius: calc(var(--r-panel) - 3px) calc(var(--r-panel) - 3px) 0 0;
+  background: var(--band);
+  color: var(--on-band);
 }
 .panel__title {
-  margin-bottom: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
-.panel--cyan {
-  border-color: var(--accent-cyan);
+.panel__aside {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 .panel--gold {
-  border-color: var(--accent-gold);
-  box-shadow: 0 0 24px #ffd16680;
+  border-color: var(--gold);
 }
 .panel--blue {
-  border-color: var(--team-blue);
+  border-color: var(--blue);
 }
 .panel--red {
-  border-color: var(--team-red);
+  border-color: var(--red);
 }
 .panel--purple {
-  border-color: var(--accent-purple);
+  border-color: var(--fog);
 }
 
 /* ---- button ---- */
 .btn {
-  min-height: 56px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-button);
-  border: 1.5px solid transparent;
-  font-family: var(--font-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-button);
+  border: 1px solid transparent;
+  font-family: var(--font-ui);
   font-weight: 600;
   font-size: 16px;
-  letter-spacing: 0.06em;
   cursor: pointer;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease,
-    filter 0.12s ease;
-}
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
+  transition: background-color var(--t-hover) var(--ease);
 }
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 .btn--primary {
+  justify-content: space-between;
   background: var(--ink);
   color: var(--on-light);
 }
-.btn--secondary {
-  background: transparent;
-  border-color: var(--accent-cyan);
-  color: var(--accent-cyan);
+.btn--primary:hover:not(:disabled) {
+  background: #fff;
 }
-.btn--danger {
-  background: var(--team-red);
-  color: var(--on-light);
+/* The arrow is decoration: the second value gives it an empty name for screen readers. */
+.btn--primary:not(.btn--small)::after {
+  content: '→';
+  content: '→' / '';
+  font-family: var(--font-mono);
+  transition: transform var(--t-hover) var(--ease);
+}
+.btn--primary:hover:not(:disabled)::after {
+  transform: translateX(4px);
+}
+.btn--secondary {
+  min-height: 44px;
+  background: transparent;
+  border-color: var(--hair);
+  color: var(--ink);
+}
+.btn--secondary:hover:not(:disabled) {
+  background: rgba(236, 238, 246, 0.08);
 }
 .btn--small {
+  justify-content: center;
   min-height: 40px;
   padding: 0 var(--space-4);
   font-size: 14px;
 }
 
-/* ---- pill ---- */
+/* ---- segmented control ---- */
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-seg);
+  white-space: nowrap;
+}
+.segmented button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease);
+}
+.segmented button:hover:not(:disabled, .is-on) {
+  background: rgba(236, 238, 246, 0.08);
+}
+.segmented button.is-on {
+  background: rgba(236, 238, 246, 0.14);
+  color: var(--ink);
+}
+.segmented button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ---- pill: a small label ---- */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: var(--surface-raised);
-  color: var(--text-muted);
+  color: var(--soft);
   white-space: nowrap;
 }
-.pill .ket {
-  letter-spacing: 0.02em;
-}
 .pill--green {
-  background: #3ee69a22;
-  color: var(--accent-green);
+  color: var(--ok);
 }
 .pill--gold {
-  background: #ffd16622;
-  color: var(--accent-gold);
+  color: var(--gold);
 }
 .pill--cyan {
-  background: #eceef622;
-  color: var(--accent-cyan);
+  color: var(--ink);
 }
 .pill--blue {
-  background: #3d8cff33;
-  color: var(--team-blue-soft);
+  color: var(--blue-soft);
 }
 .pill--red {
-  background: #ff464633;
-  color: var(--team-red-soft);
+  color: var(--red-soft);
 }
 .pill--purple {
-  background: #b48cff26;
-  color: var(--accent-purple);
+  color: var(--fog);
 }
-.pill--grey {
-  background: #ffffff14;
-  color: var(--text-muted);
+/* On the violet band every label takes the band's dark text. */
+.panel__head .pill {
+  border-color: currentColor;
+  color: var(--on-band);
 }
 
 /* ---- player chip ---- */
@@ -233,14 +294,16 @@
   opacity: 0.7;
 }
 .toggle__track {
-  width: 52px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1.5px solid var(--stroke-subtle);
-  background: var(--surface-raised);
+  flex: none;
   position: relative;
-  cursor: pointer;
+  width: 44px;
+  height: 26px;
   padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(236, 238, 246, 0.2);
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease);
 }
 .toggle__track:disabled {
   cursor: not-allowed;
@@ -252,16 +315,15 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--text-muted);
-  transition: transform 0.15s ease;
+  background: var(--soft);
+  transition: transform var(--t-hover) var(--ease);
 }
 .toggle__track--on {
-  background: #3ee69a33;
-  border-color: var(--accent-green);
+  background: var(--ink);
 }
 .toggle__track--on .toggle__thumb {
-  transform: translateX(24px);
-  background: var(--accent-green);
+  transform: translateX(18px);
+  background: var(--on-light);
 }
 
 /* ---- stepper ---- */
@@ -273,31 +335,35 @@
   min-height: 52px;
 }
 .stepper__label {
-  color: var(--text-muted);
-  font-weight: 600;
+  color: var(--ink);
 }
 .stepper__controls {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-seg);
 }
 .stepper__controls button {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1.5px solid var(--stroke-subtle);
-  background: var(--surface-raised);
-  font-size: 20px;
+  width: 36px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 18px;
   cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease);
+}
+.stepper__controls button:hover:not(:disabled) {
+  background: rgba(236, 238, 246, 0.08);
 }
 .stepper__controls button:disabled {
-  opacity: 0.35;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 .stepper__value {
-  min-width: 84px;
+  min-width: 64px;
   text-align: center;
-  font-size: 20px;
+  font-size: 15px;
 }
 
 /* ---- modal ---- */
@@ -307,12 +373,22 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  background: rgba(3, 6, 20, 0.72);
+  background: var(--scrim);
   animation: fade-in 0.3s ease;
 }
 .modal__body {
-  min-width: min(560px, 90vw);
+  width: min(420px, 92vw);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
   animation: pop-in 0.3s ease;
+}
+.modal__body--wide {
+  width: min(640px, 92vw);
+}
+.modal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-3);
 }
 @keyframes fade-in {
   from {
@@ -337,7 +413,6 @@
   gap: 8px;
   z-index: 60;
 }
-/* Toasts and the net banner share the glass panel look of the rest of the UI. */
 .toast {
   display: flex;
   align-items: center;
@@ -345,16 +420,14 @@
   min-width: 320px;
   max-width: 560px;
   padding: 10px 10px 10px 14px;
-  border-radius: 14px;
-  background: rgb(11 14 31 / 0.92);
-  border: 1.5px solid var(--stroke-subtle);
-  border-left: 4px solid var(--accent-cyan);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(6px);
-  animation: toast-in 0.25s ease;
+  border-radius: var(--r-hud);
+  background: var(--hud-solid);
+  border: 1px solid var(--hair);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  animation: toast-in 0.25s var(--ease);
 }
 .toast--error {
-  border-left-color: var(--team-red);
+  border-color: var(--error);
 }
 .toast__icon {
   flex: none;
@@ -370,7 +443,7 @@
   background: var(--accent-cyan);
 }
 .toast--error .toast__icon {
-  background: var(--team-red);
+  background: var(--error);
   color: var(--on-light);
 }
 .toast__text {
@@ -509,7 +582,6 @@
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
-  box-shadow: 0 0 10px currentColor;
   /* Six dots, 60° apart, each pulsing a little after the last. */
   transform: rotate(calc(var(--i) * 60deg)) translateY(-28px);
   animation: loader-pulse 1.2s ease-in-out infinite;
