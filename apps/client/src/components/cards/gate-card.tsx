@@ -1,9 +1,10 @@
-import type { CardKind, SingleGate } from '@qa/engine';
+import type { CardKind, Side, SingleGate } from '@qa/engine';
 import type { HTMLAttributes } from 'react';
 import { en } from '../../i18n/en';
 import { CARD_LABEL } from '../../lib/format';
 import { boardEffect } from '../../lib/gate-effects';
 import { gateColors } from '../../theme/tokens';
+import { CardFace } from './card-face';
 import './cards.css';
 
 /** Rotation axis per card for the small Bloch sphere (ui-spec §8.1 item 4). */
@@ -90,12 +91,14 @@ type GateCardProps = {
   previewLine?: string | null;
   previewNote?: string | null;
   disabled?: boolean;
+  /** Whose way round the board is seen; the card turns its ring the same way. */
+  side?: Side;
   onSelect?: () => void;
 } & Omit<HTMLAttributes<HTMLElement>, 'onSelect'>;
 
 /**
- * Gate card (ui-spec §8.1). Hand size shows the corner tag, big letter, name and the preview
- * line; the full card (detail size) appears on hover and in the card library.
+ * Gate card (ui-spec §8.1). Hand size is the card face alone, as a button; detail size (card
+ * library) adds the text, the rotation axis and the board effect under the face.
  */
 export function GateCard({
   kind,
@@ -104,6 +107,7 @@ export function GateCard({
   previewLine,
   previewNote,
   disabled,
+  side,
   onSelect,
   className,
   ...rest
@@ -113,11 +117,12 @@ export function GateCard({
   if (size === 'detail') {
     return (
       <article className={`gate-card gate-card--detail ${className ?? ''}`} style={style} {...rest}>
-        <span className="gate-card__tag">{CARD_LABEL[kind]}</span>
-        <span className="gate-card__letter">{CARD_LABEL[kind]}</span>
+        <CardFace kind={kind} />
         <span className="gate-card__name">{text.name}</span>
-        <MiniBloch kind={kind} />
-        <p className="gate-card__text">{text.text}</p>
+        <div className="gate-card__about">
+          <MiniBloch kind={kind} />
+          <p className="gate-card__text">{text.text}</p>
+        </div>
         <div className="gate-card__effect">
           <span className="caption">{en.cards.effect}</span>
           <p className="ket">{effectText(kind)}</p>
@@ -138,16 +143,12 @@ export function GateCard({
         onClick={onSelect}
         {...rest}
       >
-        <span className="gate-card__tag">{CARD_LABEL[kind]}</span>
-        <span className="gate-card__letter">{CARD_LABEL[kind]}</span>
-        <span className="gate-card__name">{text.name}</span>
-        {selected && previewLine ? (
+        <CardFace kind={kind} side={side} caption={!(selected && previewLine)} />
+        {selected && previewLine && (
           <span className="gate-card__preview ket" data-testid="card-preview">
             {previewLine}
             {previewNote && <em>{previewNote}</em>}
           </span>
-        ) : (
-          <span className="gate-card__footer">{text.footer}</span>
         )}
       </button>
       {/* Hover tip, not the full card: the 300 × 420 card covered the board's left side. Once the
@@ -161,7 +162,7 @@ export function GateCard({
   );
 }
 
-/** Compact hover tip for a hand card (ui-spec §8.1): name, rotation and board effect. */
+/** Compact hover tip for a hand card (ui-spec §8.1): name, description and board effect. */
 function GateTip({ kind }: { kind: CardKind }) {
   const text = en.cards[kind];
   return (
@@ -174,11 +175,11 @@ function GateTip({ kind }: { kind: CardKind }) {
         <GateTag kind={kind} />
         <span className="gate-tip__name">{text.name}</span>
       </div>
-      <div className="gate-tip__body">
-        <MiniBloch kind={kind} />
-        <p className="gate-tip__text">{text.text}</p>
+      <p className="gate-tip__text">{text.text}</p>
+      <div className="gate-tip__effect">
+        <span>{en.cards.effect}</span>
+        <p className="ket">{effectText(kind)}</p>
       </div>
-      <p className="gate-tip__effect ket">{effectText(kind)}</p>
     </div>
   );
 }
@@ -186,9 +187,14 @@ function GateTip({ kind }: { kind: CardKind }) {
 /** Card back for the deck and hidden hands (ui-spec §8.2). */
 export function CardBack({ className }: { className?: string }) {
   return (
-    <div className={`card-back ${className ?? ''}`} aria-hidden="true">
-      <span>{en.cards.back}</span>
-    </div>
+    <svg className={`card-back ${className ?? ''}`} viewBox="0 0 368 576" aria-hidden="true">
+      <rect className="card-face__body" x="3" y="3" width="362" height="570" rx="29" />
+      <g className="card-back__mark">
+        <circle cx="184" cy="288" r="88" />
+        <circle cx="184" cy="288" r="56" />
+        <ellipse cx="184" cy="288" rx="28" ry="18" />
+      </g>
+    </svg>
   );
 }
 

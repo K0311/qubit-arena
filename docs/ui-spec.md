@@ -276,19 +276,19 @@ Extra row types: **TOUCHDOWN Blue +1** (gold), **Kickoff** ("ball \|1⟩, partne
 
 ## 8. Gate cards
 
-Adapted from `ref-02-gate-cards.png`. Same frame style for every card; only the colour, letter and text change.
+Every card has the same frame; only the family colour, letter, diagram and text change.
 
-### 8.1 Anatomy (hand size 150 × 210; detail size 300 × 420 in the card library and tutorial)
+### 8.1 Anatomy
 
-1. Top-left corner tag with the letter (cut-corner frame, gate colour).
-2. Big letter (gate colour).
-3. Name ("Hadamard Gate").
-4. Small Bloch sphere with the **rotation axis** highlighted (x for X and √X, y for Y, z for Z and S, the x+z diagonal for H; none for I).
-5. One-line description.
-6. "Effect" box — **board moves** generated from the engine (not matrix algebra).
-7. Footer keyword in caps.
+The face is one SVG (`components/cards/card-face.tsx`, 368 × 576 units, white frame, dark body), so it is sharp at every size:
 
-At hand size, show 1, 2, 3 and 7 plus the preview line (`H → |+⟩`). Hovering a hand card for 600 ms shows a compact tip (240 px: tag, name, small Bloch sphere, rotation text, board effect) above it; it is hidden while the card is selected, so the board's preview path stays in view. The full detail card is in the card library.
+1. Band in the family colour (§2.2) with the family name: Hadamard, Pauli, Phase, Root, Identity, Measure, Two-qubit.
+2. Big letter in `ink` (H, X, Y, Z, S, √X, I, M, CNOT).
+3. The ring of six states in their board colours and places, with this card's moves: a plain line for a swap, an arrow for a one-way move. The moves come from the engine (`boardLines()`), never from a picture. I: a dot in the middle. Measure: dashed lines from the four superpositions to the middle, arrows from there to 0 and 1. CNOT: dashed lines to a ⊕, because its effect depends on the partner. For a Red player the ring is turned round like the board.
+4. One caption line ("H · 180° about x+z").
+
+* **Hand** (146 px wide on the 1920 stage): the face as a button; hover lifts it 4 px, selecting it lifts it 16 px with a gold outline, and the preview (`H → |+⟩`) takes the caption's place. Hovering a card for 600 ms shows a compact tip (248 px: tag, name, description, board effect) above it; it is hidden while the card is selected, so the board's preview path stays in view.
+* **Card library** (300 px, About): the face, then name, small Bloch sphere with the **rotation axis** highlighted (x for X and √X, y for Y, z for Z and S, the x+z diagonal for H; none for I), description, "Effect" box — **board moves** generated from the engine (not matrix algebra) — and the keyword in caps.
 
 ### 8.2 Card text (checked against rules.md §3.2 and §4)
 
@@ -304,9 +304,9 @@ At hand size, show 1, 2, 3 and 7 plus the preview line (`H → |+⟩`). Hovering
 | Measure | Measurement | Collapses the ball to \|0⟩ or \|1⟩. | \|±⟩, \|±i⟩ → \|0⟩ or \|1⟩ (50/50) · at \|0⟩/\|1⟩: failed punt · in fog: the partner collapses too | COLLAPSE |
 | CNOT | Controlled-NOT | **Control = partner, target = ball** (Team: your own team's partner). | Partner at \|+⟩: ball at \|0⟩, \|1⟩, \|i⟩, \|−i⟩ → fog · ball at \|+⟩ → no change · ball at \|−⟩ → partner becomes \|−⟩ · in the fog a second CNOT **can** bring the ball back — the preview says when | ENTANGLE |
 
-The CNOT illustration shows the **partner on top (control, ●)** and the **football below (target, ⊕)**.
+In the card library, the CNOT illustration shows the **partner on top (control, ●)** and the **football below (target, ⊕)**.
 
-Card back (deck, opponents' hands): dark navy, cyan frame, small "QA" logo. Never show the face of an opponent's card before it is played.
+Card back (deck, opponents' hands): the same frame and dark body with two thin rings around an oval, no text. Never show the face of an opponent's card before it is played.
 
 ## 9. Quantum Challenge (overlay)
 

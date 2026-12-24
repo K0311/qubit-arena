@@ -345,6 +345,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
                 <GateCard
                   key={c.id}
                   kind={c.kind}
+                  side={orientation}
                   selected={isSel}
                   disabled={!!tutorial && !coached}
                   className={coached ? 'is-coached' : undefined}

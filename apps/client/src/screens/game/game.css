@@ -430,9 +430,7 @@
 }
 .game-deck__stack .card-back {
   position: absolute;
-  width: 105px;
-  height: 147px;
-  font-size: 18px;
+  width: 94px;
 }
 .game-deck__stack .card-back:nth-child(1) {
   left: 0;
@@ -453,7 +451,7 @@
 
 .game-hand {
   left: 640px;
-  top: 850px;
+  top: 842px;
   display: flex;
   gap: 18px;
 }
