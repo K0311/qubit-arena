@@ -16,6 +16,7 @@ import { Board2D, type EdgeRef } from '../../components/board/board-2d';
 import { CAMERA_VIEWS, hasWebGL } from '../../components/board3d/layout';
 import '../../components/board3d/board-3d.css';
 import { CardBack, GateCard } from '../../components/cards/gate-card';
+import { PageHead } from '../../components/ui/page-head';
 import { Loader } from '../../components/ui/loader';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/modal';
@@ -38,24 +39,20 @@ import { ImpactFx } from './impact-fx';
 import { EmotePicker } from './emotes';
 import { TeamChat } from './team-chat';
 import { TeamFogTip } from './team-fog-tip';
-import { Banner, Clocks, Scoreboard, TurnBar, TurnToast } from './hud';
+import { Banner, Clocks, TurnToast } from './hud';
 import { FullscreenButton } from './fullscreen';
 import { BoardCaptions, MateHand, ScoreBar, TurnPill } from './solo-hud';
 import './game.css';
 import './overlays.css';
 import './solo.css';
 
-const STAGE_W = 1920;
-const STAGE_H = 1080;
-
 type StageSize = { width: number; height: number; scale: number };
 
 /**
- * The tutorial is laid out on the 1920 × 1080 grid of ui-spec §7.1 and scaled to the window. A game
- * (`flow`) fills the window instead: it only shrinks below 1280 × 760, so small text
- * stays readable, and grows past 1440 × 900.
+ * The stage fills the window: it only shrinks below 1280 × 760, so small text stays readable, and
+ * grows past 1440 × 900.
  */
-function useStage(flow: boolean): StageSize {
+function useStage(): StageSize {
   const [win, setWin] = useState({ w: window.innerWidth, h: window.innerHeight });
   useLayoutEffect(() => {
     const fit = () => setWin({ w: window.innerWidth, h: window.innerHeight });
@@ -63,10 +60,6 @@ function useStage(flow: boolean): StageSize {
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  if (!flow) {
-    const scale = Math.min(win.w / STAGE_W, win.h / STAGE_H) || 1;
-    return { width: STAGE_W, height: STAGE_H, scale };
-  }
   const small = Math.min(win.w / 1280, win.h / 760);
   const scale = (small < 1 ? small : Math.max(1, Math.min(win.w / 1440, win.h / 900))) || 1;
   return { width: win.w / scale, height: win.h / scale, scale };
@@ -111,7 +104,7 @@ function useClocks(view: GameViewData | null) {
 const Board3D = lazy(() => import('../../components/board3d/board-3d'));
 
 /**
- * Tutorial (ui-spec §11): the same game layout with the lesson list on the left, the goals on
+ * Tutorial (ui-spec §11): the game's board and hand with the lesson list on the left, the goals on
  * the right and a coach over the board. Only the card the coach asks for can be played.
  */
 export type TutorialSlots = {
@@ -122,6 +115,8 @@ export type TutorialSlots = {
   readonly requiredKind: CardKind | null;
   readonly statePanel: boolean;
   readonly onLeave: () => void;
+  /** The learner tried another card than the coached one. */
+  readonly onWrongCard: () => void;
 };
 
 /** ui-spec §7 game screen. */
@@ -162,8 +157,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const viewer = view?.viewer ?? 'SPECTATOR';
   const you: PlayerId | null = viewer === 'SPECTATOR' ? null : viewer;
   const mode = view?.config.mode ?? room?.mode ?? 'SOLO';
-  const flow = !tutorial;
-  const stage = useStage(flow);
+  const stage = useStage();
   const mySide: Side | null = you ? sideOf(mode, you) : null;
   const hand = useMemo<readonly Card[]>(() => (you && view?.hands[you]) || [], [you, view]);
   const selected = hand.find((c) => c.id === selectedId) ?? null;
@@ -214,7 +208,11 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
       const n = Number(e.key);
       if (n >= 1 && n <= hand.length) {
-        const id = hand[n - 1]!.id;
+        const { id, kind } = hand[n - 1]!;
+        if (tutorial && kind !== tutorial.requiredKind) {
+          tutorial.onWrongCard();
+          return;
+        }
         setSelectedId((cur) => (cur === id ? null : id));
       } else if (e.key === 'Escape') {
         setSelectedId(null);
@@ -249,12 +247,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   // ui-spec §10: behind the result, the 3D board fills the screen in the low cinematic camera.
   const cinematic = use3D && view.phase === 'FINISHED' && !reveal;
   const orientation: Side = mySide ?? 'BLUE';
-  const sides: Side[] = orientation === 'BLUE' ? ['BLUE', 'RED'] : ['RED', 'BLUE'];
-  const caption = myTurn
-    ? en.game.noPassing
-    : you
-      ? en.game.waitTurn(view.turn)
-      : en.game.spectating;
+  const caption = you ? en.game.waitTurn(view.turn) : en.game.spectating;
 
   const boardProps = {
     ball: view.ball,
@@ -292,14 +285,6 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
       {en.game.leave}
     </Button>
   );
-  const clocks = !tutorial && (
-    <Clocks
-      gameMs={gameMs}
-      turnMs={view.phase === 'PLAYING' ? turnMs : null}
-      turnTotalMs={view.config.turnTimerMs}
-      deckCount={view.deckCount}
-    />
-  );
   const board2d = <AnimatedBoard2D {...boardProps} player={player} view={view} />;
 
   return (
@@ -314,35 +299,36 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
       </div>
       <Stage
         size={stage}
-        className={
-          flow
-            ? `stage--flow${stage.height < 820 ? ' is-short' : ''}${stage.width < (team ? 1420 : 1340) ? ' is-narrow' : ''}`
-            : ''
-        }
+        className={`stage--flow${stage.height < 820 ? ' is-short' : ''}${stage.width < (team ? 1420 : 1340) ? ' is-narrow' : ''}`}
       >
-        {flow ? (
+        {tutorial ? (
+          <div className="tutorial-head">
+            <PageHead
+              eyebrow={en.tutorial.eyebrow}
+              title={en.tutorial.title}
+              actions={
+                <div className="solo-top__icons">
+                  {icons}
+                  {leaveButton}
+                </div>
+              }
+            />
+          </div>
+        ) : (
           <header className="solo-top">
             <ScoreBar room={room} view={view} you={you} />
             <TurnPill room={room} view={view} you={you} />
-            {clocks}
+            <Clocks
+              gameMs={gameMs}
+              turnMs={view.phase === 'PLAYING' ? turnMs : null}
+              turnTotalMs={view.config.turnTimerMs}
+              deckCount={view.deckCount}
+            />
             <div className="solo-top__icons">
               {icons}
               {leaveButton}
             </div>
           </header>
-        ) : (
-          <>
-            <Scoreboard score={view.score} target={view.config.targetScore} />
-            <div className="game-top">
-              <TurnBar mode={mode} turn={view.turn} you={you} />
-              <Banner rows={rows} logLength={view.log.length} />
-            </div>
-            <div className="game-actions">
-              {leaveButton}
-              {icons}
-            </div>
-            {clocks}
-          </>
         )}
         <TurnToast active={myTurn} isBusy={isBusy} />
         {team && (
@@ -352,9 +338,10 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
             enabled={settings.tips && !tutorial}
           />
         )}
-        {tutorial && <div className="game-left">{tutorial.left}</div>}
+        {tutorial?.left}
 
         <div className="game-board" data-board={use3D ? '3D' : '2D'} ref={boardRef}>
+          {tutorial?.coach}
           {use3D ? (
             <>
               <Suspense fallback={board2d}>
@@ -366,19 +353,21 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
                   reduceMotion={reduceMotion}
                   player={player}
                   scale={stage.scale}
-                  {...(flow ? { onSphereClick: () => setStateOpen(true) } : {})}
+                  {...(!tutorial ? { onSphereClick: () => setStateOpen(true) } : {})}
                 />
               </Suspense>
-              <div className="board-minimap" aria-label={en.settings.minimap}>
-                <span className="board-minimap__title">{en.game.map}</span>
-                <Board2D
-                  ball={view.ball}
-                  orientation={orientation}
-                  showLabels={false}
-                  swirl={0}
-                  decorative
-                />
-              </div>
+              {!tutorial && (
+                <div className="board-minimap" aria-label={en.settings.minimap}>
+                  <span className="board-minimap__title">{en.game.map}</span>
+                  <Board2D
+                    ball={view.ball}
+                    orientation={orientation}
+                    showLabels={false}
+                    swirl={0}
+                    decorative
+                  />
+                </div>
+              )}
               <div className="board-cams" role="radiogroup" aria-label={en.settings.camera}>
                 {CAMERA_VIEWS.map((v) => (
                   <button
@@ -398,33 +387,22 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
           ) : (
             board2d
           )}
-          {flow && (
-            <>
-              <Banner rows={rows} logLength={view.log.length} />
-              <BoardCaptions
-                rows={rows}
-                room={room}
-                view={view}
-                you={you}
-                // In 3D the state window reaches down over the figure line, and says the same.
-                figure={!(use3D && stateOpen)}
-              />
-            </>
-          )}
+          <Banner rows={rows} logLength={view.log.length} />
+          <BoardCaptions
+            rows={rows}
+            room={room}
+            view={view}
+            you={you}
+            // In 3D the state window reaches down over the figure line, and says the same.
+            figure={!tutorial && !(use3D && stateOpen)}
+          />
           <Dice player={player} view={view} />
           <BoardToast player={player} until={toastUntil} />
           <ImpactFx player={player} reduce={reduceMotion} boardRef={boardRef} />
         </div>
-        <CardFly
-          view={view}
-          you={you}
-          speed={settings.speed}
-          reduce={reduceMotion}
-          sides={sides}
-          {...(flow ? { stage } : {})}
-        />
+        <CardFly view={view} you={you} speed={settings.speed} reduce={reduceMotion} stage={stage} />
 
-        {team && flow && <MateHand room={room} view={view} you={you} />}
+        {team && <MateHand room={room} view={view} you={you} />}
         <div className="game-deck">
           <div className="game-deck__stack">
             <CardBack />
@@ -436,7 +414,16 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
         </div>
 
         {you && (
-          <div className={`game-hand${myTurn ? ' is-my-turn' : ''}`} role="group" aria-label="Hand">
+          <div
+            className={`game-hand${myTurn ? ' is-my-turn' : ''}`}
+            role="group"
+            aria-label="Hand"
+            // The other cards of a lesson are disabled, so they never get a click of their own.
+            onPointerDown={(e) => {
+              if (tutorial && (e.target as Element).closest('.gate-card--hand:disabled'))
+                tutorial.onWrongCard();
+            }}
+          >
             {hand.map((c, i) => {
               const isSel = c.id === selected?.id;
               const coached = !!tutorial && c.kind === tutorial.requiredKind;
@@ -461,19 +448,17 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
 
         {you && (
           <div className="game-play">
-            {flow && (
-              <div className="solo-preview">
-                {en.game.preview}
-                {preview ? (
-                  <b className="ket" data-testid="preview-line">
-                    {preview.line}
-                    {preview.note && <small>{preview.note}</small>}
-                  </b>
-                ) : (
-                  <span>{en.game.previewEmpty}</span>
-                )}
-              </div>
-            )}
+            <div className="solo-preview">
+              {en.game.preview}
+              {preview ? (
+                <b className="ket" data-testid="preview-line">
+                  {preview.line}
+                  {preview.note && <small>{preview.note}</small>}
+                </b>
+              ) : (
+                <span>{en.game.previewEmpty}</span>
+              )}
+            </div>
             {/* A dim Play card looked broken; the disabled button says what it is waiting for. */}
             <Button
               data-testid="play-card"
@@ -483,18 +468,17 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
             >
               {canPlay ? en.game.playCard : myTurn ? en.game.pickCard : en.game.notYourTurn}
             </Button>
-            <span className="caption">{flow && myTurn ? en.game.playNote : caption}</span>
-            {!flow && preview && (
-              <span className="game-play__preview ket" data-testid="preview-line">
-                {preview.line}
-                {preview.note ? ` · ${preview.note}` : ''}
-              </span>
-            )}
+            <span className="caption">{myTurn ? en.game.playNote : caption}</span>
           </div>
         )}
         {!you && <p className="game-spectating caption">{en.game.spectating}</p>}
 
-        {flow ? (
+        {tutorial ? (
+          <div className="solo-window tutorial-side">
+            {tutorial.statePanel && <AnimatedStatePanel player={player} view={view} />}
+            {tutorial.right}
+          </div>
+        ) : (
           <>
             {!stateOpen && (
               <button
@@ -570,15 +554,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
               </div>
             )}
           </>
-        ) : (
-          <>
-            {(!tutorial || tutorial.statePanel) && (
-              <AnimatedStatePanel player={player} view={view} />
-            )}
-            {tutorial ? tutorial.right : <ActionLog rows={rows} room={room} />}
-          </>
         )}
-        {tutorial?.coach}
       </Stage>
 
       {(view.phase === 'CHALLENGE' || reveal) && (

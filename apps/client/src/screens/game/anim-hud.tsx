@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { sideOf, type CardKind, type PlayerId } from '@qa/engine';
+import type { CardKind, PlayerId } from '@qa/engine';
 import { Board2D, type Board2DProps } from '../../components/board/board-2d';
 import { GateCard } from '../../components/cards/gate-card';
 import { en } from '../../i18n/en';
@@ -126,28 +126,24 @@ export function Dice({ player, view }: WithPlayer) {
   );
 }
 
-type Flight = { id: number; kind: CardKind; mine: boolean; panel: number };
+type Flight = { id: number; kind: CardKind; mine: boolean };
 
 /**
- * A played card flies from the hand (or from the player's team panel, face shown once played)
- * towards the board and fades (ui-spec §13, 400 ms). Positions are on the 1920 × 1080 stage, or on
- * the Solo stage when its size is given.
+ * A played card flies from the hand (or from the score bar, face shown once played) towards the
+ * board and fades (ui-spec §13, 400 ms).
  */
 export function CardFly({
   view,
   you,
   speed,
   reduce,
-  sides,
   stage,
 }: {
   view: GameViewData;
   you: PlayerId | null;
   speed: number;
   reduce: boolean;
-  /** Team panels top to bottom in the left column. */
-  sides: readonly ('BLUE' | 'RED')[];
-  stage?: { width: number; height: number };
+  stage: { width: number; height: number };
 }) {
   const seen = useRef(view.log.length);
   const [flights, setFlights] = useState<Flight[]>([]);
@@ -163,16 +159,14 @@ export function CardFly({
         id: Math.random(),
         kind: e.card.kind,
         mine,
-        panel: sides.indexOf(sideOf(view.config.mode, e.player)),
       });
     }
     if (added.length > 0) setFlights((f) => [...f, ...added].slice(-3));
-  }, [view, you, reduce, sides]);
+  }, [view, you, reduce]);
 
   const ms = Math.round(400 / speed);
-  const path = ({ mine, panel }: Flight) => {
-    if (!stage) return { x0: mine ? 892 : 210, y0: mine ? 850 : panel === 0 ? 200 : 420 };
-    // Solo: from the hand, or from the opponent's place in the score bar, to the board's middle.
+  const path = ({ mine }: Flight) => {
+    // From the hand, or from the opponent's place in the score bar, to the board's middle.
     const x1 = stage.width / 2 - 62;
     return {
       x0: mine ? x1 : 380,

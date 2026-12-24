@@ -14,6 +14,7 @@ import {
   markDone,
   type LessonCopy,
 } from '../lib/tutorial-lessons';
+import { useReduceMotion } from '../lib/use-reduce-motion';
 import { send } from '../net/connection';
 import { usePlayerName } from '../state/player-name';
 import { useGame } from '../state/store';
@@ -28,7 +29,10 @@ function LessonList({ current, done }: { current: number; done: readonly number[
   const navigate = useNavigate();
   return (
     <nav className="tutorial-lessons panel" aria-label={en.tutorial.lessons}>
-      <PanelHead title={en.tutorial.lessons} />
+      <PanelHead
+        title={en.tutorial.lessons}
+        aside={en.tutorial.lessonsDone(done.length, LESSONS.length)}
+      />
       <ol>
         {LESSONS.map((l) => {
           const open = isUnlocked(l.id, done);
@@ -60,20 +64,32 @@ function LessonList({ current, done }: { current: number; done: readonly number[
 function Goals({ lesson, step }: { lesson: LessonCopy; step: number }) {
   const total = lesson.steps.length;
   const doneCount = Math.min(step, total);
+  // Long lessons have more goals than fit: keep the current one in view.
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = list.current;
+    const row = el?.children[Math.min(step, total - 1)] as HTMLElement | undefined;
+    if (el && row) el.scrollTop = row.offsetTop - el.offsetTop;
+  }, [step, total]);
   return (
     <section className="tutorial-goals panel" aria-label={en.tutorial.goals}>
-      <PanelHead title={en.tutorial.goals} />
-      <div
-        className="tutorial-progress"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={doneCount}
-        data-testid="tutorial-progress"
-      >
-        <span style={{ width: `${(100 * doneCount) / total}%` }} />
+      <PanelHead title={en.tutorial.goals} aside={en.tutorial.goalsCount(total)} />
+      <div className="tutorial-count">
+        <div
+          className="tutorial-progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={doneCount}
+          data-testid="tutorial-progress"
+        >
+          <span style={{ width: `${(100 * doneCount) / total}%` }} />
+        </div>
+        <span className="num">
+          {doneCount} / {total}
+        </span>
       </div>
-      <ul>
+      <ul ref={list}>
         {lesson.steps.map((s, i) => (
           <li
             key={i}
@@ -103,6 +119,8 @@ export function TutorialScreen() {
   const leftRoom = useGame((s) => s.leftRoom);
   const [phase, setPhase] = useState<Phase>('intro');
   const asked = useRef<number | null>(null);
+  const hint = useRef<HTMLDivElement>(null);
+  const reduce = useReduceMotion();
 
   const id = Number(params.lesson);
   const lesson = lessonCopy(id);
@@ -151,9 +169,7 @@ export function TutorialScreen() {
 
   const coach = (
     <aside className="tutorial-coach panel" role="status" data-testid="tutorial-coach">
-      <span className="tutorial-coach__label caption">
-        {en.tutorial.lesson(id)} · {lesson.title}
-      </span>
+      <PanelHead title={`${en.tutorial.lesson(id)} · ${lesson.title}`} aside={en.tutorial.coach} />
       {phase === 'intro' ? (
         <>
           <p>{lesson.intro}</p>
@@ -189,14 +205,16 @@ export function TutorialScreen() {
         current && (
           <>
             <p>{current.text}</p>
-            <span className="tutorial-coach__card ket" data-testid="tutorial-card">
-              {en.tutorial.playThis(CARD_LABEL[current.card])}
-            </span>
-            {target && (
-              <span className="tutorial-coach__target ket" data-testid="tutorial-target">
-                {target.targets.length > 0 ? en.tutorial.watch(target.line) : target.line}
+            <div className="tutorial-coach__hint" ref={hint}>
+              <span className="tutorial-coach__card ket" data-testid="tutorial-card">
+                {en.tutorial.playThis(CARD_LABEL[current.card])}
               </span>
-            )}
+              {target && (
+                <span className="tutorial-coach__target ket" data-testid="tutorial-target">
+                  {target.targets.length > 0 ? en.tutorial.watch(target.line) : target.line}
+                </span>
+              )}
+            </div>
           </>
         )
       )}
@@ -211,6 +229,22 @@ export function TutorialScreen() {
         coach,
         requiredKind,
         statePanel: lesson.statePanel,
+        onWrongCard: () => {
+          // A wrong card shakes the instruction (jsdom has no animate).
+          if (!reduce)
+            hint.current?.animate?.(
+              {
+                transform: [
+                  'none',
+                  'translateX(-4px)',
+                  'translateX(4px)',
+                  'translateX(-4px)',
+                  'none',
+                ],
+              },
+              400,
+            );
+        },
         onLeave: () => {
           send({ type: 'LEAVE' });
           leftRoom();

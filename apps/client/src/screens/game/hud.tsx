@@ -1,70 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TURN_ORDER, sideOf, type Mode, type PlayerId, type Side } from '@qa/engine';
+import { useEffect, useRef, useState } from 'react';
 import { en } from '../../i18n/en';
 import type { LogRow } from '../../lib/game-log';
 import { minutesSeconds } from '../../lib/format';
-
-/** ui-spec §7.1 Scoreboard: per side name, end zone and score, plus the target in gold. */
-export function Scoreboard({ score, target }: { score: Record<Side, number>; target: number }) {
-  return (
-    <div className="hud-score panel">
-      {(['BLUE', 'RED'] as const).map((side) => (
-        <div key={side} className={`hud-score__row hud-score__row--${side.toLowerCase()}`}>
-          <span className="hud-score__side">{side === 'BLUE' ? en.game.blue : en.game.red}</span>
-          <span className="hud-score__zone ket">({en.game.endzone(side)})</span>
-          <span
-            key={score[side]}
-            className="hud-score__value num"
-            data-testid={side === 'BLUE' ? 'score-blue' : 'score-red'}
-          >
-            {score[side]}
-          </span>
-        </div>
-      ))}
-      <span className="hud-score__target" aria-label={en.game.target(target)}>
-        {en.game.targetLabel}
-        <b className="hud-score__target-value num">{target}</b>
-      </span>
-    </div>
-  );
-}
-
-/** ui-spec §7.1 Turn bar: pills in turn order, the active one in full team colour. */
-export function TurnBar({ mode, turn, you }: { mode: Mode; turn: PlayerId; you: PlayerId | null }) {
-  // ui-spec §13: the gold highlight slides along the bar to the active pill (300 ms).
-  const bar = useRef<HTMLOListElement>(null);
-  const [mark, setMark] = useState<{ left: number; width: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = bar.current?.querySelector<HTMLElement>('.hud-turns__pill.is-active');
-    if (el) setMark({ left: el.offsetLeft, width: el.offsetWidth });
-  }, [turn, you, mode]);
-  return (
-    <ol className="hud-turns" aria-label={en.game.turn} ref={bar}>
-      {mark && (
-        <li
-          className="hud-turns__mark"
-          aria-hidden="true"
-          style={{ transform: `translateX(${mark.left}px)`, width: mark.width }}
-        />
-      )}
-      {TURN_ORDER[mode].map((p, i) => {
-        const active = p === turn;
-        return (
-          <li key={p} className="hud-turns__item">
-            {i > 0 && <span className="hud-turns__arrow">→</span>}
-            <span
-              className={`hud-turns__pill hud-turns__pill--${sideOf(mode, p).toLowerCase()}${active ? ' is-active' : ''}`}
-              data-testid={active ? 'turn-active' : undefined}
-              aria-current={active ? 'step' : undefined}
-            >
-              {active && p === you ? `${p} · ${en.game.yourTurn}` : p}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 const BANNER_MS = 1600;
 
