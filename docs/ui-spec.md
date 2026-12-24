@@ -16,7 +16,7 @@ Which document wins:
 
 | Topic | Rule |
 |---|---|
-| Design size | 1440 × 900. The game stage fills the window; it scales down below 1280 × 760 and up past 1440 × 900 (§7.0). The layout must still work at **1280 × 720**. |
+| Design size | 1440 × 900. The game stage fills the window; it scales down below 1280 × 760 and up past 1440 × 900 (§7.0). The layout must still work at **1280 × 720**. Mobile is out of scope; the menus and lobby still fit a phone, and the game screen asks a phone held upright to turn sideways. |
 | Background | One night sky for the whole app, drawn in code (§2.4 Sky) — **never ship the reference PNGs as assets**. |
 | Frames | Panels are rounded rectangles (radius 16–24) with a 1.5 px `stroke/subtle` border and `surface/panel` at ~85 % opacity. Important panels get a coloured border plus a soft outer glow in the same colour (see `ref-03`, `ref-04`). |
 | Kets | Every state label (\|0⟩, \|+⟩, \|−i⟩ …) uses **IBM Plex Mono**. Use the real minus sign "−" (U+2212). |
