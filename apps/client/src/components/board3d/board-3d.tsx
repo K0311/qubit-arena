@@ -456,7 +456,7 @@ function Token({ shape }: { shape: 'football' | 'heart' | 'star' }) {
     return (
       <mesh position={[0, 0, -0.06]}>
         <extrudeGeometry args={[starShape(), extrude]} />
-        <meshStandardMaterial color="#FFD14D" emissive="#C08A00" emissiveIntensity={0.6} />
+        <meshStandardMaterial color={GOLD} emissive="#C08A00" emissiveIntensity={0.6} />
       </mesh>
     );
   }

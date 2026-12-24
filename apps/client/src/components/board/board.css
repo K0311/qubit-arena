@@ -59,7 +59,7 @@
 }
 .board2d__edge.is-preview .board2d__edge-label {
   fill: var(--accent-gold);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .board2d__node {
@@ -89,13 +89,13 @@
 }
 .board2d__happy {
   font-size: 6px;
-  font-weight: 700;
+  font-weight: 600;
   text-anchor: middle;
   fill: #fff;
 }
 .board2d__ket {
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 600;
   text-anchor: middle;
   fill: var(--text-primary);
   paint-order: stroke;
@@ -103,9 +103,9 @@
   stroke-width: 2px;
 }
 .board2d__zone-label {
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 6px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-anchor: middle;
 }
@@ -248,7 +248,7 @@
 
 /* Team fog owner in words (rules.md §4.4); the colour comes from the owner. */
 .board2d__fog-label {
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;

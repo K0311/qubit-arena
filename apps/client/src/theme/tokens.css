@@ -1,0 +1,109 @@
+/* Design tokens (ui-spec §2). theme/tokens.ts holds the same values for three.js and SVG: change
+   both (tokens.test.ts compares them). Part 2 gives the names older screens use; UI-2 to UI-14
+   move each screen to the names in part 1. */
+
+:root {
+  /* ---------- 1. New tokens ---------- */
+  /* text */
+  --ink: #eceef6; /* main text, primary button background */
+  --soft: #a3a9c2; /* secondary text. Contrast on --card 6.9:1 */
+  --faint: #6b7190; /* decoration only. 3.3:1 on --card, too low for text people must read */
+  --on-light: #0b0e1f; /* text on a primary button */
+  --on-band: #141729; /* text on a panel header */
+
+  /* surfaces */
+  --space: #05071a; /* page background under the sky */
+  --card: #1c2038; /* panel body */
+  --well: #141729; /* inputs, wells */
+  --seat: #161a30; /* seat card in the Room */
+  --hud: rgba(11, 14, 31, 0.82); /* floating bars over the board */
+  --hud-solid: #0b0e1f;
+  --band: #a98bf5; /* header of every panel, one colour everywhere */
+  --scrim: rgba(3, 5, 16, 0.62); /* behind a modal */
+
+  /* lines */
+  --line: rgba(236, 238, 246, 0.06); /* 32 px background grid, table rows */
+  --hair: rgba(236, 238, 246, 0.12); /* 1 px borders and dividers */
+  --frame: rgba(236, 238, 246, 0.86); /* 3 px panel border */
+
+  /* meaning */
+  --accent: #e86aa6; /* small use only: eyebrow, focus ring, "you" */
+  --gold: #ffd166; /* selected card, preview path, touchdown */
+  --ok: #3ee69a; /* ready, live, win */
+  --error: #ff8a8a;
+  --fog: #b48cff;
+  --fog-text: #e7d6ff;
+  --blue: #3d8cff;
+  --blue-soft: #8db8ff; /* blue team text */
+  --red: #ff4646;
+  --red-soft: #ff8c8c; /* red team text */
+
+  /* the six states: unchanged from theme/state-colors.ts */
+  --state-0: #f79933;
+  --state-plus: #ed298c;
+  --state-minus-i: #9e40f5;
+  --state-1: #4080eb;
+  --state-minus: #ed4a26;
+  --state-i: #40e699;
+
+  /* card families (header colour of the card PNGs) */
+  --fam-hadamard: #a98bf5; /* H */
+  --fam-pauli: #f0b84a; /* X, Y, Z */
+  --fam-phase: #3cc4b0; /* S */
+  --fam-root: #8cd05a; /* SX */
+  --fam-identity: #a3adc8; /* I */
+  --fam-measure: #5fb8e8; /* MEASURE */
+  --fam-two-qubit: #f07db4; /* CNOT */
+
+  /* type */
+  --font-title: 'Fraunces Variable', Georgia, serif;
+  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* shape */
+  --r-panel: 20px;
+  --r-hud: 12px;
+  --r-button: 10px;
+  --r-seg: 8px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-hover: 0.15s;
+  --t-card: 0.18s;
+  --t-flip: 0.5s;
+  --t-page: 0.6s;
+
+  /* ---------- 2. Names the app uses today, new values ---------- */
+  --bg-deep: var(--space);
+  --bg-base: var(--hud-solid);
+  --surface-panel: var(--card);
+  --surface-raised: var(--well);
+  --stroke-subtle: var(--hair);
+  --accent-cyan: var(--ink); /* was the primary colour; text on it must be --on-light */
+  --accent-gold: var(--gold);
+  --accent-purple: var(--fog);
+  --accent-green: var(--ok);
+  --team-blue: var(--blue);
+  --team-blue-soft: var(--blue-soft);
+  --team-red: var(--red);
+  --team-red-soft: var(--red-soft);
+  --text-primary: var(--ink);
+  --text-muted: var(--soft);
+
+  --gate-h: var(--fam-hadamard);
+  --gate-x: var(--fam-pauli);
+  --gate-y: var(--fam-pauli);
+  --gate-z: var(--fam-pauli);
+  --gate-s: var(--fam-phase);
+  --gate-sx: var(--fam-root);
+  --gate-i: var(--fam-identity);
+  --gate-measure: var(--fam-measure);
+  --gate-cnot: var(--fam-two-qubit);
+
+  --font-display: var(--font-title);
+  --font-body: var(--font-ui);
+  --font-ket: var(--font-mono);
+
+  --radius-panel: var(--r-panel);
+  --radius-button: var(--r-button);
+}

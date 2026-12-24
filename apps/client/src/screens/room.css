@@ -18,8 +18,8 @@
   height: 44px;
   padding: 0 6px 0 16px;
   border-radius: 12px;
-  background: #27e5f714;
-  border: 1.5px solid #27e5f755;
+  background: #eceef614;
+  border: 1.5px solid #eceef655;
 }
 .room-code .ket {
   font-size: 20px;
@@ -31,16 +31,16 @@
   padding: 0 12px;
   border: 0;
   border-radius: 8px;
-  background: #27e5f72a;
+  background: #eceef62a;
   color: var(--accent-cyan);
   font: inherit;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.1em;
   cursor: pointer;
 }
 .room-code__copy:hover {
-  background: #27e5f744;
+  background: #eceef644;
 }
 
 /* ---- stage ---- */
@@ -57,10 +57,10 @@
   gap: var(--space-4);
 }
 .team-col--blue {
-  box-shadow: inset 0 90px 120px -90px #1f5bd666;
+  box-shadow: inset 0 90px 120px -90px #3d8cff66;
 }
 .team-col--red {
-  box-shadow: inset 0 90px 120px -90px #c8323f66;
+  box-shadow: inset 0 90px 120px -90px #ff464666;
 }
 .team-col__head {
   display: flex;
@@ -113,14 +113,14 @@
 }
 .seat-card--you {
   border-color: var(--accent-gold);
-  box-shadow: 0 0 24px #ffd14d40;
+  box-shadow: 0 0 24px #ffd16640;
 }
 .seat-card--away {
   opacity: 0.6;
 }
 .seat-card--open {
   background: transparent;
-  border: 1.5px dashed #3b4ea8;
+  border: 1.5px dashed var(--faint);
 }
 .seat-card__who {
   display: flex;
@@ -150,11 +150,11 @@
   place-items: center;
 }
 .seat-card__check {
-  background: #3ddc9722;
+  background: #3ee69a22;
   border: 2px solid var(--accent-green);
   color: var(--accent-green);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .seat-card__wait {
   border: 2px dashed var(--text-muted);
@@ -165,7 +165,7 @@
 }
 .seat-card__name {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: var(--space-2);
   max-width: 100%;
   overflow: hidden;
@@ -182,7 +182,7 @@
 }
 .tag {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -192,7 +192,7 @@
 }
 .tag--you {
   color: var(--accent-gold);
-  border-color: #ffd14d77;
+  border-color: #ffd16677;
 }
 
 /* Dome characters, the same shape as the board's (visual-design §2). */
@@ -203,7 +203,7 @@
   border-radius: 50% 50% 42% 42%;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--on-light);
   font-size: 20px;
 }
 .seat-dome::after {
@@ -217,16 +217,16 @@
   background: #ffffff70;
 }
 .seat-dome--blue {
-  background: linear-gradient(#3f7cf0, var(--team-blue));
-  box-shadow: 0 0 24px #1f5bd680;
+  background: linear-gradient(#3d8cff, var(--team-blue));
+  box-shadow: 0 0 24px #3d8cff80;
 }
 .seat-dome--red {
-  background: linear-gradient(#e0505c, var(--team-red));
-  box-shadow: 0 0 24px #c8323f80;
+  background: linear-gradient(#ff4646, var(--team-red));
+  box-shadow: 0 0 24px #ff464680;
 }
 .seat-dome--open {
-  border: 2px dashed #5c6fc4;
-  color: #7b8bd4;
+  border: 2px dashed var(--faint);
+  color: var(--soft);
 }
 .seat-dome--open::after {
   display: none;
@@ -245,16 +245,16 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  border: 2px solid #ffd14d99;
+  border: 2px solid #ffd16699;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: 34px;
   color: var(--accent-gold);
   box-shadow:
-    0 0 40px #ffd14d33,
-    inset 0 0 30px #ffd14d22;
+    0 0 40px #ffd16633,
+    inset 0 0 30px #ffd16622;
 }
 .versus__order {
   list-style: none;
@@ -273,7 +273,7 @@
   display: grid;
   place-items: center;
   font-family: var(--font-ket);
-  font-weight: 700;
+  font-weight: 600;
 }
 .turn-chip + .turn-chip::before {
   content: '▼';
@@ -283,11 +283,11 @@
   color: var(--text-muted);
 }
 .turn-chip--blue {
-  background: #1f5bd640;
+  background: #3d8cff40;
   color: var(--team-blue-soft);
 }
 .turn-chip--red {
-  background: #c8323f40;
+  background: #ff464640;
   color: var(--team-red-soft);
 }
 .versus__note {
@@ -317,7 +317,7 @@
 }
 .room__status-text {
   color: var(--accent-gold);
-  font-weight: 700;
+  font-weight: 600;
 }
 .ready-dots {
   display: flex;
@@ -343,9 +343,9 @@
 /* Start before everyone is ready: clearly "not yet", not broken. */
 .btn.btn--waiting:disabled {
   opacity: 1;
-  background: #27e5f70f;
-  color: #27e5f799;
-  border: 1.5px dashed #27e5f755;
+  background: #eceef60f;
+  color: #eceef699;
+  border: 1.5px dashed #eceef655;
   box-shadow: none;
 }
 

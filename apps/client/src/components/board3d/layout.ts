@@ -43,7 +43,7 @@ export type SwirlLayer = { positions: Float32Array; colors: Float32Array; loops:
 const SWIRL_PALETTE = [
   ...POSITIONS.map((p) => stateColors[p]),
   '#FFFFFF',
-  '#FFD14D', // gold
+  '#FFD166', // gold
   '#598CFF', // rim blue
 ];
 

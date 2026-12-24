@@ -75,7 +75,7 @@
   border: 1.5px solid var(--stroke-subtle);
 }
 .lobby-room--live {
-  background: #16225c88;
+  background: #14172988;
 }
 .lobby-room--head {
   padding: 0 18px;
@@ -108,20 +108,19 @@
   width: 20px;
   height: 18px;
   border-radius: 50% 50% 42% 42%;
-  border: 2px dashed #5c6fc4;
+  border: 2px dashed var(--faint);
 }
 .seat-dot.is-on {
   border: 0;
   background: var(--accent-cyan);
-  box-shadow: 0 0 10px #27e5f766;
 }
 .seat-dot--blue {
   border: 0;
-  background: #3f7cf0;
+  background: #3d8cff;
 }
 .seat-dot--red {
   border: 0;
-  background: #e0505c;
+  background: #ff4646;
 }
 .seat-dots .ket {
   margin-left: 4px;
@@ -152,8 +151,7 @@
   position: absolute;
   inset: 18px 30px;
   border-radius: 50%;
-  border: 1.5px solid #27e5f744;
-  box-shadow: 0 0 40px #27e5f722 inset;
+  border: 1.5px solid #eceef644;
 }
 .empty-ring__dome {
   position: absolute;
@@ -171,7 +169,7 @@
   height: 34px;
   margin: -17px 0 0 -28px;
   border-radius: 50%;
-  border: 2px dashed #ffd14d99;
+  border: 2px dashed #ffd16699;
   animation: empty-ball 3s ease-in-out infinite;
 }
 @keyframes empty-ball {
@@ -208,8 +206,8 @@
   gap: 10px;
   padding: 18px 20px;
   border-radius: 16px;
-  border: 1.5px solid #27e5f788;
-  background: linear-gradient(135deg, #27e5f71c, #2a6fe01c);
+  border: 1.5px solid #eceef688;
+  background: linear-gradient(135deg, #eceef61c, #3d8cff1c);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -221,7 +219,6 @@
 }
 .quick-tile:hover {
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 24px #27e5f744;
   transform: translateY(-2px);
 }
 .quick-tile:focus-visible {
@@ -230,7 +227,7 @@
 }
 .quick-tile__title {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 500;
   font-size: 20px;
   color: var(--accent-cyan);
 }

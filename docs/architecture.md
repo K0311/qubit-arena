@@ -169,7 +169,7 @@ Rules:
 * Sides: Blue and Red team panels (players, card counts, score), turn timer.
 * Right: quantum state panel — amplitudes, probabilities, global phase, partner qubit Bloch sphere, fog indicator.
 * Bottom right: action log and team chat.
-* Theme: dark space background; Blue `#1f5bd6`, Red `#c8323f`, accent cyan `#27e5f7`.
+* Theme: dark space background; colours and type in [ui-spec.md](ui-spec.md) §2 (Blue `#3D8CFF`, Red `#FF4646`).
 * **Board, 3D scene, animations and camera:** [visual-design.md](visual-design.md), taken from the Blender prototype in `reference/blender/`.
 * **Screens, HUD panels, gate cards and overlays:** [ui-spec.md](ui-spec.md) (tokens in §2). If the two disagree about the board, visual-design.md wins; rules.md always wins.
 

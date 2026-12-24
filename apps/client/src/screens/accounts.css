@@ -27,7 +27,7 @@
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--team-red);
   border-radius: 6px;
-  background: #c8323f22;
+  background: #ff464622;
   color: var(--team-red-soft);
 }
 .account__note {
@@ -60,7 +60,7 @@
   margin: 0;
 }
 .account__rating {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 44px;
   color: var(--accent-gold);
   line-height: 1.1;
@@ -74,7 +74,7 @@
 .account__table td {
   padding: 8px 10px;
   text-align: left;
-  border-bottom: 1px solid rgb(42 58 134 / 0.5);
+  border-bottom: 1px solid var(--hair);
 }
 .account__table th {
   color: var(--text-muted);
@@ -82,7 +82,7 @@
 }
 .account__result--win {
   color: var(--accent-green);
-  font-weight: 700;
+  font-weight: 600;
 }
 .account__result--loss {
   color: var(--team-red-soft);
@@ -101,14 +101,14 @@
   flex-wrap: wrap;
 }
 .leaderboard__table tr.is-you td {
-  background: #27e5f71a;
+  background: #eceef61a;
 }
 .leaderboard__rating {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   color: var(--accent-gold);
 }
 .leaderboard__medal {
-  font-weight: 800;
+  font-weight: 600;
 }
 .leaderboard__medal--1 {
   color: var(--accent-gold);

@@ -54,11 +54,10 @@
 }
 .panel--cyan {
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 24px #27e5f780;
 }
 .panel--gold {
   border-color: var(--accent-gold);
-  box-shadow: 0 0 24px #ffd14d80;
+  box-shadow: 0 0 24px #ffd16680;
 }
 .panel--blue {
   border-color: var(--team-blue);
@@ -76,7 +75,7 @@
   padding: 0 var(--space-5);
   border-radius: var(--radius-button);
   border: 1.5px solid transparent;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: 16px;
   letter-spacing: 0.06em;
@@ -95,9 +94,8 @@
   cursor: not-allowed;
 }
 .btn--primary {
-  background: linear-gradient(135deg, var(--accent-cyan), var(--team-blue));
-  color: #04122a;
-  box-shadow: 0 0 24px #27e5f780;
+  background: var(--ink);
+  color: var(--on-light);
 }
 .btn--secondary {
   background: transparent;
@@ -106,7 +104,7 @@
 }
 .btn--danger {
   background: var(--team-red);
-  color: var(--text-primary);
+  color: var(--on-light);
 }
 .btn--small {
   min-height: 40px;
@@ -122,7 +120,7 @@
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: var(--surface-raised);
@@ -133,27 +131,27 @@
   letter-spacing: 0.02em;
 }
 .pill--green {
-  background: #3ddc9722;
+  background: #3ee69a22;
   color: var(--accent-green);
 }
 .pill--gold {
-  background: #ffd14d22;
+  background: #ffd16622;
   color: var(--accent-gold);
 }
 .pill--cyan {
-  background: #27e5f722;
+  background: #eceef622;
   color: var(--accent-cyan);
 }
 .pill--blue {
-  background: #1f5bd633;
+  background: #3d8cff33;
   color: var(--team-blue-soft);
 }
 .pill--red {
-  background: #c8323f33;
+  background: #ff464633;
   color: var(--team-red-soft);
 }
 .pill--purple {
-  background: #a26bff26;
+  background: #b48cff26;
   color: var(--accent-purple);
 }
 .pill--grey {
@@ -180,7 +178,7 @@
 }
 .chip--active {
   border-color: var(--accent-gold);
-  box-shadow: 0 0 24px #ffd14d80;
+  box-shadow: 0 0 24px #ffd16680;
 }
 .chip--away {
   opacity: 0.6;
@@ -189,7 +187,7 @@
   display: flex;
   flex-direction: column;
   font-family: var(--font-ket);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 18px;
   line-height: 1.1;
 }
@@ -205,7 +203,7 @@
   color: var(--team-red-soft);
 }
 .chip__name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -258,7 +256,7 @@
   transition: transform 0.15s ease;
 }
 .toggle__track--on {
-  background: #3ddc9733;
+  background: #3ee69a33;
   border-color: var(--accent-green);
 }
 .toggle__track--on .toggle__thumb {
@@ -348,7 +346,7 @@
   max-width: 560px;
   padding: 10px 10px 10px 14px;
   border-radius: 14px;
-  background: rgb(11 18 54 / 0.92);
+  background: rgb(11 14 31 / 0.92);
   border: 1.5px solid var(--stroke-subtle);
   border-left: 4px solid var(--accent-cyan);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
@@ -365,15 +363,15 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--bg-deep);
   background: var(--accent-cyan);
 }
 .toast--error .toast__icon {
   background: var(--team-red);
-  color: #fff;
+  color: var(--on-light);
 }
 .toast__text {
   flex: 1;
@@ -413,11 +411,11 @@
   gap: 14px;
   padding: 10px 20px 10px 16px;
   border-radius: 14px;
-  background: rgb(11 18 54 / 0.92);
+  background: rgb(11 14 31 / 0.92);
   border: 1.5px solid var(--accent-cyan);
   box-shadow:
     0 12px 32px rgb(0 0 0 / 0.45),
-    0 0 24px rgb(39 229 247 / 0.2);
+    0 0 24px rgb(236 238 246 / 0.2);
   backdrop-filter: blur(6px);
   color: var(--accent-cyan);
   animation: toast-in 0.25s ease;
@@ -524,7 +522,7 @@
   transform: rotate(calc(var(--i) * 60deg)) translateY(-17px);
 }
 .loader__label {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -555,7 +553,7 @@
   background: linear-gradient(
     90deg,
     var(--surface-raised) 0%,
-    rgb(39 229 247 / 0.08) 50%,
+    rgb(236 238 246 / 0.08) 50%,
     var(--surface-raised) 100%
   );
   background-size: 200% 100%;

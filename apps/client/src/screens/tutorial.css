@@ -16,7 +16,7 @@
   padding: 12px 14px;
   border-radius: 12px;
   border: 1.5px solid var(--stroke-subtle);
-  background: rgb(6 10 34 / 0.5);
+  background: rgb(11 14 31 / 0.5);
   color: var(--text-primary, #fff);
   font: inherit;
   text-align: left;
@@ -27,14 +27,13 @@
 }
 .tutorial-lesson.is-current {
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 16px #27e5f760;
 }
 .tutorial-lesson.is-locked {
   opacity: 0.45;
 }
 .tutorial-lesson.is-done .tutorial-lesson__num {
   background: var(--accent-green);
-  color: #06102a;
+  color: var(--on-light);
 }
 .tutorial-lesson__num {
   flex: none;
@@ -44,7 +43,7 @@
   height: 30px;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.1);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 
@@ -66,7 +65,7 @@
 }
 .tutorial-goals li.is-current {
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tutorial-goals li.is-done {
   color: var(--accent-green);
@@ -117,7 +116,7 @@
 }
 .tutorial-coach__card {
   color: var(--accent-gold);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* The card the coach asks for glows gold; the others cannot be played in a lesson. */
