@@ -79,7 +79,7 @@ export function ModeSelect() {
             </Button>
           </article>
         ))}
-        <article className="mode-card panel panel--cyan" data-testid="mode-bot">
+        <article className="mode-card panel" data-testid="mode-bot">
           <Pill tone="cyan">{en.mode.botBadge}</Pill>
           <Seats blue={['blue']} red={['bot']} />
           <h2>{en.mode.botTitle}</h2>

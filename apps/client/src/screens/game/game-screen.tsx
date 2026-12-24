@@ -249,7 +249,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
           />
         )}
         <div className="game-actions">
-          <Button variant="danger" size="small" onClick={() => setConfirmLeave(true)}>
+          <Button variant="secondary" size="small" onClick={() => setConfirmLeave(true)}>
             {en.game.leave}
           </Button>
           <button
@@ -395,7 +395,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
       )}
       {view.phase === 'FINISHED' && !reveal && <ResultOverlay view={view} room={room} />}
 
-      <Modal open={help} title={en.game.gateReference}>
+      <Modal open={help} wide title={en.game.gateReference}>
         <GateReference full />
         <p className="caption">{en.game.keysHint}</p>
         <Button variant="secondary" size="small" onClick={() => setHelp(false)}>
@@ -404,12 +404,10 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
       </Modal>
       <Modal open={confirmLeave} title={en.game.leave}>
         <p>{en.game.leaveConfirm}</p>
-        <div className="row">
-          <Button variant="danger" onClick={leave}>
+        <div className="modal__actions">
+          <Button onClick={() => setConfirmLeave(false)}>{en.game.stay}</Button>
+          <Button variant="secondary" onClick={leave}>
             {en.game.leave}
-          </Button>
-          <Button variant="secondary" onClick={() => setConfirmLeave(false)}>
-            {en.game.stay}
           </Button>
         </div>
       </Modal>

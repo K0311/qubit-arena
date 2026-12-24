@@ -83,7 +83,10 @@ Self-hosted with `@fontsource` so the game works offline at the demo. IBM Plex h
 
 * Spacing scale 4 / 8 / 12 / 16 / 24 / 32. Panel radius 20, button radius 10.
 * No neon glow. Gold may still light the active player and the selected card until their screens are restyled.
-* Buttons: Primary (`ink` fill, `on-light` text), Secondary (transparent, thin border), Danger (`red` fill, `on-light` text; UI-2 decides if it stays).
+* **Panel:** `card` body, 3 px `frame` border, violet `band` header (44 px; 34 px in the game) with the title in small mono capitals and extra information at the right end. A blue or red frame marks a team, gold marks what counts now. Bars that float over the board (score, clocks) use `hud` and a thin border instead.
+* **Buttons:** Primary (`ink` fill, `on-light` text, → at the right end that moves 4 px on hover, height 48) and Secondary (transparent, `hair` border, height 44). There is no red button: in "Leave?" the primary button is **Stay**.
+* **Segmented control:** `hair` border, selected part `rgba(236,238,246,.14)` with `ink` text. **Switch:** 44 × 26, `ink` when on. **Stepper:** − value + in one box. **Input:** height 48, `well` fill.
+* **Pill:** mono 11, `hair` border, no fill. **Modal:** `scrim` behind a panel. **Toast:** `hud-solid`, thin border, `error` border for errors.
 * Keyboard focus: 2 px `accent` outline, 3 px away.
 
 ---
@@ -149,7 +152,7 @@ Uses the "Game Settings" panel of `ref-06` for the room settings.
 
 Layout (1920 × 1080, fits on one screen at 1280 × 720 too): **Blue team · VS · Red team · settings**, so the two teams face each other.
 
-* Header: small caption "Room · waiting for players", room name (H1), pills: mode, Public/Private. Top right: the code box `CODE QX7-42` with a **COPY** button (copies the code to the clipboard; shows "COPIED" for 2 s; the clipboard needs https or localhost) and "Leave" (Danger).
+* Header: small caption "Room · waiting for players", room name (H1), pills: mode, Public/Private. Top right: the code box `CODE QX7-42` with a **COPY** button (copies the code to the clipboard; shows "COPIED" for 2 s; the clipboard needs https or localhost) and "Leave" (Secondary).
 * Team columns: **BLUE TEAM** and **RED TEAM**, each with an end-zone pill (a dome in the state colour of \|+⟩ or \|−⟩, visual-design §2, then "End zone \|+⟩"). The column's seats fill its height. Solo shows one seat per side.
 * Seat card: a dome character in the team colour with the seat (P1…P4) on it, the name, tags (**you**, **host**, **bot · Easy/Hard**, **away**; "player" when there is none), and top right the ready state (green ✓ "READY" or a dashed circle "NOT READY"). Your own card has a gold border. An open seat is a dashed card with a dashed dome, "Open seat", a hint and **Take seat** (`TAKE_SEAT`).
 * Bots (Bot Arena): the host sees **+ Bot** on each open seat (`ADD_BOT`) and **✕** on each bot (`REMOVE_BOT`). A bot's card reads "Q-Bot P2" with the tag "bot · Hard" (the room's level), it is always ready, and it stays after Play Again. Players joining by code take free seats, never a bot's.

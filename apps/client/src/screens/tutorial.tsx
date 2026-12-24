@@ -1,3 +1,4 @@
+import { PanelHead } from '../components/ui/panel';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button } from '../components/ui/button';
@@ -27,7 +28,7 @@ function LessonList({ current, done }: { current: number; done: readonly number[
   const navigate = useNavigate();
   return (
     <nav className="tutorial-lessons panel" aria-label={en.tutorial.lessons}>
-      <h2 className="panel__title">{en.tutorial.lessons}</h2>
+      <PanelHead title={en.tutorial.lessons} />
       <ol>
         {LESSONS.map((l) => {
           const open = isUnlocked(l.id, done);
@@ -61,7 +62,7 @@ function Goals({ lesson, step }: { lesson: LessonCopy; step: number }) {
   const doneCount = Math.min(step, total);
   return (
     <section className="tutorial-goals panel" aria-label={en.tutorial.goals}>
-      <h2 className="panel__title">{en.tutorial.goals}</h2>
+      <PanelHead title={en.tutorial.goals} />
       <div
         className="tutorial-progress"
         role="progressbar"
@@ -149,7 +150,7 @@ export function TutorialScreen() {
   const isLast = id === LESSONS[LESSONS.length - 1]!.id;
 
   const coach = (
-    <aside className="tutorial-coach panel panel--cyan" role="status" data-testid="tutorial-coach">
+    <aside className="tutorial-coach panel" role="status" data-testid="tutorial-coach">
       <span className="tutorial-coach__label caption">
         {en.tutorial.lesson(id)} · {lesson.title}
       </span>

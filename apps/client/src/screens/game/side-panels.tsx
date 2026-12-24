@@ -1,3 +1,4 @@
+import { PanelHead } from '../../components/ui/panel';
 import { useState } from 'react';
 import {
   CARD_KINDS,
@@ -36,7 +37,7 @@ export function TeamPanel({ side, mode, room, view, you }: TeamPanelProps) {
       className={`game-team panel panel--${side === 'BLUE' ? 'blue' : 'red'}`}
       aria-label={side === 'BLUE' ? en.game.blueTeam : en.game.redTeam}
     >
-      <h2 className="panel__title">{side === 'BLUE' ? en.game.blueTeam : en.game.redTeam}</h2>
+      <PanelHead title={side === 'BLUE' ? en.game.blueTeam : en.game.redTeam} />
       {seats.map((p) => {
         const info = room.seats[p];
         const count = view.handCounts[p] ?? 0;
@@ -95,10 +96,10 @@ export function GateReference({
   }
   return (
     <section
-      className={`game-ref panel${full ? ' game-ref--full' : ''}`}
+      className={`game-ref ${full ? 'game-ref--full' : 'panel'}`}
       aria-label={en.game.gateReference}
     >
-      <h2 className="panel__title">{en.game.gateReference}</h2>
+      {!full && <PanelHead title={en.game.gateReference} />}
       {!full && <p className="game-ref__hint">{en.game.gateReferenceHint}</p>}
       <ul>
         {CARD_KINDS.map((k) => {

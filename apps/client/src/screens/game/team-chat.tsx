@@ -1,3 +1,4 @@
+import { PanelHead } from '../../components/ui/panel';
 import { useEffect, useRef, useState } from 'react';
 import type { Side } from '@qa/engine';
 import { en } from '../../i18n/en';
@@ -31,7 +32,7 @@ export function TeamChat({ side }: { side: Side }) {
       className={`game-chat panel panel--${side === 'BLUE' ? 'blue' : 'red'}`}
       data-testid="team-chat"
     >
-      <h2 className="panel__title">{en.game.teamChat(side)}</h2>
+      <PanelHead title={en.game.teamChat(side)} />
       <ol className="chat" ref={list}>
         {chat.length === 0 && <li className="muted">{en.chat.empty}</li>}
         {chat.map((m, i) => (

@@ -149,21 +149,19 @@ function TeamColumn({ side }: { side: Side }) {
       className={`team-col team-col--${lower}`}
       accent={side === 'BLUE' ? 'blue' : 'red'}
       data-testid={`team-${lower}`}
-    >
-      <div className="team-col__head">
-        <h2 className={`team-col__title team-col__title--${lower}`}>
-          {side === 'BLUE' ? en.room.blueTeam : en.room.redTeam}
-        </h2>
+      title={side === 'BLUE' ? en.room.blueTeam : en.room.redTeam}
+      aside={
         <span className="team-col__zone">
           <span
             className="zone-dot"
             style={{ background: stateColors[END_ZONE[side]] }}
             aria-hidden="true"
           />
-          <span className="muted">{en.room.blueZone}</span>
+          <span>{en.room.blueZone}</span>
           <span className="ket">{KET[END_ZONE[side]]}</span>
         </span>
-      </div>
+      }
+    >
       <div className="team-col__seats">
         {seats.map((p) => {
           const seat = room.seats[p];
@@ -310,7 +308,7 @@ export function RoomScreen() {
         </div>
         <div className="row">
           <CopyCode code={room.code} />
-          <Button variant="danger" size="small" onClick={leave} data-testid="room-leave">
+          <Button variant="secondary" size="small" onClick={leave} data-testid="room-leave">
             {en.room.leave}
           </Button>
         </div>

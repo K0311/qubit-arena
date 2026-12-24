@@ -32,9 +32,6 @@
   flex-wrap: wrap;
   margin-bottom: var(--space-2);
 }
-.lobby-rooms__head .panel__title {
-  margin: 0;
-}
 .lobby-live {
   display: inline-flex;
   align-items: center;
@@ -277,7 +274,8 @@
     font-size: 32px;
   }
   .lobby .panel {
-    padding: 18px 20px;
+    --panel-y: 16px;
+    --panel-x: 20px;
   }
   .lobby__side {
     gap: var(--space-3);
@@ -285,11 +283,8 @@
   .lobby .form {
     gap: var(--space-2);
   }
-  .lobby .panel__title {
-    margin-bottom: var(--space-2);
-  }
   /* The tiles say what quick match does; the hint line is the first thing to go. */
-  .lobby__side .panel--cyan > p {
+  .lobby__side .panel__head + p {
     display: none;
   }
   .quick-tiles {
@@ -298,9 +293,6 @@
   .quick-tile {
     padding: 10px 14px;
     gap: 6px;
-  }
-  .lobby .btn:not(.btn--small) {
-    height: 48px;
   }
   .empty-ring {
     transform: scale(0.75);

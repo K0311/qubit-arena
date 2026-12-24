@@ -26,7 +26,7 @@ export function TeamFogTip({
   if (!enabled || state !== 'open') return null;
   const t = en.game.teamFogTip;
   return (
-    <aside className="team-fog-tip panel panel--cyan" role="note" data-testid="team-fog-tip">
+    <aside className="team-fog-tip panel" role="note" data-testid="team-fog-tip">
       <strong>{t.title}</strong>
       <p>
         {owner && <span style={{ color: fogLook(owner).color }}>{fogLook(owner).label} · </span>}
