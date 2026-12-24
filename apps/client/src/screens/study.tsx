@@ -403,6 +403,12 @@ export function StudyScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromUrl]);
 
+  // A new step starts at its top: the survey is longer than the window.
+  const stage = study?.stage;
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [stage]);
+
   let body: React.ReactNode;
   if (!study)
     body = asked ? (

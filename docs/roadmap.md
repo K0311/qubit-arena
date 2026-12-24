@@ -111,7 +111,8 @@
 - [x] UI-12 Tutorial
 - [x] UI-13 Leaderboard, Account, Settings, About
 - [x] UI-14 แถบรวม + หน้า Study
-- [ ] UI-15 ตรวจรวม + ภาพหน้าจอชุดใหม่ แล้ว freeze
+- [x] UI-15 ตรวจรวม + ภาพหน้าจอชุดใหม่ (`e2e/screenshots/REVIEW.md`) แล้ว freeze: ตั้งแต่ PR นี้ merge จนเก็บข้อมูล user study เสร็จ แก้ UI ได้เฉพาะบั๊ก
+- [ ] ทีมเล่นทดสอบ 3 เกมด้วย UI ใหม่ (Solo, Team, Study) ก่อน 16 ก.พ. ถ้าเจอบั๊กให้แก้ก่อนเริ่มเก็บข้อมูล
 
 ## เฟส 7 — Testing + user study (16 ก.พ. – 20 มี.ค.)
 

@@ -459,7 +459,7 @@ export const en = {
     },
     CNOT: {
       family: 'Two-qubit',
-      caption: 'Entangle with partner',
+      caption: 'Partner controls ball',
       name: 'Controlled-NOT',
       text: 'Control = partner, target = ball.',
       back: [

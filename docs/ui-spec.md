@@ -116,7 +116,7 @@ Self-hosted with `@fontsource` so the game works offline at the demo. IBM Plex h
 
 Phase names are the engine's: `LOBBY`, `KICKOFF`, `PLAYING`, `CHALLENGE`, `FINISHED`.
 Reconnecting, errors and "waiting for server" are shown as a toast or a banner; they are not separate routes. When the connection is lost, an amber bar 40 px high fills the top of the window: "**Connection lost** Reconnecting… This happens automatically; no need to reload." There is no Retry button, because the client retries by itself. The page, or the game, moves down so nothing is covered. The first "Connecting…" uses the same bar in dark, over the page. Toasts sit bottom centre as glass cards with a coloured left bar and icon (cyan `i` info, red `!` error) and a × to dismiss; they also fade after 4 s.
-A player who leaves the room or game screen without pressing Leave (the browser's Back button, a menu link) is still in the room on the server. Every other screen then shows a bar at the bottom left: a green dot, "**In room** Solo 1v1 · QX7-42 · 1 / 2 seated" (or "game running", "game finished") with **Back to room →** (or **Back to game →** once it has started) and **Leave**. The page ends above the bar.
+A player who leaves the room or game screen without pressing Leave (the browser's Back button, a menu link) is still in the room on the server. Every other screen then shows a bar at the bottom left: a green dot, "**In room** Solo 1v1 · QX7-42 · 1 / 2 seated" (or "game running", "game finished") with **Back to room →** (or **Back to game →** once it has started) and **Leave**. The page ends above the bar. On `/study` the bar hides once the game is over, so nobody goes back to the board during the quiz or the survey.
 
 ---
 

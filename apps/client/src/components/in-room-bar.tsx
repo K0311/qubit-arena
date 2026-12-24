@@ -21,6 +21,8 @@ export function InRoomBar() {
   if (!room || room.tutorial) return null;
   const path = roomPath(room.code, room.status);
   if (pathname === path) return null;
+  // The study goes on after the game: no way back to the board during the quiz and the survey.
+  if (pathname === '/study' && room.status === 'FINISHED') return null;
   const playing = room.status !== 'WAITING';
   const taken = Object.values(room.seats).filter(Boolean).length;
   const state = {

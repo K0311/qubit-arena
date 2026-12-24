@@ -62,6 +62,11 @@ describe('In-room bar (ui-spec §3)', () => {
     expect(screen.getByTestId('where').textContent).toBe('/game/QX7-42');
   });
 
+  it('is hidden on the Study page once the game is over: the next step is the quiz', () => {
+    at('/study', 'FINISHED');
+    expect(screen.queryByTestId('in-room-bar')).toBeNull();
+  });
+
   it('Leave leaves the room on the server and hides the bar', () => {
     at('/lobby', 'WAITING');
     fireEvent.click(screen.getByTestId('in-room-leave'));

@@ -1,40 +1,59 @@
-# Screenshot review (P-4.4)
+# Screenshot review (UI-15)
 
-Every screen in ui-spec §3 at 1920 × 1080, taken with `pnpm --filter @qa/e2e screens` on 16 Nov 2026 against
-the e2e test server (`TEST_SEED=7`, 18-card `TEST_DECK`). Compared with [docs/ui-spec.md](../../docs/ui-spec.md),
-[docs/visual-design.md](../../docs/visual-design.md) and the mood images in [docs/design/](../../docs/design/).
-Differences that ui-spec §15 already decides (the reference images break the rules) are not repeated here.
+Every screen in ui-spec §3 at 1920 × 1080, taken with `pnpm --filter @qa/e2e screens` on 25 Dec 2026 against
+the e2e test server (`TEST_SEED=7`, 18-card `TEST_DECK`). This is the redesigned UI of roadmap phase 6.5, compared with
+[docs/ui-spec.md](../../docs/ui-spec.md) and [docs/design-handoff/DESIGN-SPEC.md](../../docs/design-handoff/DESIGN-SPEC.md).
+It replaces the P-4.4 review of 16 Nov 2026, which showed the old UI. Where the design and the real game disagree
+(DESIGN-SPEC §2) the game wins; those differences are not repeated here.
 
 ## Screens
 
-| File | Screen (spec) | Matches the spec | Differences found |
-|---|---|---|---|
-| 01-main-menu | Main menu (§4) | Logo, tagline, Play / Tutorial / Settings / About, player badge, version footer, six-state scene placed with `boardPoint()` | Scene is a flat ring of the six states, not the stadium art of ref-01 (ui-spec §4 asks for the state scene; fine) |
-| 02-mode-select | Mode select (§4) | Solo 1v1 / Team 2v2 cards, both ONLINE, Team text names P1, P2 vs P3, P4 | — |
-| 03-lobby | Lobby (§5) | Filters, public room list with Join / Watch, quick match, create, join by code | — |
-| 04-room-host, 05-room-guest | Room (§6) | Team columns with end zones, seat chips, host-only settings, ready count, START GAME | Deck line shows the room's 55-card deck, while the e2e server deals its 18-card `TEST_DECK` (test mode only) |
-| 10/11-game-solo-3d | Game, Solo (§7.1, §7.2) | Layout on the 1920 grid; Blue sees \|+⟩ at the top, Red sees \|−⟩; HUD, clocks, deck, hand, Play Card, state panel, action log | — |
-| 12-game-move-preview | Move preview (§7.3) | Card rises with the preview line, target dome and edge in gold | — |
-| 13-game-card-hover-detail | Gate card detail (§8.1) | Corner tag, letter, name, Bloch sphere with the rotation axis, description, engine-generated effect, footer | — |
-| 14/15-quantum-challenge | Quantum Challenge (§9) | Reason line, progress dots, question card with A–F as sent, side panels with points and status, footer, reveal with explanation | — |
-| 16-result | Result (§10) | VICTORY, winner in team colour, score, reason pill, player stats, match summary, Play Again / Main Menu | No trophy or football illustration; background is the blurred board in the player's camera, not the **low cinematic** camera (§10) |
-| 17-game-team-3d | Game, Team (§7.1) | Four seats, teammate's hand as gate tags, opponents as counts, team chat panel | — |
-| 18-game-solo-2d | 2D board (§7.2, Settings "Board: 2D") | Same layout with the SVG board | — |
-| 19-game-spectator | Spectator (§7.1) | No hand, no Play Card, no chat, counts for everyone, Blue's orientation | — |
-| 20-settings | Settings (§12) | Display / Gameplay / Account groups, Audio hidden, 3D board and camera views | — |
-| 21-about-card-library | About + card library (§8) | All nine cards at detail size | — |
-| 22-tutorial-placeholder | Tutorial (§11) | — | **Placeholder**: the tutorial is task P-5.3 |
-
-## Fixed while reviewing
-
-* The scoreboard's "TARGET 7" was written vertically, so the 7 showed as a sideways glyph. It now sits upright in a gold
-  box with the number in the ket font.
-* Goal view cut off the near end zone at the bottom of the board at 1920 × 1080. The 3D camera's field of view went from
-  46° to 50°.
-
-## Still open (not fixed in P-4.4)
-
-| Item | Where | Note |
+| File | Screen (spec) | Notes |
 |---|---|---|
-| Room page shows the room's deck, not the test deck | Room, e2e only | Real games use the room's deck; only the e2e server overrides it |
-| `/study/*` | §3 | Placeholder until P-7.3 |
+| 01-main-menu | Main menu (§4) | Headless Chromium shows the 2D scene |
+| 02-mode-select | Choose a mode (§4) | |
+| 03-lobby | Lobby (§5) | Has a Watch button, which the design leaves out |
+| 04-room-host, 05-room-guest | Room (§6) | The deck row shows the real 55-card deck; only the e2e server deals 18 cards |
+| 10/11-game-solo-3d | Game, Solo (§7) | Blue sees \|+⟩ at the far end, Red sees \|−⟩ |
+| 12-game-move-preview | Move preview (§7.3) | Card picked with key `1` |
+| 13-game-card-hover-detail | Same, pointer on the card | |
+| 14/15-quantum-challenge | Quantum Challenge (§9) | No timer: the game has none |
+| 16-result | Result (§10) | |
+| 17-game-team-3d | Game, Team (§7) | Three spheres: ball, Blue partner, Red partner |
+| 18-game-solo-2d | 2D board | |
+| 19-game-spectator | Spectator | No hand, no chat |
+| 20-settings, 21-about-card-library | Settings (§12), About (§8) | |
+| 22-tutorial | Tutorial (§11) | |
+| 23-sign-in, 31-account-profile | Account (§16) | |
+| 30-leaderboard | Leaderboard (§17) | Two ranked players, so the third step is empty |
+| 40 to 46-study | Study (§18) | Not in the design; built from the shared parts |
+| 50-bar-in-room, 51-bar-study, 52-bar-connection-lost | Bars over every page (§3) | 50 is the browser's Back button during a game |
+
+## Checks
+
+Measured in the browser at 1280 × 720 and 1920 × 1080, with Reduce motion on "Always reduce":
+
+| Check | Result |
+|---|---|
+| Text contrast (4.5:1, large text 3:1) | Passes on the pages, the tutorial and the Solo and Team games, except disabled buttons (WCAG exempts them). Text drawn inside SVG was not measured |
+| Buttons, links and fields have a name | All |
+| Tab key | A focus ring on every stop of the menu pages |
+| Reduce motion | No CSS animation keeps running |
+| Fonts | Only Fraunces, IBM Plex Sans and IBM Plex Mono |
+| Sideways scrolling | None |
+| Keys 1–4, Enter, Esc | `1` and Esc in this tour, the rest in the client's unit tests |
+
+## Fixed in UI-15
+
+* "Always reduce" stopped only some animations; one rule in `theme/global.css` now covers all of them.
+* On the 3D board, the \|−i⟩ label (4.2:1) and the dimmed gate labels (3.7:1) were too dark.
+* The CNOT card said "Entangle with partner", but CNOT does not always entangle (rules.md §3.4). It says "Partner controls ball".
+* The in-room bar offered **Back to game** during the post-test and the survey.
+* A new step of the study opened scrolled down when the step before it was long.
+
+## Left for the team
+
+* Play three whole games with the new UI (Solo, Team, Study) before 16 Feb.
+* Try the 3D board on a phone and on a laptop without a graphics card: these pictures come from software rendering.
+* In development only (`pnpm dev`), opening another address while a tutorial lesson is open can stay on "Loading…", because
+  React StrictMode mounts the screen twice. It does not happen without StrictMode, which production builds do not run.

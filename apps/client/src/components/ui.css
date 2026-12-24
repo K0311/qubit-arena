@@ -520,6 +520,12 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
   font-size: 13px;
 }
+/* Pages stop growing at 1760px (screens.css) and are centred after that: keep the same left edge. */
+@media (min-width: 1761px) {
+  .app:has(.page) .page-bar {
+    left: calc((100vw - 1760px) / 2 + 80px);
+  }
+}
 .page-bar__dot {
   width: 8px;
   height: 8px;
