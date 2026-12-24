@@ -79,4 +79,23 @@ describe('tutorial coach (ui-spec §11, issue #47)', () => {
     expect(screen.queryByTestId('preview-target')).toBeNull();
     expect(screen.getByTestId('tutorial-target').textContent).toMatch(/fog/i);
   });
+
+  it('another card cannot be picked, by pointer or by key; it shakes the instruction', () => {
+    loadLesson(1);
+    show(1);
+    fireEvent.click(screen.getByTestId('tutorial-start'));
+    const animate = vi.fn();
+    screen.getByTestId('tutorial-card').parentElement!.animate = animate;
+    const cards = [0, 1, 2, 3].map((i) => screen.getByTestId(`hand-card-${i}`));
+    const wrong = cards.findIndex((c) => c.getAttribute('data-gate') !== 'X');
+    fireEvent.pointerDown(cards[wrong]!);
+    fireEvent.keyDown(window, { key: String(wrong + 1) });
+    expect(animate).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId('preview-line')).toBeNull();
+    fireEvent.keyDown(window, {
+      key: String(cards.findIndex((c) => c.getAttribute('data-gate') === 'X') + 1),
+    });
+    expect(screen.getByTestId('preview-line').textContent).toContain('|1⟩');
+    expect(animate).toHaveBeenCalledTimes(2);
+  });
 });

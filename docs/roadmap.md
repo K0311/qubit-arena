@@ -108,7 +108,7 @@
 - [x] UI-9 In-game Solo
 - [x] UI-10 หน้าต่างซ้อนในเกม
 - [x] UI-11 In-game Team
-- [ ] UI-12 Tutorial
+- [x] UI-12 Tutorial
 - [ ] UI-13 Leaderboard, Account, Settings, About
 - [ ] UI-14 แถบรวม + หน้า Study
 - [ ] UI-15 ตรวจรวม + ภาพหน้าจอชุดใหม่ แล้ว freeze

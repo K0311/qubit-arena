@@ -1,122 +1,248 @@
-/* ui-spec §11 tutorial: lesson list (left), goals (right), coach over the board. */
-.tutorial-lessons ol,
-.tutorial-goals ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* ui-spec §11 Tutorial: the game's stage with a page title, lesson list (left), goals (right) and
+   the coach over the board. */
+.game--tutorial .stage--flow {
+  --edge-l: 80px;
+  --edge-r: 80px;
+  --board-top: 157px;
+}
+.game--tutorial .stage--flow.is-short {
+  --board-top: 96px;
+}
+.tutorial-head {
+  left: var(--edge-l);
+  right: var(--edge-r);
+  top: 56px;
+}
+.is-short .tutorial-head {
+  top: 14px;
+}
+.is-short .tutorial-head h1 {
+  font-size: 36px;
+}
+
+/* ---- side columns ---- */
+.stage > .tutorial-lessons,
+.stage > .tutorial-side {
+  top: var(--board-top);
+  height: calc(100% - var(--board-top) - var(--board-bottom));
+  z-index: 5;
+}
+.stage > .tutorial-lessons {
+  left: var(--edge-l);
+  width: 232px;
+  --panel-x: 10px;
+}
+.tutorial-lessons .panel__head {
+  padding-inline: 20px;
+}
+.stage > .tutorial-side {
+  right: var(--edge-r);
+  width: 264px;
+  flex-direction: column;
+  gap: 12px;
+}
+/* The preview and Play card need less room than the hand: the goals use the rest. */
+.is-short > .tutorial-side {
+  height: calc(100% - var(--board-top) - 200px);
+}
+.tutorial-side .game-state {
+  flex: 0 1 auto;
+}
+.is-short .tutorial-side .bloch svg {
+  width: 60px;
+  height: 60px;
+}
+.is-short .tutorial-side .panel {
+  --panel-y: 8px;
+}
+.tutorial-side .game-state__hint {
+  display: none;
+}
+.tutorial-side .tutorial-goals {
+  flex: 1 0 104px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+}
+.tutorial-lessons ol,
+.tutorial-goals ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .tutorial-lesson {
   width: 100%;
+  min-height: 44px;
+  margin-bottom: 4px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1.5px solid var(--stroke-subtle);
-  background: rgb(11 14 31 / 0.5);
-  color: var(--text-primary, #fff);
-  font: inherit;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: 400 14px/1.25 var(--font-ui);
   text-align: left;
   cursor: pointer;
+}
+.tutorial-lesson:hover:not(:disabled) {
+  background: rgb(236 238 246 / 0.06);
 }
 .tutorial-lesson:disabled {
   cursor: default;
 }
 .tutorial-lesson.is-current {
-  border-color: var(--accent-cyan);
+  background: rgb(236 238 246 / 0.14);
 }
 .tutorial-lesson.is-locked {
-  opacity: 0.45;
-}
-.tutorial-lesson.is-done .tutorial-lesson__num {
-  background: var(--accent-green);
-  color: var(--on-light);
+  color: var(--soft);
 }
 .tutorial-lesson__num {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--hair);
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.1);
-  font-weight: 600;
-  font-size: 14px;
+  font: 500 12px var(--font-mono);
 }
-
-/* Same place and size as the action log it replaces (game.css .game-log). */
-.tutorial-goals {
-  left: 1530px;
-  top: 746px;
-  width: 360px;
-  height: 314px;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
+.is-current .tutorial-lesson__num {
+  background: var(--ink);
+  color: var(--on-light);
 }
-.tutorial-goals li {
+.is-done .tutorial-lesson__num {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.is-locked .tutorial-lesson__num {
+  border-style: dashed;
+  filter: grayscale(1);
+}
+.tutorial-count {
   display: flex;
+  align-items: center;
   gap: 10px;
-  font-size: 15px;
-  color: var(--text-muted, #aab4e0);
-}
-.tutorial-goals li.is-current {
-  color: #fff;
-  font-weight: 600;
-}
-.tutorial-goals li.is-done {
-  color: var(--accent-green);
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--soft);
 }
 .tutorial-progress {
-  height: 8px;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 0.1);
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--hair);
   overflow: hidden;
-  margin-bottom: 14px;
 }
 .tutorial-progress > span {
   display: block;
   height: 100%;
-  background: var(--accent-cyan);
-  transition: width 400ms ease;
+  background: var(--ok);
+  transition: width 300ms var(--ease);
+}
+.tutorial-goals ul {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tutorial-goals li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.tutorial-goals li:last-child {
+  border: 0;
+}
+.tutorial-goals li.is-current {
+  color: var(--ink);
+}
+.tutorial-goals li.is-current > span {
+  color: var(--accent);
+}
+.tutorial-goals li.is-done > span {
+  color: var(--ok);
 }
 
-/* Coach bubble: over the top of the board, pointing down at it. */
-.tutorial-coach {
-  left: 560px;
-  top: 140px;
-  width: 800px;
+/* ---- coach, cameras and board, one under the other ---- */
+/* The coach starts beside the page title, not under it: the board needs the height. */
+.game--tutorial .stage--flow .game-board {
+  --coach-top: 40px;
+  top: var(--coach-top);
+  height: calc(100% - var(--coach-top) - var(--board-bottom));
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
-  z-index: 10;
-  font-size: 18px;
-  line-height: 1.45;
+}
+.stage .tutorial-coach {
+  --panel-x: 18px;
+  flex: none;
+  position: relative;
+  z-index: 3;
+  width: min(640px, calc(100% - 736px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.tutorial-coach .panel__head {
+  align-self: stretch;
 }
 .tutorial-coach p {
   margin: 0;
 }
-.tutorial-coach::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -14px;
-  width: 22px;
-  height: 22px;
-  transform: translateX(-50%) rotate(45deg);
-  background: inherit;
-  border-right: 3px solid var(--frame);
-  border-bottom: 3px solid var(--frame);
-}
-.tutorial-coach__label {
-  color: var(--accent-cyan);
+.tutorial-coach__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
 }
 .tutorial-coach__card {
-  color: var(--accent-gold);
+  padding: 5px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--hud);
   font-weight: 600;
+}
+.tutorial-coach__target {
+  color: var(--accent);
+}
+.game--tutorial .stage--flow .board-cams {
+  order: 1;
+  position: static;
+  flex: none;
+  z-index: 3;
+}
+.game--tutorial .stage--flow :is(.board3d, .board2d) {
+  order: 2;
+  position: relative;
+  inset: auto;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.game--tutorial.game--2d .stage--flow .board2d {
+  margin-bottom: 34px;
+}
+.game--tutorial .stage--flow.is-short .game-board {
+  --coach-top: 16px;
+}
+.game--tutorial .stage--flow .turn-toast {
+  top: 46%;
+}
+/* The coach has the top of the board, so banners go to its foot. */
+.game--tutorial .stage--flow .hud-banner {
+  top: auto;
+  bottom: 38px;
 }
 
 /* The card the coach asks for glows gold; the others cannot be played in a lesson. */
@@ -139,9 +265,4 @@
 :root[data-motion='reduce'] .game-hand .gate-card--hand.is-coached:not(.is-selected) {
   animation: none;
   box-shadow: 0 0 18px rgb(255 209 77 / 0.8);
-}
-/* The 3D board starts below the coach, or the bubble would cover the Bloch sphere. */
-.game--tutorial .board3d {
-  top: 190px;
-  height: calc(100% - 190px);
 }

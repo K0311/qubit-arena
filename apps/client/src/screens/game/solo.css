@@ -1,5 +1,4 @@
-/* Game screen, Solo and Team (ui-spec §7.0). The stage fills the window: top bar, board, hand.
-   Everything is scoped to .stage--flow; the tutorial still uses the 1920 × 1080 grid of game.css. */
+/* Game screen (ui-spec §7.0): the stage fills the window, with top bar, board and hand. */
 .stage--flow {
   --edge-l: 64px;
   --edge-r: 24px;

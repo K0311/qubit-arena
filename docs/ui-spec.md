@@ -16,7 +16,7 @@ Which document wins:
 
 | Topic | Rule |
 |---|---|
-| Design size | 1920 × 1080. All positions below are on this grid. The layout must still work at **1280 × 720** (scale down; side columns shrink to 300 px). Mobile is out of scope; the menus and lobby still fit a phone, and the game screen asks a phone held upright to turn sideways. |
+| Design size | 1440 × 900. The game stage fills the window; it scales down below 1280 × 760 and up past 1440 × 900 (§7.0). The layout must still work at **1280 × 720**. Mobile is out of scope; the menus and lobby still fit a phone, and the game screen asks a phone held upright to turn sideways. |
 | Background | One night sky for the whole app, drawn in code (§2.4 Sky) — **never ship the reference PNGs as assets**. |
 | Frames | Panels are rounded rectangles (radius 16–24) with a 1.5 px `stroke/subtle` border and `surface/panel` at ~85 % opacity. Important panels get a coloured border plus a soft outer glow in the same colour (see `ref-03`, `ref-04`). |
 | Kets | Every state label (\|0⟩, \|+⟩, \|−i⟩ …) uses **IBM Plex Mono**. Use the real minus sign "−" (U+2212). |
@@ -178,7 +178,7 @@ Two panels: **who sits where** on the left, **match settings and start** on the 
 
 ### 7.0 Layout (Solo and Team)
 
-Solo (UI-9) and Team (UI-11) share this layout; §7.1 lists what Team adds. The Tutorial (§11) keeps the 1920 × 1080 grid of §7.1 until UI-12.
+Solo (UI-9) and Team (UI-11) share this layout; §7.1 lists what Team adds. The Tutorial (UI-12) uses the same stage, board and hand with its own columns (§11).
 
 The stage fills the window. Sizes below are px at 1440 × 900. It shrinks as a whole below 1280 × 760 and grows past 1440 × 900. Under 820 px high (`is-short`) the hand is smaller and the deck pile and the figure line hide; under 1340 px wide (`is-narrow`) "… next" hides.
 
@@ -197,7 +197,7 @@ The stage fills the window. Sizes below are px at 1440 × 900. It shrinks as a w
 
 Closed windows stay in the page with `hidden`, so their test ids always exist. **Spectator**: no hand and no Play card, a dashed box says "Spectating — hands are hidden".
 
-### 7.1 Team 2v2, and the Tutorial grid
+### 7.1 Team 2v2
 
 **Team** is §7.0 with these differences:
 
@@ -218,19 +218,6 @@ Closed windows stay in the page with `hidden`, so their test ids always exist. *
 
 * **Emotes** (players only, not in the tutorial): Opens 6 quick emotes (Hi!, GG, Nice!, Wow!, Oops, Hmm…; rules.md §9). A bubble shows by the sender's chip for about 3 s with a soft pop. Bot Arena bots say Hi! at the start and GG at the end. Test ids `emote-open`, `emote-{HELLO…}`, `emote-bubble-{seat}`.
 * **Full screen**: Toggles browser full screen (Fullscreen API) so the 16:9 stage fills the display; the **F** key does the same (not while typing in chat); Esc leaves. Hidden where the browser has no Fullscreen API (iPhone Safari).
-
-**Tutorial grid** (1920 × 1080, scaled to the window; until UI-12). The left and right columns hold the lessons and goals of §11.
-
-| Region | Position (1920 grid) | Content |
-|---|---|---|
-| Scoreboard | x 30, y 20, 360 × 96 | Per side: name, end zone and score ("BLUE (+ endzone) 3"), "TARGET 7" in gold. |
-| Turn bar | centred, y 34 | Pills in turn order. Active pill: full team colour, gold border + glow, text "P1 · Your turn" when it is you. Others at 35 % opacity. Solo: `P1 → P2`. |
-| Banner | centred under the turn bar | The event banners of visual-design §4 (e.g. `H: |0⟩ → |+⟩`, `TOUCHDOWN!`, `CNOT: ball enters the fog`). |
-| Board | centre, about 1100 × 700 between the side columns | visual-design §2–§3. In 3D views a **minimap** sits in the top-left corner of the board area. |
-| Deck | x 430, y 850, 150 × 200 | Stacked card backs, "DECK 31 cards left". |
-| Hand | x 640, y 850, 4 × 150 × 210, gap 18 | §7.3. |
-| Play Card | x 1330, y 900 | Primary button "Play card", enabled only on your turn with a card selected. While disabled it is a dashed outline that says what it waits for: "Pick a card" on your turn, "Not your turn" otherwise. Caption "No passing — 1 card per turn". |
-| Quantum state panel | x 1530, y 140, 360 × 600 | §7.4. |
 
 ### 7.2 Board
 
@@ -311,7 +298,7 @@ The face is one SVG (`components/cards/card-face.tsx`, 368 × 576 units, white f
 3. The ring of six states in their board colours and places, with this card's moves: a plain line for a swap, an arrow for a one-way move. The moves come from the engine (`boardLines()`), never from a picture. I: a dot in the middle. Measure: dashed lines from the four superpositions to the middle, arrows from there to 0 and 1. CNOT: dashed lines to a ⊕, because its effect depends on the partner. For a Red player the ring is turned round like the board.
 4. One caption line ("H · 180° about x+z").
 
-* **Hand** (146 px wide on the 1920 stage): the face as a button; hover lifts it 4 px, selecting it lifts it 16 px with a gold outline, and the preview (`H → |+⟩`) takes the caption's place. Hovering a card for 600 ms shows a compact tip (248 px: tag, name, description, board effect) above it; it is hidden while the card is selected, so the board's preview path stays in view.
+* **Hand** (124 px wide, less on small windows; §7.0): the face as a button; hover lifts it 4 px, selecting it lifts it 16 px with a gold outline, and the preview (`H → |+⟩`) takes the caption's place. Hovering a card for 600 ms shows a compact tip (248 px: tag, name, description, board effect) above it; it is hidden while the card is selected, so the board's preview path stays in view.
 * **Card library** (300 px, About): the face, then name, small Bloch sphere with the **rotation axis** highlighted (x for X and √X, y for Y, z for Z and S, the x+z diagonal for H; none for I), description, "Effect" box — **board moves** generated from the engine (not matrix algebra) — and the keyword in caps.
 
 ### 8.2 Card text (checked against rules.md §3.2 and §4)
@@ -360,11 +347,20 @@ Adapted from the right half of `ref-06`.
 
 ## 11. Tutorial (`/tutorial/:lesson`)
 
-* Same game layout (Solo) against the tutorial bot (rules.md §11). Lessons use fixed decks so each lesson always works (implementation detail, not a game rule).
-* Left column replaced by the **lesson list** 1–5 (done ✓, current highlighted, locked).
-* A coach bubble near the board explains one step at a time and points at the dome or card; the right card in the hand is highlighted.
+The game's stage, board, hand, preview and Play card (§7.0) against the tutorial bot (rules.md §11), without score, clocks, minimap or action log. Lessons use fixed decks so each lesson always works (implementation detail, not a game rule).
+
+| Region | Position (1440 × 900) | Content |
+|---|---|---|
+| Header | top, 80 px margins | "No. 08 — Tutorial", title "Tutorial"; at the right help, full screen and Leave. |
+| Lessons | left, 232 wide | The **lesson list** 1–5 (done ✓, current highlighted, locked until the lesson before is done); "n of 5" done in the band. |
+| Coach | top centre, up to 640 wide, beside the title so that the board keeps its height | Band "LESSON 2 · BASIC GATES"; one step at a time: the text, then "Select X, then press Play card" and the preview line. Before the lesson: the intro and **Start lesson**. After it: "Lesson complete!" with **Next lesson →** (last lesson: **Play vs bot →**) and **Main menu**. |
+| Cameras (3D only) | under the coach | As in §7.0. The board fills what is left, so it grows when the coach is short. |
+| Quantum state | right, 264 wide | §7.4, from lesson 2 on; it cannot be closed. |
+| Lesson goals | right, under the state | Progress bar with "1 / 7" and the goal checklist, which scrolls to the current goal. |
+
+* The card to play glows; the others are dimmed and cannot be picked. Trying one (by pointer or by its key) shakes the coach's instruction for 0.4 s (not with reduced motion).
 * Before the learner picks a card, the board already glows on the dome the coached card leads to (the same target ring as the move preview), and the coach adds the preview line, e.g. "X → |1⟩ · the glowing dome" (`tutorial-target`). A card that takes the ball into the fog shows only its line ("… enters the fog") and no dome.
-* Right column: lesson **goal** checklist and a progress bar; the state panel is shown from lesson 2 on.
+* Banners (§13) show at the foot of the board, because the coach has its top.
 * Lesson 5 (CNOT and fog) shows entering the fog and leaving it by Measure and by a second CNOT played right after the first.
 
 ## 12. Settings (`/settings`)
