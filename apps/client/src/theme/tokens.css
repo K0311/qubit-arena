@@ -29,6 +29,9 @@
   /* meaning */
   --accent: #e86aa6; /* small use only: eyebrow, focus ring, "you" */
   --gold: #ffd166; /* selected card, preview path, touchdown */
+  --medal-1: #f3c969; /* leaderboard places 1 to 3 */
+  --medal-2: #c9d1e6;
+  --medal-3: #d99a6c;
   --ok: #3ee69a; /* ready, live, win */
   --error: #ff8a8a;
   --fog: #b48cff;

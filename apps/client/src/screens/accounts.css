@@ -1,126 +1,430 @@
-/* ---- Account (ui-spec §16) and Leaderboard (ui-spec §17) ---- */
-.account,
-.leaderboard {
-  max-width: 1100px;
-  margin: 0 auto;
+/* Account (ui-spec §16) and Leaderboard (ui-spec §17). */
+
+/* ---- tables ---- */
+.table-scroll {
+  overflow: auto;
 }
-.account__form {
-  max-width: 520px;
-  width: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.account__fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.account__rules {
-  margin: 0;
-  text-transform: none;
-  letter-spacing: 0;
-}
-.account__error {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--team-red);
-  border-radius: 6px;
-  background: #ff464622;
-  color: var(--team-red-soft);
-}
-.account__note {
-  margin: 0;
-  font-size: 14px;
-}
-.account__profile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.account__who {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-.account__name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-}
-.account__stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-.account__stats .panel p {
-  margin: 0;
-}
-.account__rating {
-  font-family: var(--font-body);
-  font-size: 44px;
-  color: var(--accent-gold);
-  line-height: 1.1;
-}
-.account__table {
+.table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.account__table th,
-.account__table td {
-  padding: 8px 10px;
+.table :is(th, td) {
+  height: 44px;
+  padding: 0 12px 0 0;
   text-align: left;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--line);
 }
-.account__table th {
-  color: var(--text-muted);
-  font-weight: 600;
+.table :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
 }
-.account__result--win {
-  color: var(--accent-green);
-  font-weight: 600;
+.table th {
+  height: 40px;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+  border-color: var(--hair);
 }
-.account__result--loss {
-  color: var(--team-red-soft);
+.table tr:last-child td {
+  border-bottom: 0;
 }
-.is-up {
-  color: var(--accent-green);
-}
-.is-down {
-  color: var(--team-red-soft);
-}
+
+/* ---- leaderboard ---- */
 .leaderboard__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
   flex-wrap: wrap;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: -8px;
 }
-.leaderboard__table tr.is-you td {
-  background: #eceef61a;
+.leaderboard__grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 24px;
 }
-.leaderboard__rating {
-  font-family: var(--font-body);
-  color: var(--accent-gold);
+.leaderboard__grid > .panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-.leaderboard__medal {
+.page-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--soft);
+}
+.page-empty h3 {
+  font: 500 22px/1.2 var(--font-title);
+  color: var(--ink);
+}
+.page-empty p {
+  max-width: 420px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.podium .figure-caption {
+  margin-top: -8px;
+}
+.podium__figure {
+  flex: 1 1 260px;
+  min-height: 110px;
+  max-height: 300px;
+  padding: 16px 0;
+}
+.podium__places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.podium__place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+/* Read in order 1, 2, 3; shown under the steps as 2, 1, 3. */
+.podium__place--1 {
+  grid-area: 1 / 2;
+}
+.podium__place--2 {
+  grid-area: 1 / 1;
+}
+.podium__place--3 {
+  grid-area: 1 / 3;
+}
+.podium__place span {
+  font: 500 12px var(--font-mono);
+  color: var(--soft);
+}
+.podium__place b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+}
+.podium__place strong {
+  font: 500 20px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.podium__place--1 strong {
+  color: var(--medal-1);
+}
+.podium__mine {
+  margin-top: auto;
+}
+.podium__mine::before {
+  content: '';
+  display: block;
+  margin: 20px 0 16px;
+  border-top: 1px solid var(--hair);
+}
+.podium__mine span {
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.podium__mine p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.podium__mine b {
+  margin-right: 4px;
+  font: 500 20px var(--font-mono);
+  color: var(--accent);
+}
+.rankings {
+  --panel-y: 0px;
+}
+.rankings .table-scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--panel-x));
+  border-radius: 0 0 calc(var(--r-panel) - 3px) calc(var(--r-panel) - 3px);
+}
+.leaderboard__table {
+  table-layout: fixed;
+  font-size: 15px;
+}
+.leaderboard__table th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+.leaderboard__table :is(th, td):first-child {
+  width: 72px;
+  padding-left: var(--panel-x);
+}
+.leaderboard__table :is(th, td):nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaderboard__table :is(th, td):nth-child(n + 3) {
+  width: 100px;
+  text-align: right;
+}
+.leaderboard__table :is(th, td):last-child {
+  width: 114px;
+  padding-right: var(--panel-x);
+}
+.leaderboard__table td {
+  color: var(--soft);
+}
+.leaderboard__table td:first-child {
+  font-weight: 500;
+}
+.leaderboard__table td:nth-child(2) {
+  color: var(--ink);
+}
+.leaderboard__table td:nth-child(3) {
+  font-weight: 600;
+  color: var(--ink);
+}
+.leaderboard__table td.medal--1 {
+  color: var(--medal-1);
+}
+.leaderboard__table td.medal--2 {
+  color: var(--medal-2);
+}
+.leaderboard__table td.medal--3 {
+  color: var(--medal-3);
+}
+.leaderboard__table .is-you {
+  background: rgba(232, 106, 166, 0.1);
+}
+.leaderboard__table .is-you td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.you-tag {
+  margin-left: 8px;
+  font: 500 12px var(--font-mono);
+  color: var(--accent);
+}
+
+/* ---- account: a guest ---- */
+.account__guest {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  align-items: center;
+  gap: 32px;
+}
+.account__guest figure {
+  margin: 0;
+}
+.account__guest .characters {
+  height: auto;
+  max-width: 640px;
+  margin: 8px auto 0;
+}
+.account__form,
+.account__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.account__form .panel__head {
+  margin-bottom: 4px;
+}
+.account__form .field span {
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.account__rules {
+  margin: 0;
+  font: 400 12px/1.6 var(--font-mono);
+  color: var(--soft);
+}
+.account__error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 70, 70, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 70, 70, 0.1);
+  font-size: 13px;
+  color: var(--error);
+}
+.account__note {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--soft);
+}
+
+/* ---- account: signed in ---- */
+.account__profile {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account__who {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account__icon {
+  width: 72px;
+  height: 52px;
+  margin-right: 8px;
+}
+.account__name {
+  flex: 1;
+  min-width: 0;
+}
+.account__name span {
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.account__name h2 {
+  font: 500 24px/1.2 var(--font-title);
+  overflow-wrap: anywhere;
+}
+.account__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.account__stat {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.account__stat p {
+  margin: 0;
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
+}
+.account__stat p + p {
+  text-align: right;
+}
+.account__stat strong {
+  display: block;
+  margin-bottom: 8px;
+  font: 500 48px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.account__stat b {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.account__none {
+  margin: 0;
+  color: var(--soft);
+}
+.account__table {
+  margin-top: -16px;
+  white-space: nowrap;
+}
+.account__table td:first-child,
+.account__players {
+  color: var(--soft);
+}
+.account__players {
+  white-space: normal;
+}
+.account__score,
+.account__result,
+.is-up,
+.is-down {
   font-weight: 600;
 }
-.leaderboard__medal--1 {
-  color: var(--accent-gold);
+.account__result--win,
+.is-up {
+  color: var(--ok);
 }
-.leaderboard__medal--2 {
-  color: #d7dcef;
+.account__result--loss,
+.is-down {
+  color: var(--error);
 }
-.leaderboard__medal--3 {
-  color: #e2a26b;
+.account__result--draw,
+.account__unrated {
+  color: var(--soft);
 }
-@media (max-width: 800px) {
+
+/* The table scrolls inside its panel, so the page itself fits the window. */
+@media (min-width: 1001px) {
+  .leaderboard {
+    height: 100vh;
+    min-height: 620px;
+  }
+}
+@media (max-width: 1200px) {
+  .leaderboard__grid {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+  .account__guest {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+}
+@media (max-width: 1000px) {
+  .leaderboard__grid,
+  .account__guest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .podium__figure {
+    flex-basis: 200px;
+  }
+  .account__guest {
+    align-content: start;
+  }
+  .account__guest .characters {
+    max-width: 360px;
+  }
+}
+@media (max-width: 600px) {
   .account__stats {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .account__name {
+    flex-basis: calc(100% - 100px);
+  }
+  .leaderboard .page-head h1 {
+    font-size: 34px;
+  }
+  .leaderboard__table {
+    font-size: 14px;
+  }
+  /* A cut name would also hide the "you" mark. */
+  .leaderboard__table td:nth-child(2) {
+    padding-block: 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .leaderboard__table :is(th, td):first-child {
+    width: 48px;
+  }
+  .leaderboard__table :is(th, td):nth-child(n + 3) {
+    width: 62px;
+  }
+  .leaderboard__table :is(th, td):last-child {
+    width: 66px;
+  }
+  .leaderboard .panel,
+  .account .panel {
+    --panel-x: 16px;
   }
 }

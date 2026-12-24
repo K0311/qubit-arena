@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CARD_KINDS, type CardKind, type DeckCounts, type Side } from '@qa/engine';
-import { CardFace } from '../../components/cards/card-face';
-import { effectText } from '../../components/cards/gate-card';
+import { CardFace } from './card-face';
+import { effectText } from './gate-card';
 import { en } from '../../i18n/en';
 import { gateColors } from '../../theme/tokens';
 
@@ -12,10 +12,20 @@ function moveLines(kind: CardKind): readonly string[] {
 }
 
 /**
- * ui-spec §7.6 gate reference window: the nine cards; a click turns one over to its moves and how
- * many the deck holds.
+ * The nine cards; a click turns one over to its moves and how many the deck holds. Used in the
+ * gate reference window (ui-spec §7.6) and the card library (§8).
  */
-export function FlipCards({ deckCounts, side }: { deckCounts: DeckCounts; side: Side }) {
+export function FlipCards({
+  deckCounts,
+  side,
+  testId = 'flip',
+}: {
+  deckCounts: DeckCounts;
+  /** Whose way round the board is drawn on the cards. */
+  side?: Side;
+  /** Each card gets this and its kind as its test id. */
+  testId?: string;
+}) {
   const [flipped, setFlipped] = useState<readonly CardKind[]>([]);
   const t = en.flipCard;
   return (
@@ -36,7 +46,7 @@ export function FlipCards({ deckCounts, side }: { deckCounts: DeckCounts; side: 
                 ? `${c.name}. ${c.text} ${moves.join('. ')}. ${t.inDeck(deckCounts[k])}`
                 : t.show(c.name)
             }
-            data-testid={`flip-${k}`}
+            data-testid={`${testId}-${k}`}
             onClick={() => setFlipped(on ? flipped.filter((x) => x !== k) : [...flipped, k])}
           >
             <span className="flip__inner">

@@ -15,6 +15,7 @@ import { CARD_KINDS, sideOf, type Card, type CardKind, type PlayerId, type Side 
 import { Board2D, type EdgeRef } from '../../components/board/board-2d';
 import { CAMERA_VIEWS, hasWebGL } from '../../components/board3d/layout';
 import '../../components/board3d/board-3d.css';
+import { FlipCards } from '../../components/cards/flip-cards';
 import { CardBack, GateCard } from '../../components/cards/gate-card';
 import { PageHead } from '../../components/ui/page-head';
 import { Loader } from '../../components/ui/loader';
@@ -30,7 +31,6 @@ import { useGame, type GameViewData } from '../../state/store';
 import { ActionLog } from './action-log';
 import { BoardToast } from './board-toast';
 import { ChallengeOverlay, useChallengeReveal } from './challenge-overlay';
-import { FlipCards } from './flip-cards';
 import { ResultOverlay } from './result-overlay';
 import { useAnimationPlayer } from '../../lib/anim/use-animation';
 import { useGameSounds } from '../../lib/sound/use-sound';

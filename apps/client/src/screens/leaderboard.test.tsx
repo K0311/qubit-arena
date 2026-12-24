@@ -44,6 +44,10 @@ describe('Leaderboard (ui-spec §17, P-6.1)', () => {
       expect.stringContaining('Bob'),
     ]);
     expect(rows[1]!.className).toContain('is-you');
+    // The same players stand on the podium, and your own rank is under it.
+    const places = screen.getAllByRole('listitem').map((x) => x.textContent);
+    expect(places).toEqual(['No. 1Ann1040', 'No. 2Bob990']);
+    expect(screen.getByText('990 rating · 3 games')).toBeTruthy();
   });
 
   it('switching to Team asks for the Team table; an empty table says how to get on it', () => {
@@ -56,5 +60,7 @@ describe('Leaderboard (ui-spec §17, P-6.1)', () => {
     expect(send).toHaveBeenLastCalledWith({ type: 'GET_LEADERBOARD', mode: 'TEAM' });
     act(() => useGame.getState().receive({ type: 'LEADERBOARD', mode: 'TEAM', rows: [] }));
     expect(screen.getByTestId('leaderboard-empty')).toBeTruthy();
+    expect(screen.getByText('No one yet')).toBeTruthy();
+    expect(screen.getByText('Guests are not ranked')).toBeTruthy();
   });
 });

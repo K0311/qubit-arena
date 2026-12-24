@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { boardPoint, POSITIONS } from '@qa/engine';
 import { stateColors } from '../theme/state-colors';
 import { colors } from '../theme/tokens';
@@ -7,7 +7,7 @@ import './character.css';
 /** 'open' is a seat nobody has taken yet: only its dashed ring is drawn. */
 export type Fighter = 'blue' | 'red' | 'bot' | 'open';
 
-type Spot = {
+export type Spot = {
   x: number;
   y: number;
   scale: number;
@@ -16,23 +16,30 @@ type Spot = {
   look: number;
   robot?: boolean;
   open?: boolean;
+  /** Ring colour, when it is not the body's. */
+  ring?: string;
 };
 
 /**
  * The dome characters of the board as a drawing (ui-spec §2.4). SVG and not 3D: a page shows
  * several of these, and they must also work without a graphics card.
  */
-function Characters({
+export function Characters({
   spots,
   viewBox,
   pad,
   field = false,
+  behind,
+  front,
 }: {
   spots: Spot[];
   viewBox: string;
   pad?: Spot;
   /** The oval and halfway line under the players in a room. */
   field?: boolean;
+  /** Other shapes, drawn before and after the characters. */
+  behind?: ReactNode;
+  front?: ReactNode;
 }) {
   const id = useId();
   return (
@@ -51,6 +58,7 @@ function Characters({
           d="M2 108a178 30 0 1 0 356 0a178 30 0 1 0-356 0M180 78v60"
         />
       )}
+      {behind}
       {spots.map((s, i) => (
         <g
           key={i}
@@ -62,6 +70,7 @@ function Characters({
             rx="51"
             ry="14"
             pathLength="120"
+            style={s.ring ? { stroke: s.ring } : undefined}
           />
           {!s.open && (
             <g className="character__hop">
@@ -97,6 +106,7 @@ function Characters({
           )}
         </g>
       ))}
+      {front}
     </svg>
   );
 }
@@ -147,4 +157,10 @@ export function WaitingRing() {
   }).sort((a, b) => a.y - b.y);
   const pad = { x: 210, y: 150, scale: 1, color: colors.accentGold, look: 0 };
   return <Characters spots={spots} pad={pad} viewBox="0 0 420 270" />;
+}
+
+/** One player, small: beside a name. */
+export function PlayerIcon() {
+  const spot = { x: 60, y: 62, scale: 1, color: colors.teamBlue, look: 0.6 };
+  return <Characters spots={[spot]} viewBox="4 4 112 78" />;
 }

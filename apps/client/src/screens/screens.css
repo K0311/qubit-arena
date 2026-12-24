@@ -84,6 +84,14 @@
 .page-head .btn {
   flex: none;
 }
+/* Small mono lines: a figure's name, a note under the title or the content. */
+.figure-caption,
+.page-note {
+  margin: 0;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+
 @media (max-height: 800px) {
   .page {
     padding-top: 36px;
@@ -129,94 +137,6 @@
 }
 .settings-value {
   text-align: right;
-}
-
-/* ---- settings (ui-spec §12) ---- */
-.settings-screen {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-.settings-grid {
-  display: grid;
-  /* Two balanced columns: Display on the left, Account and Gameplay stacked on the right. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  align-items: start;
-}
-.settings-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.settings-account__badge {
-  width: fit-content;
-  cursor: default;
-  margin-bottom: var(--space-3);
-}
-.settings-account__note {
-  margin: var(--space-2) 0 0;
-  text-transform: none;
-  letter-spacing: 0;
-}
-@media (max-width: 800px) {
-  .settings-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.settings-grid .toggle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 52px;
-  gap: var(--space-4);
-}
-.settings-row input {
-  flex: 1;
-  min-width: 0;
-}
-.settings-screen .settings-row {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-2);
-  padding: var(--space-2) 0;
-}
-.settings-screen form.settings-row {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.settings-screen form.settings-row label {
-  width: 100%;
-}
-/* ---- about and card library (ui-spec §8) ---- */
-.about {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-.about__heading {
-  margin-top: var(--space-5);
-}
-.about__intro p {
-  margin: 0;
-  max-width: 900px;
-  font-size: 18px;
-  line-height: 1.6;
-}
-.about__intro p + p {
-  margin-top: var(--space-3);
-  font-size: 14px;
-}
-.about__cards {
-  /* Fixed card columns, centred: auto-fill 1fr left wide gaps between the 300px cards. */
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 300px);
-  justify-content: center;
-  gap: 36px 40px;
-  margin-top: var(--space-4);
-}
-.about__footer {
-  margin-top: var(--space-6);
-  text-align: center;
 }
 
 /* Phones: the 360px columns and the 420px scene were wider than the screen. */

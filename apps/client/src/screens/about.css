@@ -1,0 +1,73 @@
+/* About and card library (ui-spec §8). */
+.about__grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 32px;
+}
+.about__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.about__intro .panel__head {
+  margin-bottom: 4px;
+}
+.about__intro p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.about__intro .about__credit {
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+  font-size: 13px;
+  color: var(--soft);
+}
+.about__intro .figure-caption {
+  font-size: 12px;
+}
+.about__intro .bloch-figure {
+  flex: 1 1 200px;
+  min-height: 200px;
+  max-height: 320px;
+}
+.about__grid > section > h2 {
+  font: 500 28px/1.2 var(--font-title);
+}
+.about__note {
+  max-width: 640px;
+  margin: 8px 0 20px;
+  font: 400 13px/1.5 var(--font-mono);
+  color: var(--soft);
+}
+/* The cards keep their shape, so their height follows this width: two rows fit the window. */
+.about .flip-grid {
+  max-width: 1080px;
+}
+.about .flip {
+  transition: transform var(--t-hover) var(--ease);
+}
+.about .flip:hover {
+  transform: translateY(-4px);
+}
+
+@media (max-width: 1200px) {
+  .about__grid {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .about .flip-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .about__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .about .flip-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
