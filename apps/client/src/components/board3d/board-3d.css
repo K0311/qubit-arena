@@ -18,57 +18,53 @@
 }
 
 .b3d-ket {
-  transform: translateY(26px);
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-family: var(--font-ket);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-primary);
-  background: rgb(4 5 10 / 0.55);
-  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font: 500 15px/1.15 var(--font-mono);
+  text-align: center;
+  color: var(--c);
+  background: rgb(11 14 31 / 0.72);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
 }
+.b3d-ket small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
 .b3d-ket.has-ball {
-  border-color: var(--accent-gold);
+  border-color: var(--gold);
 }
 .b3d-ket.is-target {
-  color: var(--accent-gold);
-  border-color: var(--accent-gold);
-  box-shadow: 0 0 10px rgb(255 209 77 / 0.6);
-}
-.b3d-zone {
-  font-family: var(--font-ket);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  text-shadow: 0 0 8px currentColor;
-  pointer-events: none;
+  color: var(--gold);
+  border-color: var(--gold);
 }
 .b3d-gate {
-  padding: 0 4px;
-  border-radius: 4px;
-  font-family: var(--font-ket);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: rgb(4 5 10 / 0.6);
+  padding: 1px 6px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  font: 500 11px var(--font-mono);
+  color: #dde1f0;
+  background: rgb(11 14 31 / 0.78);
   white-space: nowrap;
   pointer-events: none;
 }
-.b3d-gate.is-playable {
-  color: var(--text-primary);
-}
 .b3d-gate.is-dim {
-  opacity: 0.35;
+  opacity: 0.45;
 }
 .b3d-gate.is-lit {
-  color: var(--accent-gold);
+  color: var(--gold);
+}
+.b3d-sphere-ket {
+  font: 600 11px var(--font-mono);
+  text-shadow: 0 0 4px var(--space);
+  white-space: nowrap;
+  pointer-events: none;
 }
 .b3d-sphere-label {
+  white-space: nowrap;
   font-family: var(--font-ket);
   font-size: 10px;
   color: var(--text-muted);
@@ -99,41 +95,44 @@
   right: 12px;
   top: 12px;
   display: flex;
-  gap: 4px;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-seg);
+  background: var(--hud);
   z-index: 2;
 }
 .board-cams button {
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--stroke-subtle);
-  background: rgb(11 14 31 / 0.8);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft);
+  font: 500 13px var(--font-ui);
   cursor: pointer;
 }
+.board-cams button:hover {
+  color: var(--ink);
+}
 .board-cams button.is-on {
-  color: var(--bg-deep);
-  background: var(--accent-cyan);
-  border-color: var(--accent-cyan);
-  font-weight: 600;
+  color: var(--ink);
+  background: rgb(236 238 246 / 0.14);
+}
+.board-cams button:focus-visible {
+  outline: 2px solid var(--accent);
 }
 .board-minimap {
   position: absolute;
   left: 12px;
   top: 12px;
-  /* Square, because the board is a circle: the old 230 × 150 box left the ring 140px tall. */
-  width: 200px;
-  height: 200px;
-  padding: 6px;
-  border-radius: 12px;
-  background: rgb(11 14 31 / 0.75);
-  border: 1px solid var(--stroke-subtle);
+  width: 148px;
+  height: 148px;
+  padding: 4px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-hud);
+  background: rgb(11 14 31 / 0.7);
   pointer-events: none;
   z-index: 2;
   overflow: hidden;
-}
-/* The flat board keeps room for its end zone labels, which the minimap hides; zoom past them. */
-.board-minimap > * {
-  transform: scale(1.3);
 }

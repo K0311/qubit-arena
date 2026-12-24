@@ -23,9 +23,11 @@ import { colors } from '../../theme/tokens';
 import type { EdgeRef } from '../board/board-2d';
 import {
   BOARD_RADIUS,
+  CAMERA_FOV,
   cameraPose,
   DOME_RADIUS,
   edgeSegment,
+  MAIN_SPHERE,
   point3,
   swirlLayers,
   type CameraView,
@@ -54,6 +56,10 @@ export type Board3DProps = {
   reduceMotion?: boolean;
   /** Animation queue (visual-design §4); without it the board shows the server state. */
   player?: AnimationPlayer;
+  /** CSS scale of the stage around the board, so a scaled-up canvas stays sharp. */
+  scale?: number;
+  /** Clicking the ball's Bloch sphere (opens the Quantum state window). */
+  onSphereClick?: () => void;
 };
 
 const EDGES = boardEdges();
@@ -83,10 +89,10 @@ function CameraRig({
   active: Side;
   instant: boolean;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const target = useRef(new THREE.Vector3());
   const first = useRef(true);
-  const pose = cameraPose(view, side, { ball, active });
+  const pose = cameraPose(view, side, { ball, active, aspect: size.width / size.height });
   useFrame((_, dt) => {
     const want = new THREE.Vector3(...pose.position);
     const look = new THREE.Vector3(...pose.target);
@@ -221,7 +227,7 @@ export function Dome({
     e.scale.y += (sy - e.scale.y) * Math.min(1, dt * 30);
   });
   const team = zone === 'BLUE' ? colors.teamBlueSoft : colors.teamRedSoft;
-  // Labels go to the outside of the ring; the end-zone label above the ket.
+  // Labels sit beside the dome, on the outside of the ring.
   return (
     <group position={[x, 0, z]}>
       <group ref={body}>
@@ -291,20 +297,18 @@ export function Dome({
         </mesh>
       )}
       {labels && (
-        <Html position={[0, -0.05, 0]} center zIndexRange={LABEL_Z} className="b3d-label-wrap">
+        <Html
+          position={[(x < -0.5 ? -1 : 1) * (zone ? 2.1 : 1.6), 0.45, 0]}
+          center
+          zIndexRange={LABEL_Z}
+        >
           <div
             className={`b3d-ket${here ? ' has-ball' : ''}${target ? ' is-target' : ''}`}
             data-testid={`board-node-${p}`}
             style={{ ['--c' as string]: color }}
           >
             {KET[p]}
-          </div>
-        </Html>
-      )}
-      {labels && zone && (
-        <Html position={[0, 0, (zone === 'BLUE' ? -1 : 1) * 1.55]} center zIndexRange={LABEL_Z}>
-          <div className="b3d-zone" style={{ color: team }}>
-            {en.game.endzoneLabel(KET[p]!, zone)}
+            {zone && <small style={{ color: team }}>{en.game.endzoneLabel(zone)}</small>}
           </div>
         </Html>
       )}
@@ -353,13 +357,13 @@ export function Edge({
           [ca.r, ca.g, ca.b],
           [cb.r, cb.g, cb.b],
         ]}
-        lineWidth={lit ? 4.5 : playable ? 3 : dim ? 1.4 : 1.8}
+        lineWidth={lit ? 6.5 : playable ? 4.5 : dim ? 2 : 3}
         transparent
-        opacity={lit ? 1 : playable ? 0.95 : dim ? 0.14 : 0.5}
+        opacity={lit ? 1 : playable ? 0.9 : dim ? 0.22 : 0.55}
       />
       {directed && (
-        <mesh position={[p1[0] - dir.x * 0.12, y, p1[2] - dir.z * 0.12]} quaternion={quat}>
-          <coneGeometry args={[0.11, 0.3, 16]} />
+        <mesh position={[p1[0] - dir.x * 0.2, y, p1[2] - dir.z * 0.2]} quaternion={quat}>
+          <coneGeometry args={lit ? [0.24, 0.56, 16] : [0.17, 0.42, 16]} />
           <meshBasicMaterial
             color={lit ? GOLD : stateColors[b]}
             transparent
@@ -372,7 +376,7 @@ export function Edge({
           <div
             className={`b3d-gate${lit ? ' is-lit' : playable ? ' is-playable' : dim ? ' is-dim' : ''}`}
           >
-            {gates.map((g) => CARD_LABEL[g as keyof typeof CARD_LABEL]).join(', ')}
+            {gates.map((g) => CARD_LABEL[g as keyof typeof CARD_LABEL]).join(' ')}
           </div>
         </Html>
       )}
@@ -439,7 +443,12 @@ function Token({ shape }: { shape: 'football' | 'heart' | 'star' }) {
     <group>
       <mesh scale={[0.34, 0.21, 0.21]}>
         <sphereGeometry args={[1, 32, 16]} />
-        <meshStandardMaterial color="#8B4A22" roughness={0.6} />
+        <meshStandardMaterial
+          color="#8B4A22"
+          emissive="#8B4A22"
+          emissiveIntensity={0.6}
+          roughness={0.6}
+        />
       </mesh>
       <mesh position={[0, 0.2, 0]} scale={[0.22, 0.015, 0.03]}>
         <boxGeometry />
@@ -535,7 +544,7 @@ function Ball({
   );
 }
 
-/** Nebula cloud over the board centre; grows and shrinks with the frame's fog amount. */
+/** Cloud of points around the ring of states; grows and shrinks with the frame's fog amount. */
 function Fog({
   motion,
   frames,
@@ -550,7 +559,7 @@ function Fog({
   const look = fogLook(owner);
   const ref = useRef<THREE.Points>(null);
   const geo = useMemo(() => {
-    const n = 700;
+    const n = 2600;
     const pos = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
     let seed = 3;
@@ -560,14 +569,15 @@ function Fog({
       const c = new THREE.Color(hex);
       return [c.r, c.g, c.b];
     }) ?? [
-      [0.64, 0.42, 1],
-      [0.93, 0.16, 0.55],
-      [0.15, 0.9, 0.97],
+      [0.94, 0.49, 0.71],
+      [0.71, 0.55, 1],
+      [0.93, 0.93, 0.96],
     ];
     for (let i = 0; i < n; i++) {
-      const r = Math.pow(rnd(), 0.6) * BOARD_RADIUS * 0.8;
+      // Two dice added up: thick on the ring, thin toward the middle and the outside.
+      const r = BOARD_RADIUS + (rnd() + rnd() - 1) * 2;
       const a = rnd() * Math.PI * 2;
-      pos.set([Math.cos(a) * r, 0.2 + rnd() * 1.4, Math.sin(a) * r], i * 3);
+      pos.set([Math.cos(a) * r, 0.1 + (rnd() + rnd()) * 0.9, Math.sin(a) * r], i * 3);
       col.set(palette[i % 3]!, i * 3);
     }
     const g = new THREE.BufferGeometry();
@@ -584,16 +594,16 @@ function Fog({
     if (motion) pts.rotation.y += dt * 0.08;
     const m = pts.material as THREE.PointsMaterial;
     const pulse = motion ? 0.1 * Math.sin(state.clock.elapsedTime * 0.8) : 0;
-    m.opacity = (0.45 + pulse) * f.fog;
+    m.opacity = (0.75 + pulse) * f.fog;
   });
   return (
     <group>
       <points ref={ref} geometry={geo}>
         <pointsMaterial
-          size={0.55}
+          size={0.09}
           vertexColors
           transparent
-          opacity={0.5}
+          opacity={0.75}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
@@ -607,7 +617,8 @@ function Fog({
             data-owner={owner ?? undefined}
             style={owner ? { color: look.color, textShadow: `0 0 10px ${look.color}` } : undefined}
           >
-            {look.label}
+            {/* Solo says it in the HUD, where the domes cannot cover it. */}
+            {owner && look.label}
           </span>
         </Html>
       )}
@@ -622,6 +633,26 @@ const blochToWorld = ([bx, by, bz]: BlochVector | readonly number[]): Vec3 => [-
 
 const UP = new THREE.Vector3(0, 1, 0);
 
+/** Latitude and longitude lines of a unit sphere, as line segments. */
+const SPHERE_GRID = (() => {
+  const pts: number[] = [];
+  const circle = (at: (t: number) => Vec3) => {
+    for (let i = 0; i < 64; i++) {
+      pts.push(...at((i * Math.PI) / 32), ...at(((i + 1) * Math.PI) / 32));
+    }
+  };
+  for (const y of [-0.7, 0, 0.7]) {
+    const r = Math.sqrt(1 - y * y);
+    circle((t) => [r * Math.cos(t), y, r * Math.sin(t)]);
+  }
+  for (const a of [0, 1, 2, 3].map((k) => (k * Math.PI) / 4)) {
+    circle((t) => [Math.cos(t) * Math.cos(a), Math.sin(t), Math.cos(t) * Math.sin(a)]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  return g;
+})();
+
 /**
  * A glass Bloch sphere whose state vector follows the animation (visual-design §3–§4): it turns
  * about the gate's axis while the ball hops, and shrinks to the centre and pulses in the fog.
@@ -633,6 +664,8 @@ export function BlochSphere({
   label,
   pick,
   motion,
+  kets = false,
+  onClick,
 }: {
   position: Vec3;
   radius: number;
@@ -640,7 +673,11 @@ export function BlochSphere({
   label?: string;
   pick: () => readonly number[];
   motion: boolean;
+  /** Write the poles and |±i⟩ beside their dots. */
+  kets?: boolean;
+  onClick?: () => void;
 }) {
+  const gl = useThree((s) => s.gl);
   const shaft = useRef<THREE.Mesh>(null);
   const tip = useRef<THREE.Mesh>(null);
   const core = useRef<THREE.Mesh>(null);
@@ -675,20 +712,27 @@ export function BlochSphere({
   });
   return (
     <group position={position}>
-      <mesh>
+      <mesh
+        {...(onClick
+          ? {
+              onClick,
+              onPointerOver: () => (gl.domElement.style.cursor = 'pointer'),
+              onPointerOut: () => (gl.domElement.style.cursor = ''),
+            }
+          : {})}
+      >
         <sphereGeometry args={[radius, 32, 16]} />
         <meshStandardMaterial
           color="#598CFF"
           transparent
-          opacity={0.12}
+          opacity={0.16}
           roughness={0.1}
           depthWrite={false}
         />
       </mesh>
-      <mesh>
-        <sphereGeometry args={[radius * 1.001, 12, 8]} />
-        <meshBasicMaterial color={accent} wireframe transparent opacity={0.18} />
-      </mesh>
+      <lineSegments geometry={SPHERE_GRID} scale={radius}>
+        <lineBasicMaterial color={accent} transparent opacity={0.45} />
+      </lineSegments>
       {axes.map((a, i) => (
         <Line
           key={i}
@@ -720,6 +764,18 @@ export function BlochSphere({
         <sphereGeometry args={[radius * 0.12, 16, 12]} />
         <meshBasicMaterial color={colors.accentPurple} />
       </mesh>
+      {kets &&
+        (['ZERO', 'ONE', 'PLUS_I', 'MINUS_I'] as const).map((p) => {
+          const out = p === 'ZERO' || p === 'ONE' ? 1.2 : 1.24;
+          const at = blochToWorld(BLOCH_VECTORS[p]).map((c) => c * radius * out) as Vec3;
+          return (
+            <Html key={p} position={at} center zIndexRange={LABEL_Z}>
+              <div className="b3d-sphere-ket" style={{ color: stateColors[p] }}>
+                {KET[p]}
+              </div>
+            </Html>
+          );
+        })}
       {label && (
         <Html position={[0, -radius - 0.25, 0]} center zIndexRange={LABEL_Z}>
           <div className="b3d-sphere-label">{label}</div>
@@ -729,13 +785,16 @@ export function BlochSphere({
   );
 }
 
-const MAIN_SPHERE: Vec3 = [0, 2.6, 0];
-const PARTNER_SPHERE: Vec3 = [1.9, 2.2, 0.6];
+const PARTNER_RADIUS = 0.5;
+const PARTNER_SPHERE: Vec3 = [2.6, 3.6, 0];
 
-/** Team: each partner floats beside its own side's end zone (rules.md §4.2). */
+/**
+ * Team: each partner floats beside its own side's end zone (rules.md §4.2), across from the end
+ * zone's label and in the gap before the next dome.
+ */
 function teamPartnerSpot(side: Side): Vec3 {
-  const [x, , z] = point3(END_ZONE[side]);
-  return [x * 1.25, 2.1, z * 1.25];
+  const [, , z] = point3(END_ZONE[side]);
+  return [-2.15, 1.3, z * 1.1];
 }
 
 /** Glowing link from the ball's sphere to a partner sphere while they are entangled. */
@@ -751,7 +810,7 @@ function Link({
   color?: string;
 }) {
   const ref = useRef<THREE.Mesh>(null);
-  const a = new THREE.Vector3(...MAIN_SPHERE);
+  const a = new THREE.Vector3(...MAIN_SPHERE.position);
   const b = new THREE.Vector3(...to);
   const mid = a.clone().add(b).multiplyScalar(0.5);
   const dir = b.clone().sub(a);
@@ -776,22 +835,34 @@ function Link({
 const entangled = (frame: Frame, v: readonly number[]) =>
   frame.fog > 0.01 ? frame.link * Math.max(0, 1 - Math.hypot(...v)) : 0;
 
-function Spheres({ frames, motion, team }: { frames: Frames; motion: boolean; team: boolean }) {
+function Spheres({
+  frames,
+  motion,
+  team,
+  onSphereClick,
+}: {
+  frames: Frames;
+  motion: boolean;
+  team: boolean;
+  onSphereClick?: () => void;
+}) {
+  const base = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius;
   return (
     <group>
       <BlochSphere
-        position={MAIN_SPHERE}
-        radius={0.85}
+        position={MAIN_SPHERE.position}
+        radius={MAIN_SPHERE.radius}
         accent="#598CFF"
-        label={en.game.football}
+        kets
         pick={() => frames().bloch}
         motion={motion}
+        {...(onSphereClick ? { onClick: onSphereClick } : {})}
       />
       {team ? (
         <>
           <BlochSphere
             position={teamPartnerSpot('BLUE')}
-            radius={0.42}
+            radius={PARTNER_RADIUS}
             accent={colors.teamBlueSoft}
             label={en.game.bluePartner}
             pick={() => frames().partner}
@@ -799,7 +870,7 @@ function Spheres({ frames, motion, team }: { frames: Frames; motion: boolean; te
           />
           <BlochSphere
             position={teamPartnerSpot('RED')}
-            radius={0.42}
+            radius={PARTNER_RADIUS}
             accent={colors.teamRedSoft}
             label={en.game.redPartner}
             pick={() => frames().partner2}
@@ -823,7 +894,7 @@ function Spheres({ frames, motion, team }: { frames: Frames; motion: boolean; te
         <>
           <BlochSphere
             position={PARTNER_SPHERE}
-            radius={0.42}
+            radius={PARTNER_RADIUS}
             accent={colors.accentCyan}
             label={en.game.partner}
             pick={() => frames().partner}
@@ -837,17 +908,17 @@ function Spheres({ frames, motion, team }: { frames: Frames; motion: boolean; te
       <Line
         points={[
           [0, 0.05, 0],
-          [0, MAIN_SPHERE[1] - 0.85, 0],
+          [0, base, 0],
         ]}
         color="#598CFF"
         lineWidth={1.2}
         transparent
         opacity={0.5}
       />
-      {[0.35, 0.5].map((r) => (
+      {[0.8, 1.25].map((r) => (
         <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <ringGeometry args={[r, r + 0.03, 48]} />
-          <meshBasicMaterial color="#598CFF" transparent opacity={0.6} />
+          <ringGeometry args={[r, r + 0.05, 64]} />
+          <meshBasicMaterial color="#9FB4FF" transparent opacity={0.8} />
         </mesh>
       ))}
     </group>
@@ -874,8 +945,11 @@ export default function Board3D({
   active,
   reduceMotion = false,
   player,
+  scale = 1,
+  onSphereClick,
 }: Board3DProps) {
   const motion = !reduceMotion;
+  const flip = orientation === 'RED' ? -1 : 1;
   const rest = useMemo(() => restFrame(ball, qubits ?? null), [ball, qubits]);
   const frames: Frames = () => (player ? player.frame(performance.now()) : rest);
   const ballPos = useRef(new THREE.Vector3());
@@ -886,18 +960,23 @@ export default function Board3D({
   return (
     <div className="board3d" data-orientation={orientation} data-camera={camera}>
       <Canvas
-        dpr={[1, 2]}
+        dpr={Math.min(2, Math.max(1, window.devicePixelRatio * scale))}
         // The game stage is CSS-scaled; measure the unscaled box or the canvas shrinks twice.
         resize={{ offsetSize: true }}
-        // 50° keeps the near end zone inside the frame in goal view (checked at 1920 × 1080).
-        camera={{ fov: 50, near: 0.1, far: 400, position: [0, 14, 9.5] }}
+        camera={{ fov: CAMERA_FOV, near: 0.1, far: 400, position: [0, 9, 17] }}
         // Transparent, so the app's one sky shows through (space-background.tsx).
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+        gl={{
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance',
+          // The default (ACES) washes the state colours out.
+          toneMapping: THREE.NeutralToneMapping,
+        }}
         aria-label="Board"
       >
-        <ambientLight intensity={0.55} />
-        <pointLight position={[0, 9, 4]} intensity={60} color="#bcd0ff" />
-        <pointLight position={[0, 3, 0]} intensity={12} color={GOLD} />
+        <ambientLight color="#8090C0" intensity={0.5} />
+        <directionalLight position={[-6 * flip, 12, 8 * flip]} intensity={1.6} />
+        <directionalLight position={[8 * flip, 4, -10 * flip]} intensity={0.9} color="#9FB4FF" />
         <CameraRig
           view={camera}
           side={orientation}
@@ -947,7 +1026,14 @@ export default function Board3D({
         )}
         <Fog motion={motion} frames={frames} inFog={inFog} owner={fogOwner} />
         <Ball ball={ball} shape={ballShape} motion={motion} frames={frames} worldPos={ballPos} />
-        {qubits && <Spheres frames={frames} motion={motion} team={qubits.length === 8} />}
+        {qubits && (
+          <Spheres
+            frames={frames}
+            motion={motion}
+            team={qubits.length === 8}
+            {...(onSphereClick ? { onSphereClick } : {})}
+          />
+        )}
       </Canvas>
       {!ready && (
         <div className="board3d__loading">

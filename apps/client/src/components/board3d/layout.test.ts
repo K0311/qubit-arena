@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { boardEdges, POSITIONS } from '@qa/engine';
+import * as THREE from 'three';
 import {
   BOARD_RADIUS,
+  CAMERA_FOV,
   CAMERA_VIEWS,
   cameraPose,
   DOME_RADIUS,
   edgeSegment,
   hasWebGL,
+  MAIN_SPHERE,
   point3,
   swirlLayers,
 } from './layout';
@@ -57,7 +60,6 @@ describe('cameras (visual-design §5)', () => {
   it('goal view looks toward the viewer’s own end zone: Blue toward |+⟩, Red toward |−⟩', () => {
     expect(dir('BLUE')).toBeLessThan(0); // toward −z, where |+⟩ is
     expect(dir('RED')).toBeGreaterThan(0); // toward +z, where |−⟩ is
-    expect(cameraPose('GOAL', 'BLUE').position[1]).toBeGreaterThan(10); // high, over the sphere
   });
 
   it('top view looks straight down with |+⟩ at the top; every view has a pose', () => {
@@ -65,6 +67,27 @@ describe('cameras (visual-design §5)', () => {
     expect(top.position[0]).toBeCloseTo(0);
     expect(top.position[1]).toBeGreaterThan(15);
     for (const v of CAMERA_VIEWS) expect(cameraPose(v, 'RED').position).toHaveLength(3);
+  });
+
+  it.each([2.7, 16 / 9, 1])('fits all six domes and the sphere at aspect %f', (aspect) => {
+    const cam = new THREE.PerspectiveCamera(CAMERA_FOV, aspect);
+    for (const side of ['BLUE', 'RED'] as const) {
+      for (const v of CAMERA_VIEWS.filter((x) => x !== 'BALL')) {
+        const { position, target } = cameraPose(v, side, { aspect });
+        cam.position.set(...position);
+        cam.lookAt(...target);
+        cam.updateMatrixWorld();
+        const top = MAIN_SPHERE.position[1] + MAIN_SPHERE.radius;
+        const seen = [...POSITIONS.map(point3), [0, top, 0] as const].map(([x, y, z]) =>
+          new THREE.Vector3(x, y, z).project(cam),
+        );
+        for (const q of seen) expect(Math.max(Math.abs(q.x), Math.abs(q.y))).toBeLessThan(0.9);
+        // The viewer's own end zone is at the top (ui-spec §7.2).
+        const own = seen[POSITIONS.indexOf(side === 'BLUE' ? 'PLUS' : 'MINUS')]!;
+        const other = seen[POSITIONS.indexOf(side === 'BLUE' ? 'MINUS' : 'PLUS')]!;
+        expect(own.y).toBeGreaterThan(other.y);
+      }
+    }
   });
 
   it('ball cam sits behind the ball, looking toward the active side’s goal', () => {

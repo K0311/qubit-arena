@@ -109,8 +109,9 @@ export function Board2D({
   return (
     <svg
       // With moves to show, the other lines fade so the playable paths stand out.
-      className={`board2d${playable.length > 0 ? ' has-playable' : ''}`}
-      viewBox="-160 -100 320 200"
+      className={`board2d${decorative ? ' board2d--map' : ''}${playable.length > 0 ? ' has-playable' : ''}`}
+      // The minimap has no end zone labels at the sides, so it can sit closer.
+      viewBox={decorative ? '-98 -96 196 196' : '-160 -100 320 200'}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : 'Board'}
       aria-hidden={decorative || undefined}
@@ -215,7 +216,7 @@ export function Board2D({
               />
               {showLabels && (
                 <text x={lx} y={ly} className="board2d__edge-label">
-                  {e.gates.map((g) => CARD_LABEL[g]).join(', ')}
+                  {e.gates.map((g) => CARD_LABEL[g]).join(' ')}
                 </text>
               )}
             </g>
@@ -278,7 +279,7 @@ export function Board2D({
                     </>
                   )}
                 </g>
-                <text className="board2d__ket" y={DOME + 11}>
+                <text className="board2d__ket" y={DOME + 11} fill={stateColors[p]}>
                   {KET[p]}
                 </text>
               </g>
@@ -288,7 +289,7 @@ export function Board2D({
                   y={y < 0 ? -DOME - 10 : DOME + 19}
                   fill={team}
                 >
-                  {en.game.endzoneLabel(KET[p]!, zone)}
+                  {en.game.endzoneLabel(zone)}
                 </text>
               )}
             </g>
@@ -320,6 +321,11 @@ export function Board2D({
             opacity={0.25}
           />
         </g>
+      )}
+      {decorative && inFog && (
+        <text className="board2d__fog-word" y={3} textAnchor="middle">
+          {en.game.fogOwner.NONE}
+        </text>
       )}
       {/* Test hooks follow the server state, never the animation (ui-spec §14). */}
       {inFog ? (

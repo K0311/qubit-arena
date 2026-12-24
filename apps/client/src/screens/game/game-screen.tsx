@@ -39,28 +39,53 @@ import { TeamFogTip } from './team-fog-tip';
 import { Banner, Clocks, Scoreboard, TurnBar, TurnToast } from './hud';
 import { GateReference, TeamPanel } from './side-panels';
 import { FullscreenButton } from './fullscreen';
+import { BoardCaptions, SoloScore, TurnPill } from './solo-hud';
 import './game.css';
 import './overlays.css';
+import './solo.css';
 
 const STAGE_W = 1920;
 const STAGE_H = 1080;
 
+type StageSize = { width: number; height: number; scale: number };
+
 /**
- * The game is laid out on the 1920 × 1080 grid of ui-spec §7.1 and scaled to the window, so
- * every region keeps its place from 1920×1080 down to 1280×720.
+ * Team and the tutorial are laid out on the 1920 × 1080 grid of ui-spec §7.1 and scaled to the
+ * window. Solo (`flow`) fills the window instead: it only shrinks below 1280 × 760, so small text
+ * stays readable, and grows past 1440 × 900.
  */
-function Stage({ children }: { children: ReactNode }) {
-  const [scale, setScale] = useState(1);
+function useStage(flow: boolean): StageSize {
+  const [win, setWin] = useState({ w: window.innerWidth, h: window.innerHeight });
   useLayoutEffect(() => {
-    const fit = () =>
-      setScale(Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H) || 1);
+    const fit = () => setWin({ w: window.innerWidth, h: window.innerHeight });
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
+  if (!flow) {
+    const scale = Math.min(win.w / STAGE_W, win.h / STAGE_H) || 1;
+    return { width: STAGE_W, height: STAGE_H, scale };
+  }
+  const small = Math.min(win.w / 1280, win.h / 760);
+  const scale = (small < 1 ? small : Math.max(1, Math.min(win.w / 1440, win.h / 900))) || 1;
+  return { width: win.w / scale, height: win.h / scale, scale };
+}
+
+function Stage({
+  size: { width, height, scale },
+  className = '',
+  children,
+}: {
+  size: StageSize;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="stage-wrap">
-      <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+      <div
+        className={`stage ${className}`}
+        style={{ width, height, transform: `translate(-50%, -50%) scale(${scale})` }}
+      >
         {children}
       </div>
     </div>
@@ -108,6 +133,11 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  // Solo windows. The state is what the game teaches, so it starts open; the log starts closed,
+  // except for spectators, who have no hand to look at.
+  const [stateOpen, setStateOpen] = useState(true);
+  const [logOpen, setLogOpen] = useState<boolean | null>(null);
+  const stateButton = useRef<HTMLButtonElement>(null);
   const { gameMs, turnMs } = useClocks(view);
   const reveal = useChallengeReveal(view);
   const settings = useSettings();
@@ -121,6 +151,8 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const viewer = view?.viewer ?? 'SPECTATOR';
   const you: PlayerId | null = viewer === 'SPECTATOR' ? null : viewer;
   const mode = view?.config.mode ?? room?.mode ?? 'SOLO';
+  const solo = mode === 'SOLO' && !tutorial;
+  const stage = useStage(solo);
   const mySide: Side | null = you ? sideOf(mode, you) : null;
   const hand = useMemo<readonly Card[]>(() => (you && view?.hands[you]) || [], [you, view]);
   const selected = hand.find((c) => c.id === selectedId) ?? null;
@@ -221,11 +253,39 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
     swirl: settings.swirl,
     fogOwner: view.fogOwner ?? null,
   };
+  const showLog = logOpen ?? !you;
+  const icons = (
+    <>
+      <button
+        type="button"
+        className="game-help"
+        aria-label={en.game.help}
+        onClick={() => setHelp(true)}
+      >
+        ?
+      </button>
+      {you && !tutorial && <EmotePicker />}
+      <FullscreenButton />
+    </>
+  );
+  const leaveButton = (
+    <Button variant="secondary" size="small" onClick={() => setConfirmLeave(true)}>
+      {en.game.leave}
+    </Button>
+  );
+  const clocks = !tutorial && (
+    <Clocks
+      gameMs={gameMs}
+      turnMs={view.phase === 'PLAYING' ? turnMs : null}
+      turnTotalMs={view.config.turnTimerMs}
+      deckCount={view.deckCount}
+    />
+  );
   const board2d = <AnimatedBoard2D {...boardProps} player={player} view={view} />;
 
   return (
     <main
-      className={`game game--${team ? 'team' : 'solo'}${you ? '' : ' game--spectator'}${cinematic ? ' game--result' : ''}`}
+      className={`game game--${team ? 'team' : 'solo'}${use3D ? '' : ' game--2d'}${tutorial ? ' game--tutorial' : ''}${you ? '' : ' game--spectator'}${cinematic ? ' game--result' : ''}`}
       data-testid="game-screen"
     >
       {/* ui-spec §1: the stage is 16:9 and mobile is out of scope; upright, it is too small to play. */}
@@ -233,12 +293,38 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
         <span aria-hidden="true">⟳</span>
         {en.game.rotateHint}
       </div>
-      <Stage>
-        <Scoreboard score={view.score} target={view.config.targetScore} />
-        <div className="game-top">
-          <TurnBar mode={mode} turn={view.turn} you={you} />
-          <Banner rows={rows} logLength={view.log.length} />
-        </div>
+      <Stage
+        size={stage}
+        className={
+          solo
+            ? `stage--flow${stage.height < 820 ? ' is-short' : ''}${stage.width < 1340 ? ' is-narrow' : ''}`
+            : ''
+        }
+      >
+        {solo ? (
+          <header className="solo-top">
+            <SoloScore room={room} view={view} you={you} />
+            <TurnPill room={room} view={view} you={you} />
+            {clocks}
+            <div className="solo-top__icons">
+              {icons}
+              {leaveButton}
+            </div>
+          </header>
+        ) : (
+          <>
+            <Scoreboard score={view.score} target={view.config.targetScore} />
+            <div className="game-top">
+              <TurnBar mode={mode} turn={view.turn} you={you} />
+              <Banner rows={rows} logLength={view.log.length} />
+            </div>
+            <div className="game-actions">
+              {leaveButton}
+              {icons}
+            </div>
+            {clocks}
+          </>
+        )}
         <TurnToast active={myTurn} isBusy={isBusy} />
         {team && (
           <TeamFogTip
@@ -247,38 +333,16 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
             enabled={settings.tips && !tutorial}
           />
         )}
-        <div className="game-actions">
-          <Button variant="secondary" size="small" onClick={() => setConfirmLeave(true)}>
-            {en.game.leave}
-          </Button>
-          <button
-            type="button"
-            className="game-help"
-            aria-label={en.game.help}
-            onClick={() => setHelp(true)}
-          >
-            ?
-          </button>
-          {you && !tutorial && <EmotePicker />}
-          <FullscreenButton />
-        </div>
-        {!tutorial && (
-          <Clocks
-            gameMs={gameMs}
-            turnMs={view.phase === 'PLAYING' ? turnMs : null}
-            turnTotalMs={view.config.turnTimerMs}
-            deckCount={view.deckCount}
-          />
+        {!solo && (
+          <div className="game-left">
+            {tutorial
+              ? tutorial.left
+              : sides.map((s) => (
+                  <TeamPanel key={s} side={s} mode={mode} room={room} view={view} you={you} />
+                ))}
+            {!tutorial && <GateReference focus={selected?.kind ?? null} />}
+          </div>
         )}
-
-        <div className="game-left">
-          {tutorial
-            ? tutorial.left
-            : sides.map((s) => (
-                <TeamPanel key={s} side={s} mode={mode} room={room} view={view} you={you} />
-              ))}
-          {!tutorial && <GateReference focus={selected?.kind ?? null} />}
-        </div>
 
         <div className="game-board" data-board={use3D ? '3D' : '2D'} ref={boardRef}>
           {use3D ? (
@@ -291,9 +355,12 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
                   active={sideOf(mode, view.turn)}
                   reduceMotion={reduceMotion}
                   player={player}
+                  scale={stage.scale}
+                  {...(solo ? { onSphereClick: () => setStateOpen(true) } : {})}
                 />
               </Suspense>
               <div className="board-minimap" aria-label={en.settings.minimap}>
+                <span className="board-minimap__title">{en.game.map}</span>
                 <Board2D
                   ball={view.ball}
                   orientation={orientation}
@@ -321,10 +388,30 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
           ) : (
             board2d
           )}
+          {solo && (
+            <>
+              <Banner rows={rows} logLength={view.log.length} />
+              <BoardCaptions
+                rows={rows}
+                room={room}
+                view={view}
+                you={you}
+                // In 3D the state window reaches down over the figure line, and says the same.
+                figure={!(use3D && stateOpen)}
+              />
+            </>
+          )}
           <Dice player={player} view={view} />
           <ImpactFx player={player} reduce={reduceMotion} boardRef={boardRef} />
         </div>
-        <CardFly view={view} you={you} speed={settings.speed} reduce={reduceMotion} sides={sides} />
+        <CardFly
+          view={view}
+          you={you}
+          speed={settings.speed}
+          reduce={reduceMotion}
+          sides={sides}
+          {...(solo ? { stage } : {})}
+        />
 
         <div className="game-deck">
           <div className="game-deck__stack">
@@ -362,7 +449,20 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
 
         {you && (
           <div className="game-play">
-            {/* A dim PLAY CARD looked broken; the disabled button says what it is waiting for. */}
+            {solo && (
+              <div className="solo-preview">
+                {en.game.preview}
+                {preview ? (
+                  <b className="ket" data-testid="preview-line">
+                    {preview.line}
+                    {preview.note && <small>{preview.note}</small>}
+                  </b>
+                ) : (
+                  <span>{en.game.previewEmpty}</span>
+                )}
+              </div>
+            )}
+            {/* A dim Play card looked broken; the disabled button says what it is waiting for. */}
             <Button
               data-testid="play-card"
               className={canPlay ? undefined : 'game-play__idle'}
@@ -371,8 +471,8 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
             >
               {canPlay ? en.game.playCard : myTurn ? en.game.pickCard : en.game.notYourTurn}
             </Button>
-            <span className="caption">{caption}</span>
-            {preview && (
+            <span className="caption">{solo && myTurn ? en.game.playNote : caption}</span>
+            {!solo && preview && (
               <span className="game-play__preview ket" data-testid="preview-line">
                 {preview.line}
                 {preview.note ? ` · ${preview.note}` : ''}
@@ -382,9 +482,54 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
         )}
         {!you && <p className="game-spectating caption">{en.game.spectating}</p>}
 
-        {(!tutorial || tutorial.statePanel) && <AnimatedStatePanel player={player} view={view} />}
-
-        {tutorial ? tutorial.right : <ActionLog rows={rows} room={room} />}
+        {solo ? (
+          <>
+            {!stateOpen && (
+              <button
+                ref={stateButton}
+                type="button"
+                className="solo-window-button solo-window-button--state"
+                aria-expanded={false}
+                onClick={() => setStateOpen(true)}
+              >
+                {en.game.quantumStateButton}
+                <i aria-hidden="true">›</i>
+              </button>
+            )}
+            <button
+              type="button"
+              className="solo-window-button solo-window-button--log"
+              aria-expanded={showLog}
+              onClick={() => setLogOpen(!showLog)}
+            >
+              {en.game.actionLogButton}
+              <small>{en.game.logTurn(rows.filter((r) => r.kind === 'card').length)}</small>
+              <i aria-hidden="true">›</i>
+            </button>
+            {/* Closed windows stay in the page, hidden, so the test ids are always there. */}
+            <div className="solo-window solo-window--state" hidden={!stateOpen}>
+              <AnimatedStatePanel
+                player={player}
+                view={view}
+                onClose={() => {
+                  setStateOpen(false);
+                  // The button exists only once the window is closed.
+                  setTimeout(() => stateButton.current?.focus());
+                }}
+              />
+            </div>
+            <div className="solo-window solo-window--log" hidden={!showLog}>
+              <ActionLog rows={rows} room={room} onClose={() => setLogOpen(false)} />
+            </div>
+          </>
+        ) : (
+          <>
+            {(!tutorial || tutorial.statePanel) && (
+              <AnimatedStatePanel player={player} view={view} />
+            )}
+            {tutorial ? tutorial.right : <ActionLog rows={rows} room={room} />}
+          </>
+        )}
         {tutorial?.coach}
 
         {team && you && mySide && <TeamChat side={mySide} />}
