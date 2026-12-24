@@ -52,7 +52,6 @@ and more pastel than the hex values; tune them against the renders above.
 | Gold accent (ball glow, Bloch tip, banners) | `#FFD166` |
 | Rim / beam | `#598CFF` |
 | Text | `#ECEEF6` |
-| Board base | `#04050A` |
 
 * Team colours are in ui-spec §2.1: Blue `#3D8CFF`, Red `#FF4646`.
 * In Team mode the end zone rings and labels use the team colour ("\|+⟩ BLUE ENDZONE", "\|−⟩ RED ENDZONE").
@@ -63,10 +62,10 @@ and more pastel than the hex values; tune them against the renders above.
 |---|---|---|
 | **Dome characters** (one per position) | Half-sphere in the state colour, two white oval eyes, glowing ring underneath. End zones get a second, brighter ring and a label. | Gentle floating bob, each with its own phase. Eyes blink every 2–5 s (sometimes a double blink) and drift slowly. **Everyone watches the ball while it flies.** When the ball lands on a character's head: "> <" eyes plus a bouncy squash (spring). |
 | **Edges** | Thin tube with a colour gradient from one end's colour to the other. One-way edges have a cone arrowhead in the target colour. Gate label in the middle; lines through the centre are labelled near one end. | On your turn, edges that start at the ball's position **and** can be played from the current hand glow brighter, and every other edge fades to opacity 0.14 (labels 0.35). The ring under the ball glows brightest. |
-| **Orbit swirl** | About 57 thin closed loops around the ring radius, wobbling in and out and up and down, in the six state colours plus white, gold and rim blue. | Three layers rotate at different speeds (1.0, −0.6, 1.5) with a slow brightness pulse. Base opacity 0.28 so the gate lines stay readable; brightness and opacity are adjustable in Settings. |
+| **Orbit swirl** | About 57 thin closed loops around the ring radius, wobbling in and out and up and down, in the six state colours plus white, gold and rim blue. | Three layers rotate at different speeds (0.05, −0.075 and 0.10 rad/s) with a slow brightness pulse. Base opacity 0.26, additive, so the gate lines stay readable; brightness and opacity are adjustable in Settings. |
 | **Ball token** | Brown football with white laces and a gold glow ring under it. Cosmetic options (per player): heart, star. | Hidden until the first kickoff. Rests on top of a dome. Idle animation: the football rocks gently, the heart beats, the star sways and twinkles. |
 | **Bloch sphere** | Transparent blue glass sphere floating above the centre: latitude/longitude grid, x/y/z axes, six coloured dots with labels. A white state vector with a gold tip. A thin beam and a double ring "pad" link it to the board. | Its +x (\|+⟩) axis points at the board's \|+⟩ so sphere and board read the same way. The vector animates together with the ball (§4). |
-| **Sky** | Procedural deep space: two star layers (many faint, some bright) and a Milky Way band with dust lanes, a warm core and blue arms. | Static. A cheap skybox texture is fine on the web. |
+| **Sky** | Procedural deep space: two star layers (many faint, some bright) and a faint nebula band. It is one canvas behind the whole app (ui-spec §2.4); the 3D board is transparent and shows it. | Turns 0.004 rad/s; the faint stars twinkle. A still picture with reduced motion. |
 
 ### Our extension: partner qubit and fog
 

@@ -1,3 +1,4 @@
+import { useReduceMotion } from '../../lib/use-reduce-motion';
 import {
   lazy,
   Suspense,
@@ -112,9 +113,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const settings = useSettings();
   const [webgl] = useState(hasWebGL);
   const use3D = settings.board === '3D' && webgl;
-  const reduceMotion =
-    settings.reduceMotion === 'on' ||
-    (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = useReduceMotion();
   // visual-design §4: one queue turns new log entries into animations for every view of the board.
   const player = useAnimationPlayer(view, { speed: settings.speed, reduce: reduceMotion });
   const isBusy = useCallback(() => player.busy(performance.now()), [player]);

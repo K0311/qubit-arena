@@ -17,7 +17,7 @@ Which document wins:
 | Topic | Rule |
 |---|---|
 | Design size | 1920 × 1080. All positions below are on this grid. The layout must still work at **1280 × 720** (scale down; side columns shrink to 300 px). Mobile is out of scope; the menus and lobby still fit a phone, and the game screen asks a phone held upright to turn sideways. |
-| Background | Dark space: navy gradient, star layers and a Milky Way / nebula band (visual-design §3 "Sky"). Built with CSS/canvas or three.js — **never ship the reference PNGs as assets**. |
+| Background | One night sky for the whole app, drawn in code (§2.4 Sky) — **never ship the reference PNGs as assets**. |
 | Frames | Panels are rounded rectangles (radius 16–24) with a 1.5 px `stroke/subtle` border and `surface/panel` at ~85 % opacity. Important panels get a coloured border plus a soft outer glow in the same colour (see `ref-03`, `ref-04`). |
 | Kets | Every state label (\|0⟩, \|+⟩, \|−i⟩ …) uses **IBM Plex Mono**. Use the real minus sign "−" (U+2212). |
 | Colour is never the only signal | Teams also have a label (BLUE/RED) and seat (P1…P4); gate cards always show their letter. |
@@ -87,6 +87,8 @@ Self-hosted with `@fontsource` so the game works offline at the demo. IBM Plex h
 * **Buttons:** Primary (`ink` fill, `on-light` text, → at the right end that moves 4 px on hover, height 48) and Secondary (transparent, `hair` border, height 44). There is no red button: in "Leave?" the primary button is **Stay**.
 * **Segmented control:** `hair` border, selected part `rgba(236,238,246,.14)` with `ink` text. **Switch:** 44 × 26, `ink` when on. **Stepper:** − value + in one box. **Input:** height 48, `well` fill.
 * **Pill:** mono 11, `hair` border, no fill. **Modal:** `scrim` behind a panel. **Toast:** `hud-solid`, thin border, `error` border for errors.
+* **Sky** (`components/space-background.tsx`, `sky/sky-renderer.ts`): one WebGL canvas outside the routes, so the stars do not jump when the screen changes, and the 3D board shows it through. At most 30 frames a second and 1.5 device pixels; a still picture with reduced motion or on a machine that cannot keep up; a CSS sky when there is no graphics card. No three.js on the menus.
+* **Notebook lines:** a 32 px `line` grid that fades out at 34 % of the height, and a pink margin line at x = 44 (not in the game, not under 1200 px).
 * Keyboard focus: 2 px `accent` outline, 3 px away.
 
 ---
