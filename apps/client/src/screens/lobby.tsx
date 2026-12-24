@@ -3,16 +3,16 @@ import { useNavigate, useSearchParams } from 'react-router';
 import type { Mode } from '@qa/engine';
 import type { RoomSummary } from '@qa/protocol';
 import { roomPath } from '../components/in-room-bar';
+import { MatchFigure, WaitingRing } from '../components/character';
 import { Button } from '../components/ui/button';
 import { SkeletonRows } from '../components/ui/loader';
+import { PageHead } from '../components/ui/page-head';
 import { Panel } from '../components/ui/panel';
-import { Pill } from '../components/ui/pill';
 import { en } from '../i18n/en';
 import { minutesSeconds } from '../lib/format';
 import { send } from '../net/connection';
 import { usePlayerName } from '../state/player-name';
 import { useGame } from '../state/store';
-import { stateColors } from '../theme/state-colors';
 
 type Filter = 'all' | 'solo' | 'team';
 const LIST_EVERY_MS = 3000;
@@ -30,14 +30,14 @@ function SeatDots({ filled, seats }: { filled: number; seats: number }) {
       {Array.from({ length: seats }, (_, i) => (
         <i key={i} className={`seat-dot ${i < filled ? 'is-on' : ''}`} />
       ))}
-      <span className="ket muted">
+      <span>
         {filled}/{seats}
       </span>
     </span>
   );
 }
 
-function RoomRow({ r }: { r: RoomSummary }) {
+function RoomRow({ r, showMode }: { r: RoomSummary; showMode: boolean }) {
   const [name] = usePlayerName();
   const mine = useGame((s) => s.room);
   const navigate = useNavigate();
@@ -45,79 +45,54 @@ function RoomRow({ r }: { r: RoomSummary }) {
   // Our own room shows up in the list after the browser's Back button; joining it again only
   // earns an error, so the button takes the player back to it instead.
   const isMine = mine?.code === r.code;
-  return (
-    <li
-      className={`lobby-room ${open ? '' : 'lobby-room--live'}`}
-      data-testid={`room-row-${r.code}`}
-    >
-      <div className="lobby-room__name">
-        <strong title={r.name}>{r.name}</strong>
-        <span className="ket muted small">{r.code}</span>
-      </div>
-      <span>
-        <Pill tone={r.mode === 'SOLO' ? 'blue' : 'purple'}>{en.modes[r.mode]}</Pill>
-      </span>
-      <SeatDots filled={r.players} seats={r.seats} />
-      <span className="muted">
-        {r.settings.targetScore} pts ·{' '}
-        <span className="ket">{minutesSeconds(r.settings.timeLimitMs)}</span>
-      </span>
-      <span>
-        <Pill tone={r.status === 'WAITING' ? 'green' : 'grey'}>
-          {r.status === 'WAITING' ? en.lobby.waiting : en.lobby.playing}
-        </Pill>
-      </span>
-      {isMine ? (
-        <Button
-          size="small"
-          data-testid={`room-row-${r.code}-join`}
-          onClick={() => navigate(roomPath(mine.code, mine.status))}
-        >
-          {mine.status === 'WAITING' ? en.lobby.backToRoom : en.lobby.backToGame}
-        </Button>
-      ) : (
-        <Button
-          size="small"
-          variant={open ? 'primary' : 'secondary'}
-          data-testid={`room-row-${r.code}-join`}
-          onClick={() =>
-            send({
-              type: 'JOIN_ROOM',
-              code: r.code,
-              role: open ? 'PLAYER' : 'SPECTATOR',
-              playerName: name,
-            })
-          }
-        >
-          {open ? en.lobby.join : en.lobby.watch}
-        </Button>
-      )}
-    </li>
-  );
-}
-
-/** The six state domes in a ring, as on the main menu, around an empty ball spot. */
-function EmptyRing() {
-  const spots: [keyof typeof stateColors, number, number][] = [
-    ['PLUS', 50, 0],
-    ['MINUS_I', 88, 30],
-    ['ONE', 80, 78],
-    ['MINUS', 50, 96],
-    ['PLUS_I', 20, 78],
-    ['ZERO', 12, 30],
+  const enter = (role: 'PLAYER' | 'SPECTATOR') =>
+    send({ type: 'JOIN_ROOM', code: r.code, role, playerName: name });
+  const facts = [
+    r.code,
+    ...(showMode ? [en.modes[r.mode]] : []),
+    en.lobby.match(r.settings.targetScore, minutesSeconds(r.settings.timeLimitMs)),
+    r.status === 'WAITING' ? en.lobby.waiting : en.lobby.playing,
   ];
   return (
-    <div className="empty-ring" aria-hidden="true">
-      <div className="empty-ring__orbit" />
-      {spots.map(([pos, x, y]) => (
-        <i
-          key={pos}
-          className="empty-ring__dome"
-          style={{ left: `${x}%`, top: `${y}%`, background: stateColors[pos] }}
-        />
-      ))}
-      <i className="empty-ring__ball" />
-    </div>
+    <li className="lobby-room" data-testid={`room-row-${r.code}`}>
+      <div className="lobby-room__name">
+        <strong title={r.name}>{r.name}</strong>
+        <span>{facts.join(' · ')}</span>
+      </div>
+      <SeatDots filled={r.players} seats={r.seats} />
+      <div className="lobby-room__buttons">
+        {isMine ? (
+          <Button
+            size="small"
+            data-testid={`room-row-${r.code}-join`}
+            onClick={() => navigate(roomPath(mine.code, mine.status))}
+          >
+            {mine.status === 'WAITING' ? en.lobby.backToRoom : en.lobby.backToGame}
+          </Button>
+        ) : (
+          <>
+            {open && (
+              <Button
+                size="small"
+                variant="secondary"
+                data-testid={`room-row-${r.code}-watch`}
+                onClick={() => enter('SPECTATOR')}
+              >
+                {en.lobby.watch}
+              </Button>
+            )}
+            <Button
+              size="small"
+              variant={open ? 'primary' : 'secondary'}
+              data-testid={`room-row-${r.code}-join`}
+              onClick={() => enter(open ? 'PLAYER' : 'SPECTATOR')}
+            >
+              {open ? en.lobby.join : en.lobby.watch}
+            </Button>
+          </>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -138,51 +113,69 @@ function RoomList({ filter, rooms }: { filter: Filter; rooms: RoomSummary[] | nu
   if (rooms.length === 0) {
     return (
       <div className="lobby-empty" data-testid="lobby-empty">
-        <EmptyRing />
+        <p className="lobby-empty__caption" aria-hidden="true">
+          {en.lobby.emptyFigure}
+        </p>
+        <div className="lobby-empty__figure">
+          <WaitingRing />
+        </div>
         <h2>{en.lobby.emptyTitle}</h2>
-        <p className="muted">{en.lobby.emptyBody}</p>
+        <p>{en.lobby.emptyBody}</p>
       </div>
     );
   }
   return (
     <div className="lobby-rooms__list">
-      <div className="lobby-room lobby-room--head caption" aria-hidden="true">
+      <div className="lobby-room lobby-room--head" aria-hidden="true">
         <span>{en.lobby.room}</span>
-        <span>{en.lobby.modeCol}</span>
         <span>{en.lobby.players}</span>
-        <span>{en.lobby.settings}</span>
-        <span>{en.lobby.status}</span>
         <span />
       </div>
       <ul className="lobby-rooms__rows" data-testid="room-list">
         {rooms.map((r) => (
-          <RoomRow key={r.code} r={r} />
+          <RoomRow key={r.code} r={r} showMode={filter === 'all'} />
         ))}
       </ul>
     </div>
   );
 }
 
-function QuickTile({ mode }: { mode: Mode }) {
+/** One mode: its figure and a button. Without a chosen mode: one button for each. */
+function QuickMatch({ locked }: { locked: Mode | undefined }) {
   const [name] = usePlayerName();
-  const seats = mode === 'SOLO' ? ['blue', 'red'] : ['blue', 'blue', 'red', 'red'];
-  return (
-    <button
-      type="button"
-      className="quick-tile"
+  const start = (mode: Mode, label: string) => (
+    <Button
+      key={mode}
       data-testid={`lobby-quick-${mode.toLowerCase()}`}
       onClick={() => send({ type: 'QUICK_MATCH', mode, playerName: name })}
     >
-      <span className="quick-tile__title">{en.modes[mode]}</span>
-      <span className="quick-tile__seats" aria-hidden="true">
-        {seats.map((s, i) => (
-          <i key={i} className={`seat-dot seat-dot--${s}`} />
-        ))}
-      </span>
-      <span className="muted small">
-        {mode === 'SOLO' ? en.lobby.soloPlayers : en.lobby.teamPlayers}
-      </span>
-    </button>
+      {label}
+    </Button>
+  );
+  if (!locked) {
+    return (
+      <Panel title={en.lobby.quick}>
+        <div className="quick__both">
+          {(['SOLO', 'TEAM'] as const).map((m) => start(m, en.modes[m]))}
+        </div>
+      </Panel>
+    );
+  }
+  const solo = locked === 'SOLO';
+  return (
+    <Panel title={en.lobby.quick} aside={solo ? en.lobby.soloPlayers : en.lobby.teamPlayers}>
+      <div className="quick__figure">
+        <MatchFigure
+          blue={solo ? ['blue'] : ['blue', 'blue']}
+          red={solo ? ['red'] : ['red', 'red']}
+        />
+      </div>
+      <div className="quick__row">
+        <p className="quick__title">{en.modes[locked]}</p>
+        <span>{en.lobby.quickWho[locked]}</span>
+      </div>
+      {start(locked, en.lobby.quick)}
+    </Panel>
   );
 }
 
@@ -197,22 +190,14 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
   const [visibility, setVisibility] = useState<'PUBLIC' | 'PRIVATE'>('PUBLIC');
   const [roomName, setRoomName] = useState(en.lobby.defaultRoomName(name).slice(0, 40));
   const [code, setCode] = useState('');
-  const quickModes: Mode[] = locked ? [locked] : ['SOLO', 'TEAM'];
 
   return (
     <div className="lobby__side">
-      <Panel title={en.lobby.quick}>
-        <p className="muted">{en.lobby.quickHint}</p>
-        <div className="quick-tiles">
-          {quickModes.map((m) => (
-            <QuickTile key={m} mode={m} />
-          ))}
-        </div>
-      </Panel>
+      <QuickMatch locked={locked} />
 
       <Panel title={en.lobby.create}>
         <form
-          className="form"
+          className="lobby-create"
           onSubmit={(e) => {
             e.preventDefault();
             send({
@@ -224,23 +209,24 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
             });
           }}
         >
-          <div className="row wrap">
-            {!locked && (
-              <div className="segmented" role="radiogroup" aria-label={en.lobby.modeCol}>
-                {(['SOLO', 'TEAM'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === m}
-                    className={mode === m ? 'is-on' : ''}
-                    onClick={() => setPicked(m)}
-                  >
-                    {en.modes[m]}
-                  </button>
-                ))}
-              </div>
-            )}
+          {!locked && (
+            <div className="segmented" role="radiogroup" aria-label={en.lobby.modeCol}>
+              {(['SOLO', 'TEAM'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m}
+                  className={mode === m ? 'is-on' : ''}
+                  onClick={() => setPicked(m)}
+                >
+                  {en.modes[m]}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="lobby-create__row">
+            <label htmlFor="room-name">{en.lobby.roomName}</label>
             <div className="segmented" role="radiogroup" aria-label="Visibility">
               {(['PUBLIC', 'PRIVATE'] as const).map((v) => (
                 <button
@@ -256,15 +242,13 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
               ))}
             </div>
           </div>
-          <label className="field">
-            <span className="caption">{en.lobby.roomName}</span>
-            <input
-              value={roomName}
-              maxLength={40}
-              onChange={(e) => setRoomName(e.target.value)}
-              data-testid="lobby-room-name"
-            />
-          </label>
+          <input
+            id="room-name"
+            value={roomName}
+            maxLength={40}
+            onChange={(e) => setRoomName(e.target.value)}
+            data-testid="lobby-room-name"
+          />
           <Button type="submit" data-testid="lobby-create">
             {en.lobby.createButton}
           </Button>
@@ -273,7 +257,7 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
 
       <Panel title={en.lobby.joinByCode}>
         <form
-          className="row"
+          className="lobby-join"
           onSubmit={(e) => {
             e.preventDefault();
             const clean = code.trim().toUpperCase();
@@ -281,7 +265,6 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
           }}
         >
           <input
-            className="ket code-input"
             aria-label={en.lobby.joinByCode}
             placeholder={en.lobby.codePlaceholder}
             value={code}
@@ -289,9 +272,7 @@ function SidePanels({ locked }: { locked: Mode | undefined }) {
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             data-testid="lobby-code"
           />
-          <Button type="submit" variant="secondary">
-            {en.lobby.joinButton}
-          </Button>
+          <Button type="submit">{en.lobby.joinButton}</Button>
         </form>
       </Panel>
     </div>
@@ -312,53 +293,50 @@ export function Lobby() {
     { id: 'team', label: en.lobby.team },
   ];
   return (
-    <main className="screen lobby">
-      <header className="screen__header lobby__header">
-        <div>
-          <div className="caption lobby__kicker">{en.lobby.kicker}</div>
-          <div className="row">
-            <h1>{en.lobby.title}</h1>
-            {locked && (
-              <span data-testid="lobby-mode">
-                <Pill tone={locked === 'SOLO' ? 'blue' : 'purple'}>{en.modes[locked]}</Pill>
-              </span>
-            )}
-          </div>
-        </div>
-        <Button variant="secondary" size="small" onClick={() => navigate('/play')}>
-          {en.common.back}
-        </Button>
-      </header>
+    <main className="page lobby">
+      <PageHead
+        eyebrow={en.lobby.eyebrow}
+        title={en.lobby.title}
+        aside={
+          locked && (
+            <span className="lobby__mode" data-testid="lobby-mode">
+              {en.modes[locked]}
+            </span>
+          )
+        }
+        onBack={() => navigate('/play')}
+      />
       <div className="lobby__grid">
         <Panel
           className="lobby-rooms"
-          title={en.lobby.rooms}
+          title={
+            <>
+              {en.lobby.rooms} · <span data-testid="lobby-room-count">{rooms?.length ?? 0}</span>
+            </>
+          }
           aside={
-            <span data-testid="lobby-room-count">{en.lobby.roomCount(rooms?.length ?? 0)}</span>
+            <>
+              <i className="live-dot" aria-hidden="true" />
+              {en.lobby.live}
+            </>
           }
         >
-          <div className="lobby-rooms__head">
-            <span className="lobby-live">
-              <i aria-hidden="true" />
-              {en.lobby.live}
-            </span>
-            {!locked && (
-              <div className="segmented" role="tablist">
-                {filters.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === f.id}
-                    className={filter === f.id ? 'is-on' : ''}
-                    onClick={() => setParams(f.id === 'all' ? {} : { mode: f.id })}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {!locked && (
+            <div className="segmented" role="tablist">
+              {filters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === f.id}
+                  className={filter === f.id ? 'is-on' : ''}
+                  onClick={() => setParams(f.id === 'all' ? {} : { mode: f.id })}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
           <RoomList filter={filter} rooms={rooms} />
         </Panel>
         <SidePanels locked={locked} />

@@ -37,99 +37,63 @@
   font-size: 13px;
 }
 
-/* ---- mode select ---- */
-.mode-grid {
-  /* Fill the screen height and centre the cards; they used to sit in the top half. */
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(260px, 460px));
-  justify-content: center;
-  align-content: center;
-  gap: var(--space-6);
-}
-.mode-card {
-  min-height: 480px;
+/* ---- a page: number, serif title, back button, content (ui-spec §2.4) ---- */
+.page {
+  min-height: 100vh;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 64px 80px 40px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  align-items: flex-start;
-  padding: var(--space-6);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  gap: 32px;
 }
-.mode-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
 }
-.mode-card .pill {
-  align-self: flex-end;
-}
-.mode-card h2 {
+.page-head__eyebrow {
   margin: 0;
-  font-size: 30px;
+  font: 400 13px var(--font-mono);
+  color: var(--accent);
 }
-.mode-card p {
-  margin: 0;
-  font-size: 16px;
-  color: var(--text-muted);
-  line-height: 1.55;
-  flex: 1;
-}
-.mode-card > .btn {
-  width: 100%;
-}
-.mode-screen {
-  min-height: 100vh;
-}
-.mode-card__buttons {
-  width: 100%;
-  display: grid;
-  gap: var(--space-3);
-}
-.mode-card__buttons .btn {
-  width: 100%;
-}
-.mode-seats {
+.page-head__row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: var(--space-3) 0;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 12px;
 }
-.mode-seat {
-  position: relative;
-  width: 44px;
-  height: 40px;
-  border-radius: 50% 50% 42% 42%;
+.page-head h1 {
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.5px;
 }
-.mode-seat--blue {
-  background: #3d8cff;
-  box-shadow: 0 0 16px #3d8cff88;
+.page-head .btn {
+  flex: none;
 }
-.mode-seat--red {
-  background: #ff4646;
-  box-shadow: 0 0 16px #ff464688;
+@media (max-height: 800px) {
+  .page {
+    padding-top: 36px;
+    padding-bottom: 24px;
+    gap: 20px;
+  }
+  .page-head__row {
+    margin-top: 8px;
+  }
+  .page-head h1 {
+    font-size: 48px;
+  }
 }
-.mode-seat--bot {
-  background: repeating-linear-gradient(135deg, #ff4646 0 6px, #c23636 6px 12px);
-  box-shadow: 0 0 16px #ff464688;
-}
-.mode-seat span {
-  position: absolute;
-  left: 50%;
-  bottom: -18px;
-  transform: translateX(-50%);
-  font-family: var(--font-ket);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-}
-.mode-seats__vs {
-  margin: 0 6px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: var(--accent-gold);
+@media (max-width: 1000px) {
+  .page {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+  .page-head h1 {
+    font-size: 40px;
+  }
 }
 
 /* Lobby (§5) lives in lobby.css; the form helpers below are shared. */
@@ -142,11 +106,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-.code-input {
-  flex: 1;
-  font-size: 20px;
-  letter-spacing: 0.12em;
 }
 
 /* Room (§6) lives in room.css. */
@@ -249,12 +208,6 @@
   text-align: center;
 }
 
-/* ---- 1280 × 720 ---- */
-@media (max-width: 1000px) {
-  .mode-grid {
-    grid-template-columns: 1fr;
-  }
-}
 /* Phones: the 360px columns and the 420px scene were wider than the screen. */
 @media (max-width: 600px) {
   /* Title and header buttons (room code, Leave) stack instead of running off the edge. */
