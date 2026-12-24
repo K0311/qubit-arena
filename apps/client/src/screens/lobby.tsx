@@ -299,7 +299,7 @@ export function Lobby() {
         title={en.lobby.title}
         aside={
           locked && (
-            <span className="lobby__mode" data-testid="lobby-mode">
+            <span className="page-tag" data-testid="lobby-mode">
               {en.modes[locked]}
             </span>
           )

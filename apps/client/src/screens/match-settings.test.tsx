@@ -16,10 +16,11 @@ describe('Room match settings (ui-spec §6, rules.md §5)', () => {
 
   it('is read-only for guests', () => {
     render(<MatchSettings config={defaultConfig('SOLO')} editable={false} />);
-    expect(screen.getByText('Only the host can change these.')).toBeTruthy();
-    for (const b of screen.getAllByRole('button'))
-      expect((b as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Set by host')).toBeTruthy();
+    // Plain text, no controls at all.
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.getByLabelText('Sudden death (tie-break)').textContent).toMatch(/^(On|Off)$/);
   });
 
   it('sends only the changed setting when the host edits', () => {

@@ -111,6 +111,12 @@ describe('Room screen (ui-spec §6)', () => {
     expect(screen.getByTestId('player-chip-P2').textContent).toMatch(/bot.*Hard/);
   });
 
+  it('says how many seats are taken and how many people watch', () => {
+    showRoom(teamSeats());
+    expect(screen.getByText('Seats · 3 of 4')).toBeTruthy();
+    expect(screen.getByText('0 watching')).toBeTruthy();
+  });
+
   it('an open seat can be taken', () => {
     showRoom(teamSeats(), { you: 'P3', host: false });
     const open = screen.getByTestId('seat-P4');
