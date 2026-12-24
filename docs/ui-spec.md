@@ -299,23 +299,21 @@ The face is one SVG (`components/cards/card-face.tsx`, 368 × 576 units, white f
 4. One caption line ("H · 180° about x+z").
 
 * **Hand** (124 px wide, less on small windows; §7.0): the face as a button; hover lifts it 4 px, selecting it lifts it 16 px with a gold outline, and the preview (`H → |+⟩`) takes the caption's place. Hovering a card for 600 ms shows a compact tip (248 px: tag, name, description, board effect) above it; it is hidden while the card is selected, so the board's preview path stays in view.
-* **Card library** (300 px, About): the face, then name, small Bloch sphere with the **rotation axis** highlighted (x for X and √X, y for Y, z for Z and S, the x+z diagonal for H; none for I), description, "Effect" box — **board moves** generated from the engine (not matrix algebra) — and the keyword in caps.
+* **Card library** (About, page 12): on the left a 360 px panel with the game's introduction, the credit and a slowly turning Bloch sphere with the six states (still with reduced motion). On the right the nine cards, five in a row. A click turns a card over, as in the gate reference window (§7.6): name, rotation, **board moves** generated from the engine (not matrix algebra) and how many the default deck holds. Test ids `library-card-{kind}`.
 
 ### 8.2 Card text (checked against rules.md §3.2 and §4)
 
-| Card | Name | Description | Board effect (Effect box) | Footer |
-|---|---|---|---|---|
-| I | Identity Gate | No change. The ball stays. | stays everywhere | KEEP THE STATE |
-| X | Pauli-X Gate | 180° about the x axis. | \|0⟩ ↔ \|1⟩, \|i⟩ ↔ \|−i⟩ · \|+⟩, \|−⟩ stay | FLIP |
-| Y | Pauli-Y Gate | 180° about the y axis. | \|0⟩ ↔ \|1⟩, \|+⟩ ↔ \|−⟩ · \|i⟩, \|−i⟩ stay | FLIP & PHASE |
-| Z | Pauli-Z Gate | 180° about the z axis (phase flip). | \|+⟩ ↔ \|−⟩, \|i⟩ ↔ \|−i⟩ · \|0⟩, \|1⟩ stay | PHASE FLIP |
-| H | Hadamard Gate | Swaps the z and x axes. | \|0⟩ ↔ \|+⟩, \|1⟩ ↔ \|−⟩, \|i⟩ ↔ \|−i⟩ | SUPERPOSITION |
-| S | Phase Gate | 90° about the z axis. | \|+⟩ → \|i⟩ → \|−⟩ → \|−i⟩ → \|+⟩ · \|0⟩, \|1⟩ stay | QUARTER TURN |
-| √X | Square Root of X | 90° about the x axis (half an X). | \|0⟩ → \|−i⟩ → \|1⟩ → \|i⟩ → \|0⟩ · \|+⟩, \|−⟩ stay | HALF FLIP |
-| Measure | Measurement | Collapses the ball to \|0⟩ or \|1⟩. | \|±⟩, \|±i⟩ → \|0⟩ or \|1⟩ (50/50) · at \|0⟩/\|1⟩: failed punt · in fog: the partner collapses too | COLLAPSE |
-| CNOT | Controlled-NOT | **Control = partner, target = ball** (Team: your own team's partner). | Partner at \|+⟩: ball at \|0⟩, \|1⟩, \|i⟩, \|−i⟩ → fog · ball at \|+⟩ → no change · ball at \|−⟩ → partner becomes \|−⟩ · in the fog a second CNOT **can** bring the ball back — the preview says when | ENTANGLE |
-
-In the card library, the CNOT illustration shows the **partner on top (control, ●)** and the **football below (target, ⊕)**.
+| Card | Name | Description | Board effect (Effect box) |
+|---|---|---|---|
+| I | Identity Gate | No change. The ball stays. | stays everywhere |
+| X | Pauli-X Gate | 180° about the x axis. | \|0⟩ ↔ \|1⟩, \|i⟩ ↔ \|−i⟩ · \|+⟩, \|−⟩ stay |
+| Y | Pauli-Y Gate | 180° about the y axis. | \|0⟩ ↔ \|1⟩, \|+⟩ ↔ \|−⟩ · \|i⟩, \|−i⟩ stay |
+| Z | Pauli-Z Gate | 180° about the z axis (phase flip). | \|+⟩ ↔ \|−⟩, \|i⟩ ↔ \|−i⟩ · \|0⟩, \|1⟩ stay |
+| H | Hadamard Gate | Swaps the z and x axes. | \|0⟩ ↔ \|+⟩, \|1⟩ ↔ \|−⟩, \|i⟩ ↔ \|−i⟩ |
+| S | Phase Gate | 90° about the z axis. | \|+⟩ → \|i⟩ → \|−⟩ → \|−i⟩ → \|+⟩ · \|0⟩, \|1⟩ stay |
+| √X | Square Root of X | 90° about the x axis (half an X). | \|0⟩ → \|−i⟩ → \|1⟩ → \|i⟩ → \|0⟩ · \|+⟩, \|−⟩ stay |
+| Measure | Measurement | Collapses the ball to \|0⟩ or \|1⟩. | \|±⟩, \|±i⟩ → \|0⟩ or \|1⟩ (50/50) · at \|0⟩/\|1⟩: failed punt · in fog: the partner collapses too |
+| CNOT | Controlled-NOT | **Control = partner, target = ball** (Team: your own team's partner). | Partner at \|+⟩: ball at \|0⟩, \|1⟩, \|i⟩, \|−i⟩ → fog · ball at \|+⟩ → no change · ball at \|−⟩ → partner becomes \|−⟩ · in the fog a second CNOT **can** bring the ball back — the preview says when |
 
 Card back (deck, opponents' hands): the same frame and dark body with two thin rings around an oval, no text. Never show the face of an opponent's card before it is played.
 
@@ -365,7 +363,7 @@ The game's stage, board, hand, preview and Play card (§7.0) against the tutoria
 
 ## 12. Settings (`/settings`)
 
-Personal settings only (room settings live in the room, §6). Saved in `localStorage`. None of them change the game state. Two columns: Display on the left; Account (with the same player badge as the main menu) and Gameplay stacked on the right.
+Personal settings only (room settings live in the room, §6). Saved in `localStorage`. None of them change the game state. Page 11, two columns: Display and Audio on the left; Account (with your player badge) and Gameplay on the right. A row has its label on the left and its control on the right.
 
 | Group | Setting | Default |
 |---|---|---|
@@ -428,14 +426,15 @@ Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `m
 
 Accounts are optional: a guest plays everything. An account keeps a rating per mode and a match history.
 
-* **Guest**: one panel (cyan frame, 520 px) with a segmented control **Sign in · Create account**, then **Name** and **Password** fields and the submit button. Create account shows the rules under the fields (name 3–24 letters, digits, spaces, `_ . -`; password at least 8 characters) and checks them before sending. The server's answer ("that name is taken", "wrong name or password") shows in a red line above the button (`account-error`), not as a toast. A muted note says guests can play and which games count for the leaderboard.
-* **Signed in**: a gold panel "Signed in as *name*" with **Leaderboard →** and **Sign out**; two cards, Solo 1v1 and Team 2v2, each with the rating in large gold Display figures, the number of games and "W · D · L"; then **Recent matches** (last 20): date, mode, result (Win green, Loss red, Draw), score `7 : 3`, the other players, and the rating change (`+16` green, `−16` red, or "not rated").
+* **Guest** (page 10): on the left a player dome with the six state colours circling it (still with reduced motion); on the right a 480 px panel with a segmented control **Sign in · Create account**, then **Name** and **Password** fields and the submit button. Create account shows the rules under the fields (name 3–24 letters, digits, spaces, `_ . -`; password at least 8 characters) and checks them before sending. The server's answer ("that name is taken", "wrong name or password") shows in a red box above the button (`account-error`), not as a toast. A muted note says guests can play and which games count for the leaderboard.
+* **Signed in**: a bar with your dome, "Signed in as" and the name, **Leaderboard →** and **Sign out**; two cards, Solo 1v1 and Team 2v2, each with the rating in large figures, the number of games and "W · D · L"; then **Recent matches** (last 20): date, mode, result (Win green, Loss red, Draw), score `7 : 3`, the other players, and the rating change (`+16` green, `−16` red, or "not rated").
 
 ## 17. Leaderboard (`/leaderboard`, P-6.1)
 
 * Segmented control **Solo 1v1 · Team 2v2** (Solo first); a guest also gets **Sign in to get ranked**.
-* One panel with a table of the top 50: rank (1–3 in gold, silver, bronze), player, rating (gold), games, wins. Your own row is tinted cyan and marked "· you".
-* Empty mode: "Nobody is ranked in this mode yet. Play a game where every seat is a signed-in player to get on the board."
+* **Top 3** (page 9, left, 440 px): the first three as domes on steps, with gold, silver and bronze rings, their names and ratings; under a line **Your rank** ("No. 7", rating and games), or "Guests are not ranked", "Not ranked in this mode yet", "Not in the top 50 yet". There are no seasons.
+* **Rankings** (right): a table of the top 50 that scrolls inside its panel: rank (1–3 in gold, silver, bronze), player, rating, games, wins. Your own row is tinted pink with a pink bar on its left edge and marked "you".
+* Empty mode: "No one yet" on the left; "Nobody is ranked in this mode yet. Play a game where every seat is a signed-in player to get on the board" on the right.
 * A caption under the table explains the rating: Elo per mode, everyone starts at 1000, only games where every seat is a signed-in player count.
 
 ## 18. Study (`/study?code=…`, P-7.3)

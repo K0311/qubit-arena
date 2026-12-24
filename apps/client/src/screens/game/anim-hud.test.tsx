@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import {
   applyAction,
@@ -51,15 +51,19 @@ describe('animated HUD (visual-design §4, ui-spec §13)', () => {
 });
 
 describe('card library at /about (ui-spec §8)', () => {
-  it('shows all nine cards at detail size with their board effect', () => {
+  it('shows all nine cards; a click turns one over to its board moves and deck count', () => {
     render(
       <MemoryRouter>
         <AboutScreen />
       </MemoryRouter>,
     );
-    const cards = screen.getByTestId('card-library').querySelectorAll('.gate-card--detail');
+    const cards = screen.getByTestId('card-library').querySelectorAll('button');
     expect(cards).toHaveLength(9);
-    expect(screen.getByTestId('library-card-H').textContent).toContain('|0⟩ ↔ |+⟩');
-    expect(screen.getByTestId('library-card-CNOT').textContent).toContain('ENTANGLE');
+    const h = screen.getByTestId('library-card-H');
+    expect(h.textContent).toContain('|0⟩ ↔ |+⟩');
+    expect(h.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(h);
+    expect(h.getAttribute('aria-pressed')).toBe('true');
+    expect(h.getAttribute('aria-label')).toContain('In deck ×7');
   });
 });

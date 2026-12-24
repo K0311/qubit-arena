@@ -1,0 +1,30 @@
+/* Drawn figures of the Leaderboard, Account and About pages (figures.tsx). */
+.podium-step path {
+  fill: #101a4a;
+  stroke: rgba(236, 238, 246, 0.32);
+  stroke-linejoin: round;
+}
+.podium-step path:first-child {
+  fill: #1a2660;
+}
+.orbit {
+  fill: none;
+  stroke: var(--hair);
+}
+.bloch-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bloch-figure > :is(circle, polyline, line) {
+  fill: none;
+  stroke: rgba(236, 238, 246, 0.24);
+}
+.bloch-figure > line {
+  stroke: rgba(236, 238, 246, 0.4);
+}
+.bloch-figure text {
+  fill: var(--ink);
+  font: 500 13px var(--font-mono);
+  text-anchor: middle;
+}
