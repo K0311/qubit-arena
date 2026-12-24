@@ -100,7 +100,7 @@
 - [x] UI-1 สี ฟอนต์ และ docs (ui-spec §2, `theme/tokens.css`, `tokens.test.ts`)
 - [x] UI-2 ชิ้นส่วนกลาง (ปุ่ม แผง สวิตช์ segmented modal toast)
 - [x] UI-3 ท้องฟ้า canvas เดียวนอก Routes
-- [ ] UI-4 Main menu
+- [x] UI-4 Main menu
 - [ ] UI-5 Choose a mode
 - [ ] UI-6 Lobby
 - [ ] UI-7 Room

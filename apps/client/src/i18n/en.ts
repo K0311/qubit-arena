@@ -1,7 +1,7 @@
 /** Every UI string lives here so Thai can be added later (ui-spec §1). */
 export const en = {
   app: {
-    title: 'QUBIT ARENA',
+    title: 'Qubit Arena',
     tagline: 'Play. Learn. Master Quantum.',
     pitch:
       'Play quantum gate cards to move a football between six qubit states. Score in your own end zone.',
@@ -14,11 +14,23 @@ export const en = {
     leaderboard: 'Leaderboard',
     settings: 'Settings',
     about: 'About',
+    eyebrow: 'No. 01 — Qubit Arena',
+    figure: 'Fig. 1',
+    figureText: 'The Qubit Touchdown board',
+    figureLive: 'The Qubit Touchdown board, live',
+    sphere: 'Bloch sphere',
+    sphereNote: 'Where the ball’s state points',
+    zone: (ket: string) => `${ket} endzone`,
+    zoneNote: (side: 'BLUE' | 'RED') => `${side === 'BLUE' ? 'Blue' : 'Red'} scores here`,
   },
   badge: {
     label: 'Player',
     edit: 'Edit name',
     save: 'Save',
+    cancel: 'Cancel',
+    saved: 'Name saved',
+    rule: '1–24 characters · Enter to save',
+    empty: 'Type at least 1 character',
     signIn: 'Sign in',
     account: 'Account',
     rating: (r: number) => `Solo ${r}`,

@@ -88,7 +88,7 @@ Self-hosted with `@fontsource` so the game works offline at the demo. IBM Plex h
 * **Segmented control:** `hair` border, selected part `rgba(236,238,246,.14)` with `ink` text. **Switch:** 44 × 26, `ink` when on. **Stepper:** − value + in one box. **Input:** height 48, `well` fill.
 * **Pill:** mono 11, `hair` border, no fill. **Modal:** `scrim` behind a panel. **Toast:** `hud-solid`, thin border, `error` border for errors.
 * **Sky** (`components/space-background.tsx`, `sky/sky-renderer.ts`): one WebGL canvas outside the routes, so the stars do not jump when the screen changes, and the 3D board shows it through. At most 30 frames a second and 1.5 device pixels; a still picture with reduced motion or on a machine that cannot keep up; a CSS sky when there is no graphics card. No three.js on the menus.
-* **Notebook lines:** a 32 px `line` grid that fades out at 34 % of the height, and a pink margin line at x = 44 (not in the game, not under 1200 px).
+* **Notebook lines:** a 32 px `line` grid that fades out at 34 % of the height (on the main menu it fades out to the right instead, before the board) and a pink margin line at x = 44 (not in the game, not under 1200 px).
 * Keyboard focus: 2 px `accent` outline, 3 px away.
 
 ---
@@ -122,11 +122,12 @@ A player who leaves the room or game screen without pressing Leave (the browser'
 
 **Main menu** (`ref-01`):
 
-* Left half: logo **"QUBIT ARENA"** (Display, glow) with a football swooshing around it, tagline **"Play. Learn. Master Quantum."**, one line explaining the game.
-* Menu buttons stacked on the left, 360 px wide: **Play** (Primary) · **Tutorial** · **Leaderboard** · **Settings** · **About**. No "Quit" — it is a web page.
-* Right half: decorative scene. Round 4: a static CSS scene. Round 5: the 3D board in the "low cinematic" camera (visual-design §5) slowly orbiting.
-* Top right: player badge. A guest sees their name with a pencil icon (click to rename) and a **Sign in** button; a signed-in player sees **Account** and the account name, which opens `/account` (§16).
-* Footer: version and "Senior project · Faculty of ICT, Mahidol University".
+* **Left column** from x = 80, `min(420px, 32vw)` wide: "No. 01 — Qubit Arena", the title **"Qubit Arena"** (Fraunces, 64–104 px), tagline **"Play. Learn. Master Quantum."**, one line explaining the game, then the menu.
+* **Menu**, numbered 01–05: **Play** (light bar, 60 px) · **Tutorial** · **Leaderboard** · **Settings** · **About** (52 px rows with thin dividers). No "Quit" — it is a web page.
+* **Board** on the right, in a figure plate with four corner marks and the caption "Fig. 1 The Qubit Touchdown board, live": the 3D board without ball, kets or game state, seen from low in front of the |−⟩ end zone and drifting a few degrees. Callouts with leader lines follow the Bloch sphere and both end zones. It loads after the text, stands still with reduced motion or on a slow machine, and becomes a flat CSS drawing when there is no graphics card.
+* **Top right:** a guest's name with a pencil icon and a **Sign in** button; a signed-in player sees **Account** and the account name, which opens `/account` (§16). Clicking the guest name turns it into a field with ✕ and ✓: Enter saves ("Name saved" toast), Esc cancels, an empty name shows an error under the field. A name has 1–24 characters.
+* **Footer:** version and "Senior project · Faculty of ICT, Mahidol University".
+* Up to 1100 px wide the callouts are hidden; up to 900 px the plate is hidden too and the board sits above the text.
 
 **Mode select** (`ref-03`): three cards side by side, centred in the screen height (one column on narrow screens). The icon is the match-up as team-coloured seat domes with a gold "VS", as on the board; buttons span the card width.
 

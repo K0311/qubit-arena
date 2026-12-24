@@ -32,16 +32,16 @@ function StillSky() {
 }
 
 /** SVG, not a CSS mask: over the canvas, Chromium painted parts of the masked layer solid black. */
-function Grid() {
+function Grid({ sideways }: { sideways: boolean }) {
   return (
     <svg className="space-bg__grid">
       <defs>
         <pattern id="sky-grid" width="32" height="32" patternUnits="userSpaceOnUse">
           <path d="M32 .5H.5V32" />
         </pattern>
-        <linearGradient id="sky-grid-fade" x2="0" y2="1">
-          <stop offset="14%" stopColor="#fff" />
-          <stop offset="34%" stopColor="#000" />
+        <linearGradient id="sky-grid-fade" x2={sideways ? 1 : 0} y2={sideways ? 0 : 1}>
+          <stop offset={sideways ? '26%' : '14%'} stopColor="#fff" />
+          <stop offset={sideways ? '52%' : '34%'} stopColor="#000" />
         </linearGradient>
         <mask id="sky-grid-mask">
           <rect width="100%" height="100%" fill="url(#sky-grid-fade)" />
@@ -77,7 +77,8 @@ export function SpaceBackground() {
     <div className="space-bg" aria-hidden="true">
       {!live && <StillSky />}
       <canvas ref={canvas} className="space-bg__sky" hidden={!live} />
-      <Grid />
+      {/* On the main menu the lines sit behind the text and fade out before the board. */}
+      <Grid sideways={pathname === '/'} />
       {!inGame && <div className="space-bg__rule" />}
     </div>
   );
