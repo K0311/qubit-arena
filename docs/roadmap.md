@@ -103,7 +103,7 @@
 - [x] UI-4 Main menu
 - [x] UI-5 Choose a mode
 - [x] UI-6 Lobby
-- [ ] UI-7 Room
+- [x] UI-7 Room
 - [ ] UI-8 การ์ด gate (SVG จาก `GATE_TABLE`)
 - [ ] UI-9 In-game Solo
 - [ ] UI-10 หน้าต่างซ้อนในเกม

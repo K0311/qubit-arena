@@ -153,20 +153,18 @@ Fits on one screen from 1280 × 720 up; a long room list scrolls inside its pane
 
 ## 6. Room (`/room/:code`)
 
-Uses the "Game Settings" panel of `ref-06` for the room settings.
+Two panels: **who sits where** on the left, **match settings and start** on the right. Fits on one screen from 1280 × 720 up.
 
-Layout (1920 × 1080, fits on one screen at 1280 × 720 too): **Blue team · VS · Red team · settings**, so the two teams face each other.
-
-* Header: small caption "Room · waiting for players", room name (H1), pills: mode, Public/Private. Top right: the code box `CODE QX7-42` with a **COPY** button (copies the code to the clipboard; shows "COPIED" for 2 s; the clipboard needs https or localhost) and "Leave" (Secondary).
-* Team columns: **BLUE TEAM** and **RED TEAM**, each with an end-zone pill (a dome in the state colour of \|+⟩ or \|−⟩, visual-design §2, then "End zone \|+⟩"). The column's seats fill its height. Solo shows one seat per side.
-* Seat card: a dome character in the team colour with the seat (P1…P4) on it, the name, tags (**you**, **host**, **bot · Easy/Hard**, **away**; "player" when there is none), and top right the ready state (green ✓ "READY" or a dashed circle "NOT READY"). Your own card has a gold border. An open seat is a dashed card with a dashed dome, "Open seat", a hint and **Take seat** (`TAKE_SEAT`).
-* Bots (Bot Arena): the host sees **+ Bot** on each open seat (`ADD_BOT`) and **✕** on each bot (`REMOVE_BOT`). A bot's card reads "Q-Bot P2" with the tag "bot · Hard" (the room's level), it is always ready, and it stays after Play Again. Players joining by code take free seats, never a bot's.
-* Between the teams: a gold **VS** ring and the turn order as seat chips in team colours, from the engine's `TURN_ORDER` (rules.md §6): Team P1 → P3 → P2 → P4, Solo P1 → P2, with "Opening roll picks who starts".
-* **Match settings** panel (host can edit, others read-only). Defaults come from rules.md:
+* Header: "No. 04 — Room", room name (one line, cut with "…", full name on hover), tags for the mode and Public/Private. Right: the code box `CODE QX7-42` with **Copy** (copies the code to the clipboard; shows "Copied" for 2 s; the clipboard needs https or localhost) and **← Leave**.
+* Left, **Seats · n of 2/4**, with the number of people watching in the band (the server sends a count, no names):
+  * Figure "Fig. 4 Who's playing": one dome character per seat on an oval field, in the team colour and above its own card; a bot is a robot dome; an open seat is a slowly turning dashed ring. Beside the caption: "Opening roll picks who starts".
+  * One card per seat (Solo 2, Team 4 in a row, two by two on phones) with a team-colour edge: "Blue · P1", name, **✓ Ready** / **Not ready**, tags (**you**, **host**, **bot · Easy/Hard**, **away**). An open seat reads "Open seat" with **Take seat** (`TAKE_SEAT`).
+  * Bots (Bot Arena): the host sees **+ Bot** on each open seat (`ADD_BOT`) and **×** on each bot (`REMOVE_BOT`). A bot is always ready, and it stays after Play Again. Players joining by code take free seats, never a bot's.
+  * Foot: each team's end zone (\|+⟩ or \|−⟩, from the engine) and the turn order from the engine's `TURN_ORDER` (rules.md §6): Team P1 → P3 → P2 → P4, Solo P1 → P2.
+* Right, **Match settings** (400 px, 360 px up to 1300 px wide). The band says "You're the host" or "Set by host". The host gets the controls below; everyone else sees plain text. The mode is in the header, not here. Defaults come from rules.md:
 
   | Field | Control | Default |
   |---|---|---|
-  | Game mode | dropdown | from lobby |
   | Target score | number stepper | **7** |
   | Match timer | time stepper | **15:00** |
   | Turn timer | stepper | **60 s** |
@@ -174,7 +172,7 @@ Layout (1920 × 1080, fits on one screen at 1280 × 720 too): **Blue team · VS 
   | Sudden death (tie-break) | toggle | engine default config (rules.md §8.1) |
   | Bot level | segmented **Easy · Hard** | Easy (Bot Arena rooms: what the player picked, Hard by default). Easy = random bot v1 (rules.md §10); Hard = greedy bot (P-6.4), `NORMAL` in the protocol. Used by every bot in the room, including bots that take over a disconnected seat. |
 
-* Under the settings, the start panel: one dot per seat (green when ready), `n / 4 READY`, and a gold line that says what the room is waiting for ("Waiting for you (P1) · 1 open seat"; when all are set: "Everyone is ready. Start when you like." for the host, "…Waiting for the host to start." for others). Then **Ready / Not ready** and **START GAME**. Start is enabled only for the host when every seat is filled and ready; until then it is drawn dashed (waiting), not greyed out. The panel turns gold when everything is set.
+* Under the settings: `n / 4 ready` and what the room is waiting for ("Waiting for you (P1) · 1 open seat"; when all are set, in green: "Everyone is ready. Start when you like." for the host, "…Waiting for the host to start." for others). A spectator also reads "You are watching this room." Then **Ready** (after pressing: an outlined **Cancel ready ×**) and, for the host only, **Start game**, disabled until every seat is filled and ready.
 
 ## 7. Game screen (`/game/:id`)
 

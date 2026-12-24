@@ -1,441 +1,369 @@
-/* Room (ui-spec §6): Blue · VS · Red · settings, the two teams face each other. */
-
-.room {
-  min-height: 100vh;
-}
-.room__header {
-  align-items: flex-end;
-}
-.room__kicker {
-  margin-bottom: var(--space-2);
-}
-
-/* ---- room code + copy ---- */
-.room-code {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: 44px;
-  padding: 0 6px 0 16px;
-  border-radius: 12px;
-  background: #eceef614;
-  border: 1.5px solid #eceef655;
-}
-.room-code .ket {
-  font-size: 20px;
-  color: var(--accent-cyan);
-  letter-spacing: 0.12em;
-}
-.room-code__copy {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: #eceef62a;
-  color: var(--accent-cyan);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-}
-.room-code__copy:hover {
-  background: #eceef644;
-}
-
-/* ---- stage ---- */
-.room__stage {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr) minmax(320px, 520px);
-  gap: var(--space-5);
-  min-height: 0;
-}
-.team-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.team-col--blue {
-  box-shadow: inset 0 90px 120px -90px #3d8cff66;
-}
-.team-col--red {
-  box-shadow: inset 0 90px 120px -90px #ff464666;
-}
-.team-col__zone {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.zone-dot {
-  width: 20px;
-  height: 18px;
-  border-radius: 50% 50% 42% 42%;
-}
-.team-col__seats {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* ---- seat cards ---- */
-.seat-card {
-  position: relative;
-  flex: 1;
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: 18px;
-  background: var(--surface-raised);
-  border: 1.5px solid var(--stroke-subtle);
-  text-align: center;
-}
-.seat-card--you {
-  border-color: var(--accent-gold);
-  box-shadow: 0 0 24px #ffd16640;
-}
-.seat-card--away {
-  opacity: 0.6;
-}
-.seat-card--open {
-  background: transparent;
-  border: 1.5px dashed var(--faint);
-}
-.seat-card__who {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
+/* Room (ui-spec §6): who sits where on the left, match settings and start on the right. */
+.room .page-head > div:first-child {
   min-width: 0;
-  max-width: 100%;
 }
-.seat-card__status {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.room .page-head__row {
+  gap: 0 12px;
 }
-.seat-card__ready {
-  color: var(--accent-green);
-}
-.seat-card__check,
-.seat-card__wait {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-.seat-card__check {
-  background: #3ee69a22;
-  border: 2px solid var(--accent-green);
-  color: var(--accent-green);
-  font-size: 20px;
-  font-weight: 600;
-}
-.seat-card__wait {
-  border: 2px dashed var(--text-muted);
-}
-.seat-card__remove {
-  min-width: 40px;
-  padding: 0 10px;
-}
-.seat-card__name {
-  font-size: 26px;
-  font-weight: 600;
-  margin-top: var(--space-2);
+.room .page-head h1 {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 52px;
+  /* Room for the tails of g and y: the title is clipped when it is too long. */
+  line-height: 1.2;
+}
+.room__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.room__grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 24px;
+}
+
+/* ---- room code + copy ---- */
+.room-code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 3px 0 16px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-button);
+  background: var(--well);
+  white-space: nowrap;
+}
+.room-code__label {
+  margin-right: 6px;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.room-code__value {
+  font: 500 20px var(--font-mono);
+  letter-spacing: 3px;
+}
+.room-code .btn {
+  min-height: 36px;
+  min-width: 72px;
+  padding: 0 12px;
+}
+
+/* ---- seats ---- */
+.room-seats {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.room-seats__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -6px;
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.room-seats__figure {
+  flex: 1 1 200px;
+  min-height: 0;
+  padding: 12px 0 16px;
+}
+.room-seats__cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.room-seats__cards--team {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.seat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 124px;
+  padding: 12px 14px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: #161a30;
+}
+.seat-card--blue {
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+.seat-card--red {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.seat-card__who {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.seat-card__slot {
+  font: 500 12px var(--font-mono);
+  color: var(--soft);
+}
+.seat-card__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 500;
 }
 .seat-card__name--open {
-  font-size: 22px;
-  color: var(--text-muted);
+  font-weight: 400;
+  color: var(--soft);
+}
+.seat-card__state {
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
+}
+.seat-card__state.is-ready {
+  color: var(--ok);
 }
 .seat-card__tags {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
 }
 .tag {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 3px 8px;
-  border: 1px solid var(--stroke-subtle);
+  padding: 2px 6px;
+  border: 1px solid var(--hair);
   border-radius: 6px;
-}
-.tag--you {
-  color: var(--accent-gold);
-  border-color: #ffd16677;
-}
-
-/* Dome characters, the same shape as the board's (visual-design §2). */
-.seat-dome {
-  position: relative;
-  width: 112px;
-  height: 100px;
-  border-radius: 50% 50% 42% 42%;
-  display: grid;
-  place-items: center;
-  color: var(--on-light);
-  font-size: 20px;
-}
-.seat-dome::after {
-  content: '';
-  position: absolute;
-  top: 18%;
-  left: 22%;
-  width: 22%;
-  height: 16%;
-  border-radius: 50%;
-  background: #ffffff70;
-}
-.seat-dome--blue {
-  background: linear-gradient(#3d8cff, var(--team-blue));
-  box-shadow: 0 0 24px #3d8cff80;
-}
-.seat-dome--red {
-  background: linear-gradient(#ff4646, var(--team-red));
-  box-shadow: 0 0 24px #ff464680;
-}
-.seat-dome--open {
-  border: 2px dashed var(--faint);
+  font: 500 11px var(--font-mono);
   color: var(--soft);
 }
-.seat-dome--open::after {
-  display: none;
+.tag--you {
+  color: var(--accent);
+  border-color: rgba(232, 106, 166, 0.4);
+}
+.seat-card__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--soft);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.seat-card__remove:hover {
+  background: rgba(236, 238, 246, 0.08);
+  color: var(--ink);
+}
+.seat-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.seat-card__actions .btn {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.room-seats__cards--team .seat-card__actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.room-seats__cards--team .seat-card__actions .btn {
+  min-height: 32px;
 }
 
-/* ---- VS and turn order ---- */
-.versus {
+/* ---- end zones and turn order ---- */
+.room-foot {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  text-align: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
 }
-.versus__ring {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 2px solid #ffd16699;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 34px;
-  color: var(--accent-gold);
-  box-shadow:
-    0 0 40px #ffd16633,
-    inset 0 0 30px #ffd16622;
+.room-foot b,
+.room-foot ol {
+  font-weight: 500;
+  color: var(--ink);
 }
-.versus__order {
-  list-style: none;
-  padding: 0;
+.room-foot .room-foot__blue {
+  color: var(--blue-soft);
+}
+.room-foot .room-foot__red {
+  color: var(--red-soft);
+}
+.room-foot__order {
+  display: flex;
+  gap: 8px;
+}
+.room-foot ol {
+  display: flex;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
+  padding: 0;
+  list-style: none;
 }
-.turn-chip {
-  position: relative;
-  width: 64px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-ket);
-  font-weight: 600;
-}
-.turn-chip + .turn-chip::before {
-  content: '▼';
-  position: absolute;
-  top: -17px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.turn-chip--blue {
-  background: #3d8cff40;
-  color: var(--team-blue-soft);
-}
-.turn-chip--red {
-  background: #ff464640;
-  color: var(--team-red-soft);
-}
-.versus__note {
-  font-size: 13px;
-  line-height: 1.4;
+.room-foot li + li::before {
+  content: ' → ';
+  white-space: pre;
 }
 
 /* ---- settings and start ---- */
-.room__side {
+.match-settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  min-height: 0;
 }
-.room__side .match-settings {
+.match-settings__rows {
   flex: 1;
+  min-height: 0;
+  margin-top: -16px;
+  overflow-y: auto;
 }
-.room__go {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.match-settings__rows > * {
+  border-bottom: 1px solid var(--hair);
 }
-.room__status {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+.match-settings .stepper__label,
+.match-settings .toggle > span {
+  flex: none;
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
 }
-.room__status-text {
-  color: var(--accent-gold);
-  font-weight: 600;
+.match-settings .toggle {
+  min-height: 52px;
 }
-.ready-dots {
-  display: flex;
-  gap: 6px;
+.match-settings .settings-value {
+  font-size: 15px;
+  font-weight: 500;
 }
-.ready-dots i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid var(--text-muted);
+.match-settings .match-settings__deck {
+  font: 400 12px/1.5 var(--font-mono);
 }
-.ready-dots i.is-on {
-  background: var(--accent-green);
-  border-color: var(--accent-green);
-}
-.room__actions {
-  display: flex;
-  gap: var(--space-3);
-}
-.room__actions .btn {
-  flex: 1;
-}
-.room .settings-row .segmented {
+.match-settings .segmented {
   align-self: center;
 }
-/* Start before everyone is ready: clearly "not yet", not broken. */
-.btn.btn--waiting:disabled {
-  opacity: 1;
-  background: #eceef60f;
-  color: #eceef699;
-  border: 1.5px dashed #eceef655;
-  box-shadow: none;
+.room-go {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+}
+.room-go p {
+  margin: 0;
+  text-align: center;
+}
+.room-go__watching {
+  font-weight: 500;
+}
+.room-go__status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 400 13px/1.4 var(--font-mono);
+  color: var(--soft);
+}
+.room-go__status.is-set {
+  color: var(--ok);
+}
+.btn.room-go__cancel {
+  justify-content: space-between;
+  min-height: 48px;
+}
+.room-go__cancel::after {
+  content: '×';
+  content: '×' / '';
+  font-family: var(--font-mono);
+  color: var(--soft);
 }
 
-/* ---- 1280 × 720 ---- */
-@media (max-width: 1400px) {
-  .room__stage {
-    grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr) 360px;
-    gap: var(--space-4);
-  }
-  .seat-card {
-    min-height: 160px;
-    padding: var(--space-4);
-  }
-  .seat-dome {
-    width: 80px;
-    height: 72px;
-  }
-  .seat-card__name {
-    font-size: 22px;
-  }
-  .versus__ring {
-    width: 88px;
-    height: 88px;
-    font-size: 26px;
-  }
-  .room__actions .btn {
-    white-space: nowrap;
-    padding: 0 12px;
-    font-size: 14px;
+/* On a big enough window the page stays put; the figure takes what the cards leave. */
+@media (min-width: 1001px) {
+  .room {
+    height: 100vh;
+    min-height: 680px;
   }
 }
-/* Short screens (720 p): keep the whole room on one screen, no scrolling. */
-@media (max-height: 820px) {
-  .room.screen {
-    padding-top: 24px;
-    padding-bottom: 24px;
-    gap: var(--space-4);
+@media (max-width: 1300px) {
+  .room__grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
   }
-  .room h1 {
-    font-size: 32px;
+}
+@media (max-height: 800px) {
+  .room .page-head h1 {
+    font-size: 40px;
   }
   .room .panel {
     --panel-y: 16px;
-    --panel-x: 20px;
   }
-  .team-col,
-  .team-col__seats {
-    gap: var(--space-3);
+  .room .panel__head {
+    min-height: 36px;
   }
-  .seat-card {
-    min-height: 0;
-    padding: 12px 16px;
-    gap: 4px;
+  .room .match-settings__rows {
+    margin-top: -14px;
   }
-  .seat-card__who {
-    gap: 4px;
+  .room :is(.settings-row, .stepper, .toggle) {
+    min-height: 44px;
   }
-  .seat-dome {
-    width: 60px;
-    height: 54px;
-    font-size: 16px;
-  }
-  .seat-card__name {
-    font-size: 18px;
-    margin-top: 0;
-  }
-  .seat-card__status {
-    top: 10px;
-    right: 10px;
-    gap: var(--space-2);
-  }
-  .seat-card__check,
-  .seat-card__wait {
-    width: 30px;
-    height: 30px;
-    font-size: 16px;
-  }
-  .seat-card--open .muted {
-    font-size: 13px;
-  }
-  .versus {
-    gap: var(--space-3);
-  }
-  .versus__ring {
-    width: 72px;
-    height: 72px;
-    font-size: 22px;
-  }
-  .room .settings-row,
-  .room .stepper,
-  .room .toggle {
-    min-height: 40px;
+  .room-go .btn {
+    min-height: 42px;
   }
 }
 @media (max-width: 1000px) {
-  .room__stage {
+  .room__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .room .page-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .room .page-head h1 {
+    font-size: 40px;
+  }
+  .room__actions {
+    justify-content: space-between;
+  }
+  .room-seats__figure {
+    flex: none;
+    height: 220px;
+  }
 }
-/* Phones: the ready badge sat on top of the seat dome; put it in the card's flow instead. */
 @media (max-width: 600px) {
-  .seat-card__status {
-    position: static;
-    order: 1;
+  .room__actions,
+  .room-code {
+    gap: 8px;
+  }
+  .room-code {
+    padding-left: 10px;
+  }
+  .room-code__value {
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .room__actions > .btn {
+    gap: 8px;
+    padding: 0 14px;
+  }
+  .seat-card__actions {
+    flex-wrap: wrap;
+  }
+  .room-seats__cards--team {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .room-seats__figure {
+    height: 160px;
   }
 }

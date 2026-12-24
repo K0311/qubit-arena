@@ -1,15 +1,4 @@
 /* Lobby (ui-spec §5): open rooms on the left, quick match / create / join on the right. */
-.lobby__mode {
-  display: flex;
-  align-items: center;
-  height: 32px;
-  margin-top: 12px;
-  padding: 0 12px;
-  border: 1px solid var(--hair);
-  border-radius: var(--r-seg);
-  font: 500 13px var(--font-mono);
-  white-space: nowrap;
-}
 .lobby__grid {
   flex: 1;
   min-height: 0;

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { defaultConfig } from '@qa/engine';
+import { en } from '../i18n/en';
 import type { Room, ServerMessage } from '@qa/protocol';
 
 const send = vi.fn();
@@ -95,9 +96,9 @@ describe('Bot Arena', () => {
 
   it('P-6.4: guests cannot change the bot level', () => {
     showRoom({ P1: { ...human, host: false }, P2: bot, P3: null, P4: null }, false);
-    expect((screen.getByTestId('setting-bot-level-NORMAL') as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    // Read-only settings are plain text: the level is shown, with nothing to press.
+    expect(screen.queryByTestId('setting-bot-level-NORMAL')).toBeNull();
+    expect(screen.getByLabelText(en.botLevel.label).textContent).toMatch(/^(Easy|Hard)$/);
   });
 
   it('guests see the bots but cannot add or remove them', () => {

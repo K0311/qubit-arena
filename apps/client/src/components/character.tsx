@@ -4,7 +4,8 @@ import { stateColors } from '../theme/state-colors';
 import { colors } from '../theme/tokens';
 import './character.css';
 
-export type Fighter = 'blue' | 'red' | 'bot';
+/** 'open' is a seat nobody has taken yet: only its dashed ring is drawn. */
+export type Fighter = 'blue' | 'red' | 'bot' | 'open';
 
 type Spot = {
   x: number;
@@ -14,13 +15,25 @@ type Spot = {
   /** Where the eyes look: −1 is left, 1 is right. */
   look: number;
   robot?: boolean;
+  open?: boolean;
 };
 
 /**
  * The dome characters of the board as a drawing (ui-spec §2.4). SVG and not 3D: a page shows
  * several of these, and they must also work without a graphics card.
  */
-function Characters({ spots, viewBox, pad }: { spots: Spot[]; viewBox: string; pad?: Spot }) {
+function Characters({
+  spots,
+  viewBox,
+  pad,
+  field = false,
+}: {
+  spots: Spot[];
+  viewBox: string;
+  pad?: Spot;
+  /** The oval and halfway line under the players in a room. */
+  field?: boolean;
+}) {
   const id = useId();
   return (
     <svg className="characters" viewBox={viewBox} aria-hidden="true">
@@ -32,73 +45,92 @@ function Characters({ spots, viewBox, pad }: { spots: Spot[]; viewBox: string; p
         </radialGradient>
       </defs>
       {pad && <ellipse className="characters__pad" cx={pad.x} cy={pad.y} rx="34" ry="17" />}
+      {field && (
+        <path
+          className="characters__field"
+          d="M2 108a178 30 0 1 0 356 0a178 30 0 1 0-356 0M180 78v60"
+        />
+      )}
       {spots.map((s, i) => (
         <g
           key={i}
           transform={`translate(${s.x} ${s.y}) scale(${s.scale})`}
           style={{ '--i': i, color: s.color } as CSSProperties}
         >
-          <ellipse className="character__ring" rx="51" ry="14" />
-          <g className="character__hop">
-            <g className="character__body">
-              {s.robot && (
-                <g className="character__antenna">
-                  <path d="M0-50V-74" />
-                  <circle cy="-76" r="5" />
-                </g>
-              )}
-              {['currentColor', `url(#${id}light)`].map((fill) => (
-                <path key={fill} d="M-40-11A40 40 0 0 1 40-11A40 11 0 0 1-40-11Z" fill={fill} />
-              ))}
-              {s.robot && <path className="character__seam" d="M-34-32A34 9 0 0 0 34-32" />}
-              <g transform={`translate(${s.look * 13} -29)`}>
-                <g className="character__eyes">
-                  {[-1, 1].map((side) =>
-                    s.robot ? (
-                      <rect key={side} x={side * 10 - 5} y="-2" width="10" height="4" />
-                    ) : (
-                      <ellipse
-                        key={side}
-                        rx="3.2"
-                        ry="7.5"
-                        transform={`translate(${side * 9.5} 0) rotate(${side * 14})`}
-                      />
-                    ),
-                  )}
+          <ellipse
+            className={`character__ring ${s.open ? 'character__ring--open' : ''}`}
+            rx="51"
+            ry="14"
+            pathLength="120"
+          />
+          {!s.open && (
+            <g className="character__hop">
+              <g className="character__body">
+                {s.robot && (
+                  <g className="character__antenna">
+                    <path d="M0-50V-74" />
+                    <circle cy="-76" r="5" />
+                  </g>
+                )}
+                {['currentColor', `url(#${id}light)`].map((fill) => (
+                  <path key={fill} d="M-40-11A40 40 0 0 1 40-11A40 11 0 0 1-40-11Z" fill={fill} />
+                ))}
+                {s.robot && <path className="character__seam" d="M-34-32A34 9 0 0 0 34-32" />}
+                <g transform={`translate(${s.look * 13} -29)`}>
+                  <g className="character__eyes">
+                    {[-1, 1].map((side) =>
+                      s.robot ? (
+                        <rect key={side} x={side * 10 - 5} y="-2" width="10" height="4" />
+                      ) : (
+                        <ellipse
+                          key={side}
+                          rx="3.2"
+                          ry="7.5"
+                          transform={`translate(${side * 9.5} 0) rotate(${side * 14})`}
+                        />
+                      ),
+                    )}
+                  </g>
                 </g>
               </g>
             </g>
-          </g>
+          )}
         </g>
       ))}
     </svg>
   );
 }
 
-const TEAM_COLOR = {
-  blue: colors.teamBlue,
-  red: colors.teamRed,
-  bot: colors.teamRed,
-};
-
-/** Blue on the left against Red (or a bot) on the right; partners stand a step behind. */
-export function MatchFigure({ blue, red }: { blue: Fighter[]; red: Fighter[] }) {
+/**
+ * Blue on the left against Red on the right; the second of a team stands a step behind, nearer
+ * the middle.
+ */
+export function MatchFigure({
+  blue,
+  red,
+  field = false,
+}: {
+  blue: Fighter[];
+  red: Fighter[];
+  field?: boolean;
+}) {
   const side = (team: Fighter[], sign: -1 | 1) =>
     team.map((f, i): Spot => {
       const back = i > 0;
-      const x = team.length === 1 ? 78 : back ? 60 : 116;
+      const x = team.length === 1 ? (field ? 112 : 78) : back ? 60 : field ? 124 : 116;
       return {
         x: 180 + sign * x,
         y: back ? 96 : 112,
         scale: back ? 0.86 : 1.04,
-        color: TEAM_COLOR[f],
+        color: sign < 0 ? colors.teamBlue : colors.teamRed,
         look: -sign,
         robot: f === 'bot',
+        open: f === 'open',
       };
     });
   // Drawn from back to front, so the near ones overlap their partners.
   const spots = [...side(blue, -1), ...side(red, 1)].sort((a, b) => a.y - b.y);
-  return <Characters spots={spots} viewBox="0 0 360 138" />;
+  return <Characters spots={spots} viewBox="0 0 360 138" field={field} />;
 }
 
 /** The six states waiting around an empty ball pad, placed as on the board. */

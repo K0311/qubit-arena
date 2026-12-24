@@ -2,30 +2,18 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { END_ZONE, sideOf, TURN_ORDER, type PlayerId, type Side } from '@qa/engine';
 import type { Room } from '@qa/protocol';
+import { MatchFigure, type Fighter } from '../components/character';
 import { Button } from '../components/ui/button';
+import { PageHead } from '../components/ui/page-head';
 import { Panel } from '../components/ui/panel';
-import { Pill } from '../components/ui/pill';
 import { en } from '../i18n/en';
 import { KET } from '../lib/format';
 import { send } from '../net/connection';
 import { usePlayerName } from '../state/player-name';
 import { useGame } from '../state/store';
-import { stateColors } from '../theme/state-colors';
 import { MatchSettings } from './match-settings';
 
 type Seat = NonNullable<Room['seats'][PlayerId]>;
-
-/** A dome character in the team colour, like the ones on the board (visual-design §2). */
-function Dome({ seat, side, open = false }: { seat: PlayerId; side: Side; open?: boolean }) {
-  return (
-    <span
-      className={`seat-dome ${open ? 'seat-dome--open' : `seat-dome--${side.toLowerCase()}`}`}
-      aria-hidden="true"
-    >
-      <span className="ket">{seat}</span>
-    </span>
-  );
-}
 
 function SeatCard({
   p,
@@ -42,8 +30,7 @@ function SeatCard({
   host: boolean;
   botLevel: Room['botLevel'];
 }) {
-  // Tags stay lowercase words in the DOM (shown in caps by CSS): tests and the e2e helpers
-  // find "you" and "bot" in this element.
+  // Tags stay lowercase words: tests and the e2e helpers find "you" and "bot" in this element.
   const tags = [
     you ? en.room.you : null,
     seat.host ? en.room.host : null,
@@ -52,68 +39,60 @@ function SeatCard({
   ].filter((t): t is string => !!t);
   return (
     <div
-      className={[
-        'seat-card',
-        you ? 'seat-card--you' : '',
-        seat.connected || seat.bot ? '' : 'seat-card--away',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={`seat-card seat-card--${side.toLowerCase()}`}
       data-testid={`seat-${p}`}
       data-ready={seat.ready}
     >
-      <div className="seat-card__status">
-        {host && seat.bot && (
-          <Button
-            variant="secondary"
-            size="small"
-            className="seat-card__remove"
-            data-testid={`seat-${p}-remove-bot`}
-            aria-label={en.room.removeBot(p)}
-            title={en.room.removeBot(p)}
-            onClick={() => send({ type: 'REMOVE_BOT', seat: p })}
-          >
-            ✕
-          </Button>
-        )}
-        <span className={`caption ${seat.ready ? 'seat-card__ready' : ''}`}>
-          {seat.ready ? en.room.ready : en.room.notReady}
-        </span>
-        <span className={seat.ready ? 'seat-card__check' : 'seat-card__wait'} aria-hidden="true">
-          {seat.ready ? '✓' : ''}
-        </span>
-      </div>
       <div
         className="seat-card__who"
         data-testid={`player-chip-${p}`}
         aria-label={`${side} ${p} ${seat.name}`}
       >
-        <Dome seat={p} side={side} />
-        <span className="seat-card__name">{seat.name}</span>
+        <span className="seat-card__slot">
+          {en.room.side[side]} · {p}
+        </span>
+        <span className="seat-card__name" title={seat.name}>
+          {seat.name}
+        </span>
+        <span className={`seat-card__state ${seat.ready ? 'is-ready' : ''}`}>
+          {seat.ready && <span aria-hidden="true">✓ </span>}
+          {seat.ready ? en.room.ready : en.room.notReady}
+        </span>
         <span className="seat-card__tags">
-          {(tags.length > 0 ? tags : [en.room.player]).map((t) => (
+          {tags.map((t) => (
             <span key={t} className={`tag ${t === en.room.you ? 'tag--you' : ''}`}>
               {t}
             </span>
           ))}
         </span>
       </div>
+      {host && seat.bot && (
+        <button
+          type="button"
+          className="seat-card__remove"
+          data-testid={`seat-${p}-remove-bot`}
+          aria-label={en.room.removeBot(p)}
+          title={en.room.removeBot(p)}
+          onClick={() => send({ type: 'REMOVE_BOT', seat: p })}
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 }
 
 function OpenSeat({ p, side, host }: { p: PlayerId; side: Side; host: boolean }) {
   return (
-    <div className="seat-card seat-card--open" data-testid={`seat-${p}`}>
-      <Dome seat={p} side={side} open />
+    <div className={`seat-card seat-card--${side.toLowerCase()}`} data-testid={`seat-${p}`}>
+      <span className="seat-card__slot">
+        {en.room.side[side]} · {p}
+      </span>
       <span className="seat-card__name seat-card__name--open">{en.room.openSeat}</span>
-      <span className="muted">{host ? en.room.openSeatHint : en.room.openSeatHintGuest}</span>
-      <div className="row">
+      <div className="seat-card__actions">
         <Button
-          variant="secondary"
           size="small"
           data-testid={`seat-${p}-take`}
-          title={en.room.takeSeat}
           onClick={() => send({ type: 'TAKE_SEAT', seat: p })}
         >
           {en.room.takeSeat}
@@ -134,37 +113,43 @@ function OpenSeat({ p, side, host }: { p: PlayerId; side: Side; host: boolean })
   );
 }
 
-function TeamColumn({ side }: { side: Side }) {
-  const room = useGame((s) => s.room);
+/** Who sits where: the characters, one card per seat, then end zones and turn order. */
+function Seats({ room, ids }: { room: Room; ids: PlayerId[] }) {
   const you = useGame((s) => s.you);
-  if (!room) return null;
   // Only the host adds or removes bots, and only while the room waits (Bot Arena).
   const host = !!you?.host && room.status === 'WAITING';
-  const seats = (Object.keys(room.seats) as PlayerId[])
-    .sort()
-    .filter((p) => sideOf(room.mode, p) === side);
-  const lower = side.toLowerCase();
+  const team = (side: Side) =>
+    ids
+      .filter((p) => sideOf(room.mode, p) === side)
+      .map((p): Fighter => {
+        const seat = room.seats[p];
+        if (!seat) return 'open';
+        return seat.bot ? 'bot' : side === 'BLUE' ? 'blue' : 'red';
+      });
+  const zone = (side: Side) => (
+    <span>
+      <b className={`room-foot__${side.toLowerCase()}`}>{en.room.side[side]}</b> {en.room.endZone}{' '}
+      {KET[END_ZONE[side]]}
+    </span>
+  );
   return (
     <Panel
-      className={`team-col team-col--${lower}`}
-      accent={side === 'BLUE' ? 'blue' : 'red'}
-      data-testid={`team-${lower}`}
-      title={side === 'BLUE' ? en.room.blueTeam : en.room.redTeam}
-      aside={
-        <span className="team-col__zone">
-          <span
-            className="zone-dot"
-            style={{ background: stateColors[END_ZONE[side]] }}
-            aria-hidden="true"
-          />
-          <span>{en.room.blueZone}</span>
-          <span className="ket">{KET[END_ZONE[side]]}</span>
-        </span>
-      }
+      className="room-seats"
+      title={en.room.seats(ids.filter((p) => room.seats[p]).length, ids.length)}
+      aside={en.room.watching(room.spectators)}
     >
-      <div className="team-col__seats">
-        {seats.map((p) => {
+      <div className="room-seats__caption">
+        <span>{en.room.figure}</span>
+        <span>{en.room.openingRoll}</span>
+      </div>
+      <div className="room-seats__figure">
+        {/* Red is reversed so that every character stands above its own card. */}
+        <MatchFigure blue={team('BLUE')} red={team('RED').reverse()} field />
+      </div>
+      <div className={`room-seats__cards room-seats__cards--${room.mode.toLowerCase()}`}>
+        {ids.map((p) => {
           const seat = room.seats[p];
+          const side = sideOf(room.mode, p);
           return seat ? (
             <SeatCard
               key={p}
@@ -180,29 +165,23 @@ function TeamColumn({ side }: { side: Side }) {
           );
         })}
       </div>
+      <div className="room-foot">
+        {zone('BLUE')}
+        <b>{en.room.vs}</b>
+        {zone('RED')}
+        <div className="room-foot__order">
+          {en.room.turnOrder}
+          {/* rules.md §6, read from the engine. */}
+          <ol data-testid="room-turn-order">
+            {TURN_ORDER[room.mode].map((p) => (
+              <li key={p} data-seat={p}>
+                {p}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
     </Panel>
-  );
-}
-
-/** The middle of the stage: VS and the turn order of rules.md §6, read from the engine. */
-function Versus({ room }: { room: Room }) {
-  return (
-    <div className="versus">
-      <div className="versus__ring">{en.room.vs}</div>
-      <span className="caption">{en.room.turnOrder}</span>
-      <ol className="versus__order" data-testid="room-turn-order">
-        {TURN_ORDER[room.mode].map((p) => (
-          <li
-            key={p}
-            data-seat={p}
-            className={`turn-chip turn-chip--${sideOf(room.mode, p).toLowerCase()}`}
-          >
-            {p}
-          </li>
-        ))}
-      </ol>
-      <span className="versus__note muted">{en.room.openingRoll}</span>
-    </div>
   );
 }
 
@@ -216,11 +195,11 @@ function CopyCode({ code }: { code: string }) {
   return (
     <div className="room-code">
       <span data-testid="room-code">
-        <span className="caption">{en.room.code}</span> <span className="ket">{code}</span>
+        <span className="room-code__label">{en.room.code}</span>{' '}
+        <span className="room-code__value">{code}</span>
       </span>
-      <button
-        type="button"
-        className="room-code__copy"
+      <Button
+        size="small"
         data-testid="room-copy-code"
         title={en.room.copyTitle}
         onClick={() => {
@@ -233,7 +212,7 @@ function CopyCode({ code }: { code: string }) {
         }}
       >
         {copied ? en.room.copied : en.room.copy}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -270,14 +249,12 @@ export function RoomScreen() {
   }
 
   const ids = (Object.keys(room.seats) as PlayerId[]).sort();
-  const seats = ids.map((p) => room.seats[p]);
-  const ready = seats.filter((s) => s?.ready).length;
+  const ready = ids.filter((p) => room.seats[p]?.ready).length;
   const notReady = ids.filter((p) => room.seats[p] && !room.seats[p]?.ready);
   const open = ids.filter((p) => !room.seats[p]).length;
   const mySeat = you?.seat && you.seat !== 'SPECTATOR' ? you.seat : null;
   const meReady = mySeat ? !!room.seats[mySeat]?.ready : false;
   const allSet = open === 0 && notReady.length === 0;
-  const canStart = !!you?.host && allSet;
   const status = allSet
     ? you?.host
       ? en.room.allReadyHost
@@ -294,75 +271,65 @@ export function RoomScreen() {
   };
 
   return (
-    <main className="screen room">
-      <header className="screen__header room__header">
-        <div>
-          <div className="caption room__kicker">{en.room.kicker}</div>
-          <div className="row wrap">
-            <h1>{room.name}</h1>
-            <Pill tone={room.mode === 'SOLO' ? 'blue' : 'purple'}>{en.modes[room.mode]}</Pill>
-            <Pill tone="grey">
+    <main className="page room">
+      <PageHead
+        eyebrow={en.room.eyebrow}
+        title={room.name}
+        aside={
+          <>
+            <span className="page-tag">{en.modes[room.mode]}</span>
+            <span className="page-tag">
               {room.visibility === 'PUBLIC' ? en.room.public : en.room.private}
-            </Pill>
+            </span>
+          </>
+        }
+        actions={
+          <div className="room__actions">
+            <CopyCode code={room.code} />
+            <Button variant="secondary" onClick={leave} data-testid="room-leave">
+              <span aria-hidden="true">← </span>
+              {en.room.leave}
+            </Button>
           </div>
-        </div>
-        <div className="row">
-          <CopyCode code={room.code} />
-          <Button variant="secondary" size="small" onClick={leave} data-testid="room-leave">
-            {en.room.leave}
-          </Button>
-        </div>
-      </header>
-
-      <div className={`room__stage room__stage--${room.mode.toLowerCase()}`}>
-        <TeamColumn side="BLUE" />
-        <Versus room={room} />
-        <TeamColumn side="RED" />
-        <div className="room__side">
-          <MatchSettings
-            config={room.settings}
-            botLevel={room.botLevel}
-            editable={!!you?.host}
-            onChange={(settings) => send({ type: 'UPDATE_SETTINGS', settings })}
-          />
-          <Panel className="room__go" accent={allSet ? 'gold' : undefined}>
-            <div className="room__status">
-              <span className="ready-dots" aria-hidden="true">
-                {seats.map((s, i) => (
-                  <i key={ids[i]} className={s?.ready ? 'is-on' : ''} />
-                ))}
+        }
+      />
+      <div className="room__grid">
+        <Seats room={room} ids={ids} />
+        <MatchSettings
+          config={room.settings}
+          botLevel={room.botLevel}
+          editable={!!you?.host}
+          onChange={(settings) => send({ type: 'UPDATE_SETTINGS', settings })}
+        >
+          <div className="room-go">
+            {you?.seat === 'SPECTATOR' && <p className="room-go__watching">{en.room.spectating}</p>}
+            <p className={`room-go__status ${allSet ? 'is-set' : ''}`}>
+              <span data-testid="room-ready-count">
+                {ready} / {ids.length} {en.room.ready.toLowerCase()}
               </span>
-              <span className="pill pill--neutral" data-testid="room-ready-count">
-                {ready} / {seats.length} {en.room.ready}
-              </span>
-              <span className="room__status-text" data-testid="room-status">
-                {status}
-              </span>
-            </div>
-            {you?.seat === 'SPECTATOR' && <p className="muted">{en.room.spectating}</p>}
-            <div className="room__actions">
-              {mySeat && (
-                <Button
-                  variant="secondary"
-                  data-testid="room-ready"
-                  onClick={() => send({ type: 'READY', ready: !meReady })}
-                >
-                  {meReady ? en.room.notReadyButton : en.room.readyButton}
-                </Button>
-              )}
-              {you?.host && (
-                <Button
-                  data-testid="room-start"
-                  className={canStart ? '' : 'btn--waiting'}
-                  disabled={!canStart}
-                  onClick={() => send({ type: 'START_GAME' })}
-                >
-                  {en.room.start}
-                </Button>
-              )}
-            </div>
-          </Panel>
-        </div>
+              <span data-testid="room-status">{status}</span>
+            </p>
+            {mySeat && (
+              <Button
+                variant={meReady ? 'secondary' : 'primary'}
+                className={meReady ? 'room-go__cancel' : ''}
+                data-testid="room-ready"
+                onClick={() => send({ type: 'READY', ready: !meReady })}
+              >
+                {meReady ? en.room.notReadyButton : en.room.readyButton}
+              </Button>
+            )}
+            {you?.host && (
+              <Button
+                data-testid="room-start"
+                disabled={!allSet}
+                onClick={() => send({ type: 'START_GAME' })}
+              >
+                {en.room.start}
+              </Button>
+            )}
+          </div>
+        </MatchSettings>
       </div>
     </main>
   );

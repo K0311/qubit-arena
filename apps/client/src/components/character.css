@@ -16,6 +16,15 @@
   stroke: currentColor;
   stroke-width: 3;
 }
+.character__ring--open {
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  animation: character-ring 24s linear infinite;
+}
+.characters__field {
+  fill: none;
+  stroke: var(--hair);
+}
 .character__antenna path {
   stroke: #c9cee0;
   stroke-width: 2.5;
@@ -37,6 +46,11 @@
 /* One small hop when the pointer reaches a mode card. */
 .mode-card:hover .character__hop {
   animation: character-hop 0.45s calc(var(--i) * 0.07s) ease-out;
+}
+@keyframes character-ring {
+  to {
+    stroke-dashoffset: -120;
+  }
 }
 @keyframes character-bob {
   50% {
@@ -61,11 +75,17 @@
 @media (prefers-reduced-motion: reduce) {
   .character__eyes,
   .character__body,
+  .character__ring--open,
   .mode-card:hover .character__hop {
     animation: none;
   }
 }
 :root[data-motion='reduce']
-  :is(.character__eyes, .character__body, .mode-card:hover .character__hop) {
+  :is(
+    .character__eyes,
+    .character__body,
+    .character__ring--open,
+    .mode-card:hover .character__hop
+  ) {
   animation: none;
 }
