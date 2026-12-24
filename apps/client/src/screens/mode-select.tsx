@@ -1,100 +1,159 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { BotLevel } from '@qa/engine';
+import { MatchFigure } from '../components/character';
 import { Button } from '../components/ui/button';
-import { Pill } from '../components/ui/pill';
+import { PageHead } from '../components/ui/page-head';
 import { en } from '../i18n/en';
 import { send } from '../net/connection';
 import { usePlayerName } from '../state/player-name';
 import { BotLevelPicker } from './bot-level';
+import './mode-select.css';
 
-type Seat = 'blue' | 'red' | 'bot';
-
-/**
- * The match-up as team-coloured seat domes, as on the board and in the lobby. The person and
- * robot emoji looked out of place next to the rest of the space theme.
- */
-function Seats({ blue, red }: { blue: Seat[]; red: Seat[] }) {
-  const dome = (s: Seat, i: number) => (
-    <i key={i} className={`mode-seat mode-seat--${s}`}>
-      {s === 'bot' && <span>BOT</span>}
-    </i>
-  );
+function ModeCard({
+  tag,
+  live = false,
+  aside,
+  figure,
+  caption,
+  who,
+  title,
+  text,
+  facts,
+  testId,
+  children,
+}: {
+  tag: string;
+  /** Green dot: played against people online. */
+  live?: boolean;
+  aside: string;
+  figure: ReactNode;
+  caption: string;
+  who: string;
+  title: string;
+  text: string;
+  facts: readonly (readonly [string, ReactNode])[];
+  testId?: string;
+  /** The buttons. */
+  children: ReactNode;
+}) {
   return (
-    <span className="mode-seats" aria-hidden="true">
-      {blue.map(dome)}
-      <b className="mode-seats__vs">VS</b>
-      {red.map(dome)}
-    </span>
+    <article className="mode-card panel" data-testid={testId}>
+      <div className="panel__head">
+        <span className="panel__title mode-card__tag">
+          {live && <i className="live-dot" aria-hidden="true" />}
+          {tag}
+        </span>
+        <span className="panel__aside">{aside}</span>
+      </div>
+      <div className="mode-card__figure" aria-hidden="true">
+        {figure}
+        <div className="mode-card__caption">
+          <span>{caption}</span>
+          <span>{who}</span>
+        </div>
+      </div>
+      <h2>{title}</h2>
+      <p className="mode-card__text">{text}</p>
+      <dl className="mode-card__facts">
+        {facts.map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mode-card__actions">{children}</div>
+    </article>
   );
 }
 
 /**
- * ui-spec §4 Mode select: the two online modes, plus Bot Arena (play against server bots at
+ * ui-spec §4 Choose a mode: the two online modes, plus Bot Arena (play against server bots at
  * once, in a private room). There is still no local or hot-seat mode.
  */
 export function ModeSelect() {
   const navigate = useNavigate();
   const [name] = usePlayerName();
   const [level, setLevel] = useState<BotLevel>('NORMAL');
-  const cards = [
-    {
-      id: 'solo',
-      seats: [['blue'], ['red']],
-      title: en.mode.soloTitle,
-      text: en.mode.soloText,
-      frame: 'blue',
-    },
-    {
-      id: 'team',
-      seats: [
-        ['blue', 'blue'],
-        ['red', 'red'],
-      ],
-      title: en.mode.teamTitle,
-      text: en.mode.teamText,
-      frame: 'purple',
-    },
-  ] as const;
+  const t = en.mode;
   // The server answers with ROOM_STATE (PLAYING), and the app shell opens the game screen.
   const botGame = (mode: 'SOLO' | 'TEAM') =>
     send({ type: 'BOT_GAME', mode, playerName: name, level });
   return (
-    <main className="screen mode-screen">
-      <header className="screen__header">
-        <h1>{en.mode.title}</h1>
-        <Button variant="secondary" size="small" onClick={() => navigate('/')}>
-          {en.common.back}
-        </Button>
-      </header>
+    <main className="page">
+      <PageHead eyebrow={t.eyebrow} title={t.title} onBack={() => navigate('/')} />
       <div className="mode-grid">
-        {cards.map((c) => (
-          <article key={c.id} className={`mode-card panel panel--${c.frame}`}>
-            <Pill tone="green">{en.mode.online}</Pill>
-            <Seats blue={[...c.seats[0]]} red={[...c.seats[1]]} />
-            <h2>{c.title}</h2>
-            <p>{c.text}</p>
-            <Button data-testid={`mode-${c.id}`} onClick={() => navigate(`/lobby?mode=${c.id}`)}>
-              {en.mode.select}
-            </Button>
-          </article>
-        ))}
-        <article className="mode-card panel" data-testid="mode-bot">
-          <Pill tone="cyan">{en.mode.botBadge}</Pill>
-          <Seats blue={['blue']} red={['bot']} />
-          <h2>{en.mode.botTitle}</h2>
-          <p>{en.mode.botText}</p>
-          <BotLevelPicker value={level} onChange={setLevel} testId="mode-bot-level" />
-          <div className="mode-card__buttons">
-            <Button data-testid="mode-bot-solo" onClick={() => botGame('SOLO')}>
-              {en.mode.botSolo}
-            </Button>
-            <Button variant="secondary" data-testid="mode-bot-team" onClick={() => botGame('TEAM')}>
-              {en.mode.botTeam}
-            </Button>
-          </div>
-        </article>
+        <ModeCard
+          tag={t.online}
+          live
+          aside={t.playersTag(2)}
+          figure={<MatchFigure blue={['blue']} red={['red']} />}
+          caption={`${t.figure}a`}
+          who={t.soloWho}
+          title={t.soloTitle}
+          text={t.soloText}
+          facts={[
+            [t.players, t.soloPlayers],
+            [t.opponent, t.onlinePlayer],
+          ]}
+        >
+          <Button data-testid="mode-solo" onClick={() => navigate('/lobby?mode=solo')}>
+            {t.select}
+          </Button>
+        </ModeCard>
+        <ModeCard
+          tag={t.online}
+          live
+          aside={t.playersTag(4)}
+          figure={<MatchFigure blue={['blue', 'blue']} red={['red', 'red']} />}
+          caption={`${t.figure}b`}
+          who={t.teamWho}
+          title={t.teamTitle}
+          text={t.teamText}
+          facts={[
+            [t.players, t.teamPlayers],
+            [t.chat, t.teamChat],
+          ]}
+        >
+          <Button data-testid="mode-team" onClick={() => navigate('/lobby?mode=team')}>
+            {t.select}
+          </Button>
+        </ModeCard>
+        <ModeCard
+          tag={t.botBadge}
+          aside={t.noWaiting}
+          figure={<MatchFigure blue={['blue']} red={['bot']} />}
+          caption={`${t.figure}c`}
+          who={t.botWho}
+          title={t.botTitle}
+          text={t.botText}
+          facts={[
+            [t.opponent, t.bot],
+            [
+              t.difficulty,
+              <BotLevelPicker
+                key="level"
+                value={level}
+                onChange={setLevel}
+                testId="mode-bot-level"
+              />,
+            ],
+          ]}
+          testId="mode-bot"
+        >
+          <Button data-testid="mode-bot-solo" onClick={() => botGame('SOLO')}>
+            {t.botSolo}
+          </Button>
+          <Button data-testid="mode-bot-team" onClick={() => botGame('TEAM')}>
+            {t.botTeam}
+          </Button>
+        </ModeCard>
       </div>
+      <p className="mode-screen__note">
+        <b>{t.figure}</b>
+        {t.figureText}
+      </p>
     </main>
   );
 }

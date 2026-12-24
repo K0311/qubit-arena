@@ -1,0 +1,133 @@
+/* Choose a mode (ui-spec §4). */
+.mode-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-height: 620px;
+}
+.mode-card {
+  --panel-x: 28px;
+  --panel-y: 28px;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color var(--t-hover) var(--ease),
+    transform 0.2s var(--ease);
+}
+.mode-card:hover {
+  border-color: #fff;
+  transform: translateY(-4px);
+}
+.mode-card .panel__head {
+  min-height: 48px;
+  margin-bottom: 0;
+}
+.mode-card__tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mode-card__figure {
+  position: relative;
+  flex: none;
+  height: 176px;
+  padding: 12px 0 28px;
+}
+.mode-card__caption {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.mode-card h2 {
+  margin-top: 12px;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+}
+.mode-card__text {
+  margin: 8px 0 0;
+  min-height: 3.2em;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--soft);
+}
+.mode-card__facts {
+  margin: 16px 0;
+  border-top: 1px solid var(--hair);
+}
+.mode-card__facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--hair);
+}
+.mode-card__facts dt {
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
+}
+.mode-card__facts dd {
+  margin: 0;
+  display: flex;
+  font-size: 14px;
+  font-weight: 500;
+}
+.mode-card__actions {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+.mode-screen__note {
+  margin: 0;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.mode-screen__note b {
+  margin-right: 8px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (max-height: 800px) {
+  .mode-card {
+    --panel-x: 24px;
+    --panel-y: 20px;
+  }
+  .mode-card .panel__head {
+    min-height: 44px;
+  }
+  .mode-card__figure {
+    height: 140px;
+  }
+  .mode-card h2 {
+    margin-top: 4px;
+    font-size: 28px;
+  }
+  .mode-card__text {
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 3em;
+  }
+  .mode-card__facts {
+    margin: 12px 0;
+  }
+  .mode-card__facts > div {
+    min-height: 36px;
+  }
+  .mode-card .btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 1000px) {
+  .mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: none;
+  }
+}

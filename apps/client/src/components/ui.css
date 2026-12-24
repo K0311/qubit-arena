@@ -111,6 +111,13 @@
   font-family: var(--font-mono);
   font-size: 12px;
 }
+/* Something that updates by itself, on the violet band. */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0e6b3d;
+}
 .panel--gold {
   border-color: var(--gold);
 }

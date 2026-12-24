@@ -1,0 +1,71 @@
+/* Dome characters drawn in SVG (character.tsx). */
+.characters {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.characters__pad {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.character__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.character__antenna path {
+  stroke: #c9cee0;
+  stroke-width: 2.5;
+}
+.character__antenna circle {
+  fill: var(--red-soft);
+}
+.character__seam {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.4);
+}
+.character__eyes {
+  fill: #fff;
+  animation: character-blink 4.6s calc(var(--i) * -0.83s) infinite;
+}
+.character__body {
+  animation: character-bob 4.2s calc(var(--i) * -0.73s) ease-in-out infinite;
+}
+/* One small hop when the pointer reaches a mode card. */
+.mode-card:hover .character__hop {
+  animation: character-hop 0.45s calc(var(--i) * 0.07s) ease-out;
+}
+@keyframes character-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes character-hop {
+  50% {
+    transform: translateY(-16px);
+  }
+}
+@keyframes character-blink {
+  0%,
+  96%,
+  100% {
+    transform: none;
+  }
+  98% {
+    transform: scaleY(0.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .character__eyes,
+  .character__body,
+  .mode-card:hover .character__hop {
+    animation: none;
+  }
+}
+:root[data-motion='reduce']
+  :is(.character__eyes, .character__body, .mode-card:hover .character__hop) {
+  animation: none;
+}

@@ -49,7 +49,7 @@ describe('Lobby (ui-spec §5)', () => {
       summary({}),
       summary({ code: 'ZZ1-08', name: 'Bros', status: 'PLAYING', players: 4 }),
     ]);
-    expect(screen.getByTestId('lobby-room-count').textContent).toMatch(/2 rooms/);
+    expect(screen.getByTestId('lobby-room-count').textContent).toBe('2');
     const open = screen.getByTestId('room-row-QX7-42');
     expect(open.querySelectorAll('.seat-dot.is-on')).toHaveLength(3);
     expect(open.querySelectorAll('.seat-dot')).toHaveLength(4);
@@ -57,6 +57,12 @@ describe('Lobby (ui-spec §5)', () => {
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ type: 'JOIN_ROOM', code: 'QX7-42', role: 'PLAYER' }),
     );
+    // Anyone may watch a public room (rules.md §10), also before it starts.
+    fireEvent.click(screen.getByTestId('room-row-QX7-42-watch'));
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: 'JOIN_ROOM', code: 'QX7-42', role: 'SPECTATOR' }),
+    );
+    expect(screen.queryByTestId('room-row-ZZ1-08-watch')).toBeNull();
     fireEvent.click(screen.getByTestId('room-row-ZZ1-08-join'));
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ type: 'JOIN_ROOM', code: 'ZZ1-08', role: 'SPECTATOR' }),
@@ -67,7 +73,7 @@ describe('Lobby (ui-spec §5)', () => {
   it('with no rooms, points to the panels on the right without repeating their buttons', () => {
     showLobby([]);
     expect(screen.getByTestId('lobby-empty').textContent).toMatch(/no open rooms/i);
-    expect(screen.getByTestId('lobby-room-count').textContent).toMatch(/0 rooms/);
+    expect(screen.getByTestId('lobby-room-count').textContent).toBe('0');
     expect(screen.getByTestId('lobby-empty').querySelector('button')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Create room' })).toHaveLength(1);
   });
