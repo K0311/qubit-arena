@@ -39,3 +39,9 @@ export function deckSummary(counts: DeckCounts | Readonly<Record<string, number>
   const total = CARD_KINDS.reduce((sum, k) => sum + (counts[k] ?? 0), 0);
   return `${total} cards (${parts.join(' ')})`;
 }
+
+/** "P1 Ann"; a bot's name already ends with its seat ("Q-Bot P2"), so it is not said twice. */
+export function seatAndName(seat: string, name: string | undefined): string {
+  if (!name) return seat;
+  return name.endsWith(seat) ? name : `${seat} ${name}`;
+}

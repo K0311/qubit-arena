@@ -97,7 +97,7 @@ with a speed setting.
 | `CARD_PLAYED` CNOT | `CNOT: ball enters the fog` / `leaves the fog → \|1⟩` / `phase kickback: partner → \|−⟩` | Fog in or out (§3). The vectors interpolate between the reduced Bloch vectors. |
 | `TOUCHDOWN` | `TOUCHDOWN!  BLUE TEAM (P2)` | Ball bounces and spins on the end zone dome. |
 | `KICKOFF` | `KICKOFF  (Blue)  die = 0` | Ball appears at the centre and makes a high hop (2.2) to \|0⟩ or \|1⟩. The partner vector resets to \|+⟩. |
-| `OPENING_ROLL` | `BLUE ROLLS 5` … `TIE 3-3 — ROLL AGAIN` … `BLUE STARTS (5-2)` | Two dice in the team colours. |
+| `OPENING_ROLL` | `BLUE ROLLS 5` … `TIE 3-3 — ROLL AGAIN` … `BLUE STARTS (5-2)` | A card with one die per side; a gold ring marks the higher one. |
 | *(derived on the client)* ball moved into the other side's zone | `NO SCORE — Red's endzone` | — |
 | *(derived on the client)* ball stayed in your own zone | `NO SCORE — must leave and re-enter` | — |
 | `TIME_UP`, `CHALLENGE_STARTED`, `CHALLENGE_RESULT`, `GAME_OVER` | `TIME UP!`, `QUANTUM CHALLENGE!`, `BLUE: CORRECT!`, winner text | Banner only. |

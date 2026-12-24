@@ -420,7 +420,20 @@
   animation: pop-in 0.3s ease;
 }
 .modal__body--wide {
-  width: min(640px, 92vw);
+  /* Two rows of cards must fit the height too: the cards keep their shape. */
+  width: min(1040px, 94vw, calc((100vh - 128px) * 1.59));
+}
+.modal__body:focus {
+  outline: none;
+}
+.modal__question {
+  margin: 0;
+  font: 500 28px/1.1 var(--font-title);
+}
+.modal__text {
+  margin: 14px 0 20px;
+  font: 400 15px/1.5 var(--font-ui);
+  color: var(--soft);
 }
 .modal__actions {
   display: grid;
