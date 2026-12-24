@@ -176,9 +176,9 @@ Two panels: **who sits where** on the left, **match settings and start** on the 
 
 ## 7. Game screen (`/game/:id`)
 
-### 7.0 Layout (Solo 1v1)
+### 7.0 Layout (Solo and Team)
 
-Solo uses the new layout (UI-9); Team (§7.1) and the Tutorial (§11) keep the 1920 × 1080 grid until UI-11 and UI-12.
+Solo (UI-9) and Team (UI-11) share this layout; §7.1 lists what Team adds. The Tutorial (§11) keeps the 1920 × 1080 grid of §7.1 until UI-12.
 
 The stage fills the window. Sizes below are px at 1440 × 900. It shrinks as a whole below 1280 × 760 and grows past 1440 × 900. Under 820 px high (`is-short`) the hand is smaller and the deck pile and the figure line hide; under 1340 px wide (`is-narrow`) "… next" hides.
 
@@ -197,46 +197,40 @@ The stage fills the window. Sizes below are px at 1440 × 900. It shrinks as a w
 
 Closed windows stay in the page with `hidden`, so their test ids always exist. **Spectator**: no hand and no Play card, a dashed box says "Spectating — hands are hidden".
 
-### 7.1 Layout (Team 2v2)
+### 7.1 Team 2v2, and the Tutorial grid
 
-```
-┌──────────┬───────────────────────────────────────────┬──────────┐
-│ SCORE    │   TURN BAR  P1 → P3 → P2 → P4   BANNER (?)│ CLOCKS   │  y 20–116
-├──────────┤                                           ├──────────┤
-│ BLUE     │                                           │ QUANTUM  │
-│ TEAM     │          BOARD (visual-design.md)         │ STATE    │
-├──────────┤          your end zone at the top         │ PANEL    │
-│ RED TEAM │                                           │          │
-├──────────┤                                           ├──────────┤
-│ GATE     ├──────┬────────────────────────────┬───────┤ ACTION   │
-│ REFERENCE│ DECK │   HAND (4 cards)           │ PLAY  │ LOG      │
-│          │      │                            │ CARD  ├──────────┤
-│          │      │                            │       │ TEAM CHAT│
-└──────────┴──────┴────────────────────────────┴───────┴──────────┘
- x 30–390                                                x 1530–1890
-```
+**Team** is §7.0 with these differences:
+
+| Region | Position (1440 × 900) | Content |
+|---|---|---|
+| Score bar | top left | Per side: "BLUE · P1 + P2", both names with their tags (the player whose turn it is in full ink, the other dimmed; long names are cut and shown in full on hover), "end zone \|+⟩ · 4 + 4 cards". |
+| Turn pill | top centre | "P1 · Your turn", then the whole order P1 → P3 → P2 → P4 with the active seat in its team colour. Under 1420 px wide the order and the name tags hide. |
+| Teammate's hand | bottom left, beside the deck, 4 cards 46 × 72 | "Name's hand" and the cards face up. Only teammates get them (rules.md §9); opponents are card counts in the score bar. |
+| Team chat button | right, beside "Action log ›" | "Team chat ›". While the window is closed a badge in the team colour counts what the teammate wrote since. |
+| Team chat window | right, bottom of the board, 264 × 224 (176 high under 820 px) | **Open at the start.** Band "TEAM CHAT · BLUE" and ×; messages as bubbles, your own at the right; input and Send. Spectators and opponents never see it. |
+| Action log window | as in Solo | Shorter while the chat is open, so the two never overlap. |
+| Quantum state window | 264 wide | Three spheres (§7.4). |
+| Fog | bottom of the board | "In the fog · entangled" also names the owner: "fog (Blue)", "fog (Red)" or "fog (both)". |
+
+**Spectator**: no chat, no teammate's hand, card counts for all four, the log open; the board uses Blue's orientation.
+
+**In every game** (Solo and Team):
+
+* **Emotes** (players only, not in the tutorial): Opens 6 quick emotes (Hi!, GG, Nice!, Wow!, Oops, Hmm…; rules.md §9). A bubble shows by the sender's chip for about 3 s with a soft pop. Bot Arena bots say Hi! at the start and GG at the end. Test ids `emote-open`, `emote-{HELLO…}`, `emote-bubble-{seat}`.
+* **Full screen**: Toggles browser full screen (Fullscreen API) so the 16:9 stage fills the display; the **F** key does the same (not while typing in chat); Esc leaves. Hidden where the browser has no Fullscreen API (iPhone Safari).
+
+**Tutorial grid** (1920 × 1080, scaled to the window; until UI-12). The left and right columns hold the lessons and goals of §11.
 
 | Region | Position (1920 grid) | Content |
 |---|---|---|
 | Scoreboard | x 30, y 20, 360 × 96 | Per side: name, end zone and score ("BLUE (+ endzone) 3"), "TARGET 7" in gold. |
 | Turn bar | centred, y 34 | Pills in turn order. Active pill: full team colour, gold border + glow, text "P1 · Your turn" when it is you. Others at 35 % opacity. Solo: `P1 → P2`. |
 | Banner | centred under the turn bar | The event banners of visual-design §4 (e.g. `H: |0⟩ → |+⟩`, `TOUCHDOWN!`, `CNOT: ball enters the fog`). |
-| Emotes | 44 px circle 😊 left of "?" (players only, not in the tutorial) | Opens 6 quick emotes (Hi!, GG, Nice!, Wow!, Oops, Hmm…; rules.md §9). A bubble shows by the sender's chip for about 3 s with a soft pop. Bot Arena bots say Hi! at the start and GG at the end. Test ids `emote-open`, `emote-{HELLO…}`, `emote-bubble-{seat}`. |
-| Help | 44 px circle "?" left of the clocks | Opens the gate reference / rules summary as a drawer. |
-| Full screen | 44 px circle with a corner-brackets icon, right of "?" | Toggles browser full screen (Fullscreen API) so the 16:9 stage fills the display; the **F** key does the same (not while typing in chat); Esc leaves. Hidden where the browser has no Fullscreen API (iPhone Safari). |
-| Clocks | x 1530, y 20, 360 × 96 | GAME `mm:ss` (match timer counting down), TURN `0:47` in gold with a shrinking bar; under 10 s the turn clock turns red and pulses. Draw-pile count. |
-| Blue team panel | x 30, y 140, 360 × 214 | Chips P1, P2 (seat, name, "4 cards"). Active player chip highlighted. Your **teammate's hand** is shown as small gate tags (rules.md §9). |
-| Red team panel | x 30, y 366, 360 × 184 | Chips P3, P4 with **card count only**. |
-| Gate reference | x 30, y 562, 360 × 498 | One line per card: coloured tag, name, short label. Clicking a row opens its moves on the board (§8.2 "Board effect" column); selecting a hand card opens that card's row. The Help drawer lists every row open. |
 | Board | centre, about 1100 × 700 between the side columns | visual-design §2–§3. In 3D views a **minimap** sits in the top-left corner of the board area. |
 | Deck | x 430, y 850, 150 × 200 | Stacked card backs, "DECK 31 cards left". |
 | Hand | x 640, y 850, 4 × 150 × 210, gap 18 | §7.3. |
 | Play Card | x 1330, y 900 | Primary button "Play card", enabled only on your turn with a card selected. While disabled it is a dashed outline that says what it waits for: "Pick a card" on your turn, "Not your turn" otherwise. Caption "No passing — 1 card per turn". |
 | Quantum state panel | x 1530, y 140, 360 × 600 | §7.4. |
-| Action log | x 1530, y 756, 360 × 150 | §7.5. |
-| Team chat | x 1530, y 920, 360 × 140 | Team mode only; header "TEAM CHAT · BLUE". Spectators and opponents never see it. |
-
-**Spectator**: no hand, no Play Card, no chat; both sides show card counts only; the board uses Blue's orientation.
 
 ### 7.2 Board
 
@@ -250,7 +244,7 @@ The board follows **visual-design.md §2–§3 and §5**, not the reference imag
 * **Football** on top of its dome, gold glow ring under it.
 * **Fog**: the ball token is **hidden** (rules.md §4.4: no defined position) and a cloud covers the board (2D: over the centre; 3D: points around the ring of states); the HUD shows the purple fog indicator. Leaving the fog shrinks the cloud into the ball at its new position.
 * **Team fog owner** (rules.md §4.4): the cloud is tinted **blue** (Blue partner shares the fog), **red** (Red partner) or **purple** (both), and the board labels it in words: "fog (Blue)", "fog (Red)", "fog (both)". The `fog` test id carries `data-owner` (`BLUE` | `RED` | `BOTH`); Solo has no owner and keeps the plain "fog".
-* **Team fog tip** (`team-fog-tip`): in Team games, the first time the ball enters the fog, a short note under the turn bar explains that each team has its own partner, so only the owner's CNOT (or a Measure) frees the ball, and a CNOT by the other team makes the fog shared. "Got it" closes it; it also closes when the ball leaves the fog, and it is shown once per game. Hidden when learning tips are off (§12) and in the Tutorial.
+* **Team fog tip** (`team-fog-tip`): in Team games, the first time the ball enters the fog, a short note at the top of the board explains that each team has its own partner, so only the owner's CNOT (or a Measure) frees the ball, and a CNOT by the other team makes the fog shared. "Got it" closes it; it also closes when the ball leaves the fog, and it is shown once per game. Hidden when learning tips are off (§12) and in the Tutorial.
 * The `data-testid` values of §14 must exist on both the 2D and 3D board.
 
 ### 7.3 Hand and move preview
@@ -411,7 +405,7 @@ The board animations are in **visual-design §4** (hop along the edge, Bloch vec
 
 ## 14. Test ids (for Playwright)
 
-Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `room-row-{code}-watch`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`, study (§18): `study-code`, `study-code-submit`, `study-consent-agree`, `study-experience-{NONE|HEARD|STUDIED}`, `study-start`, `study-question`, `study-progress`, `study-choice-{0..5}`, `study-next`, `study-tutorial-lesson-{1..5}`, `study-tutorial-done`, `study-game-{SOLO|TEAM}`, `study-likert-{item}-{1..5}`, `study-open-{confusing|helped|comments}`, `study-survey-submit`, `study-score-pre`, `study-score-post`, `study-review`, `study-bar`, `study-continue`.
+Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `room-row-{code}-watch`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `team-chat-input`, `team-chat-toggle`, `team-chat-unread`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`, study (§18): `study-code`, `study-code-submit`, `study-consent-agree`, `study-experience-{NONE|HEARD|STUDIED}`, `study-start`, `study-question`, `study-progress`, `study-choice-{0..5}`, `study-next`, `study-tutorial-lesson-{1..5}`, `study-tutorial-done`, `study-game-{SOLO|TEAM}`, `study-likert-{item}-{1..5}`, `study-open-{confusing|helped|comments}`, `study-survey-submit`, `study-score-pre`, `study-score-post`, `study-review`, `study-bar`, `study-continue`.
 
 ## 15. Differences from the reference images
 

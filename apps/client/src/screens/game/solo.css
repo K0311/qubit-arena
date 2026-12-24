@@ -1,5 +1,5 @@
-/* Solo game screen (ui-spec §7.1). The stage fills the window: top bar, board, hand. Everything is
-   scoped to .stage--flow; Team and the tutorial still use the 1920 × 1080 grid of game.css. */
+/* Game screen, Solo and Team (ui-spec §7.0). The stage fills the window: top bar, board, hand.
+   Everything is scoped to .stage--flow; the tutorial still uses the 1920 × 1080 grid of game.css. */
 .stage--flow {
   --edge-l: 64px;
   --edge-r: 24px;
@@ -89,7 +89,14 @@
   border-radius: 50%;
   background: currentColor;
 }
+.solo-side__names {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
 .solo-side__name {
+  position: relative;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -106,6 +113,34 @@
   border-radius: 5px;
   font: 400 11px/15px var(--font-mono);
   color: var(--soft);
+}
+.solo-side__name + .solo-side__name::before {
+  content: '·';
+  color: var(--soft);
+}
+/* Two names per side: they give way first when the bar is full, the turn never does. */
+.game--team .solo-score {
+  min-width: 0;
+}
+.game--team .solo-side {
+  /* The end zone line always fits; long names are cut. */
+  min-width: 170px;
+}
+.game--team .solo-turn {
+  flex: 1 0 auto;
+}
+.game--team .solo-side__name b {
+  max-width: 100px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.game--team .solo-side__name[data-active] b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.game--team .is-narrow .solo-turn__order,
+.game--team .is-narrow .solo-side__name i {
+  display: none;
 }
 .solo-side__zone {
   font: 400 11px var(--font-mono);
@@ -177,6 +212,29 @@
   max-width: 130px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.solo-turn__order {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 0 0 10px;
+  border-left: 1px solid var(--hair);
+  list-style: none;
+  font: 400 11px var(--font-mono);
+}
+.solo-turn__order li + li::before {
+  content: '→';
+  padding: 0 3px;
+  color: var(--soft);
+}
+.solo-turn__order li[aria-current] {
+  font-weight: 600;
+}
+.solo-turn__order li.is-blue[aria-current] {
+  color: var(--blue-soft);
+}
+.solo-turn__order li.is-red[aria-current] {
+  color: var(--red-soft);
 }
 .is-narrow .solo-turn__pill > span {
   display: none;
@@ -374,12 +432,27 @@
   left: var(--edge-l);
   top: calc(var(--board-top) + 160px);
 }
-.solo-window-button--log {
+.solo-window-buttons {
   right: var(--edge-r);
   top: calc(var(--board-top) + 46px);
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+}
+.solo-window-button em {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  font: 600 10px/16px var(--font-mono);
+  text-align: center;
+  color: var(--on-light);
+}
+.solo-window-button em.is-red {
+  background: var(--red-soft);
 }
 .game--2d .solo-window-button--state,
-.game--2d .solo-window-button--log {
+.game--2d .solo-window-buttons {
   top: var(--board-top);
 }
 .solo-window {
@@ -407,6 +480,30 @@
 }
 .game--2d .solo-window--log {
   top: calc(var(--board-top) + 48px);
+}
+.stage--flow {
+  --chat-h: 224px;
+}
+.stage--flow.is-short {
+  --chat-h: 176px;
+}
+/* The log gives way to the chat under it. */
+.solo-window--log.is-over-chat {
+  max-height: calc(100% - var(--board-top) - var(--board-bottom) - 94px - var(--chat-h) - 12px);
+}
+.solo-window--chat {
+  right: var(--edge-r);
+  bottom: var(--board-bottom);
+  width: 264px;
+  height: var(--chat-h);
+}
+/* Three spheres, and the teammate's hand below. */
+.game--team .solo-window--state {
+  width: 264px;
+  max-height: calc(100% - var(--board-top) - 160px - 124px);
+}
+.game--team.game--2d .solo-window--state {
+  max-height: calc(100% - var(--board-top) - 124px);
 }
 .solo-window .panel {
   --panel-x: 12px;
@@ -461,7 +558,74 @@
   text-align: left;
 }
 
+.game--team .solo-window .game-state__hint {
+  display: none;
+}
+.solo-window .game-state__spheres--team .bloch svg {
+  width: 72px;
+  height: 72px;
+}
+.solo-window .game-state__spheres--team .caption {
+  white-space: nowrap;
+}
+.solo-window .game-chat {
+  display: flex;
+  flex-direction: column;
+}
+.solo-window .game-chat,
+.solo-window .game-chat .chat__form {
+  height: 100%;
+}
+.solo-window .game-chat .chat__form {
+  height: auto;
+  margin-top: 8px;
+}
+
 /* ---- hand row ---- */
+.mate-hand {
+  left: calc(var(--edge-l) + 108px);
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.is-short .mate-hand {
+  left: var(--edge-l);
+}
+.mate-hand > span {
+  max-width: 196px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 12px var(--font-ui);
+  color: var(--soft);
+}
+.mate-hand__cards {
+  display: flex;
+  gap: 4px;
+}
+.mate-hand__cards .card-face {
+  display: block;
+  width: 46px;
+  height: 72px;
+}
+.is-narrow .mate-hand__cards .card-face {
+  width: 40px;
+  height: 63px;
+}
+.stage--flow .team-fog-tip {
+  top: calc(var(--board-top) + 8px);
+  width: 560px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.stage--flow .team-fog-tip p {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.stage--flow .team-fog-tip__close {
+  grid-area: 1 / 2;
+}
 .stage--flow .game-deck {
   left: var(--edge-l);
   top: auto;
