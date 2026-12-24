@@ -1,3 +1,5 @@
+import { drawnByCpu } from '../../lib/graphics-card';
+
 /**
  * The night sky behind every screen (ui-spec §2.4): two star layers, a faint nebula band and a
  * very slow turn. Plain WebGL instead of three.js, so the menus do not download the 3D library.
@@ -80,13 +82,6 @@ function program(gl: WebGLRenderingContext, fragment: string): WebGLProgram | nu
   gl.bindAttribLocation(prog, 0, 'p');
   gl.linkProgram(prog);
   return gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null;
-}
-
-/** failIfMajorPerformanceCaveat should refuse these, but Chromium lets SwiftShader through. */
-function drawnByCpu(gl: WebGLRenderingContext): boolean {
-  const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  return /swiftshader|llvmpipe|basic render/i.test(name);
 }
 
 /** Everything that lives on the GPU; built again after the browser drops the context. */

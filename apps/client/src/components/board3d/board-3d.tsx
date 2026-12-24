@@ -108,7 +108,7 @@ function CameraRig({
  */
 const SWIRL_OPACITY = 0.26;
 
-function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) {
+export function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) {
   // Measure the frame rate once; a slow machine gets fewer loops (P-5.1 plan).
   const [loops, setLoops] = useState(57);
   const sample = useRef({ t: 0, frames: 0, done: false });
@@ -166,7 +166,7 @@ function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) 
 const DOME_GEO = new THREE.SphereGeometry(DOME_RADIUS, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2);
 const EYE_GEO = new THREE.SphereGeometry(0.1, 16, 12);
 
-function Dome({
+export function Dome({
   p,
   index,
   here,
@@ -175,6 +175,7 @@ function Dome({
   motion,
   frames,
   ballPos,
+  labels = true,
 }: {
   p: Position;
   index: number;
@@ -184,6 +185,7 @@ function Dome({
   motion: boolean;
   frames: Frames;
   ballPos: React.MutableRefObject<THREE.Vector3>;
+  labels?: boolean;
 }) {
   const body = useRef<THREE.Group>(null);
   const eyes = useRef<THREE.Group>(null);
@@ -288,16 +290,18 @@ function Dome({
           <meshBasicMaterial color={GOLD} transparent opacity={0.9} />
         </mesh>
       )}
-      <Html position={[0, -0.05, 0]} center zIndexRange={LABEL_Z} className="b3d-label-wrap">
-        <div
-          className={`b3d-ket${here ? ' has-ball' : ''}${target ? ' is-target' : ''}`}
-          data-testid={`board-node-${p}`}
-          style={{ ['--c' as string]: color }}
-        >
-          {KET[p]}
-        </div>
-      </Html>
-      {zone && (
+      {labels && (
+        <Html position={[0, -0.05, 0]} center zIndexRange={LABEL_Z} className="b3d-label-wrap">
+          <div
+            className={`b3d-ket${here ? ' has-ball' : ''}${target ? ' is-target' : ''}`}
+            data-testid={`board-node-${p}`}
+            style={{ ['--c' as string]: color }}
+          >
+            {KET[p]}
+          </div>
+        </Html>
+      )}
+      {labels && zone && (
         <Html position={[0, 0, (zone === 'BLUE' ? -1 : 1) * 1.55]} center zIndexRange={LABEL_Z}>
           <div className="b3d-zone" style={{ color: team }}>
             {en.game.endzoneLabel(KET[p]!, zone)}
@@ -310,7 +314,7 @@ function Dome({
 
 // ---- edges ----------------------------------------------------------------------------------
 
-function Edge({
+export function Edge({
   a,
   b,
   directed,
@@ -622,7 +626,7 @@ const UP = new THREE.Vector3(0, 1, 0);
  * A glass Bloch sphere whose state vector follows the animation (visual-design §3–§4): it turns
  * about the gate's axis while the ball hops, and shrinks to the centre and pulses in the fog.
  */
-function BlochSphere({
+export function BlochSphere({
   position,
   radius,
   accent,
@@ -633,7 +637,7 @@ function BlochSphere({
   position: Vec3;
   radius: number;
   accent: string;
-  label: string;
+  label?: string;
   pick: () => readonly number[];
   motion: boolean;
 }) {
@@ -716,9 +720,11 @@ function BlochSphere({
         <sphereGeometry args={[radius * 0.12, 16, 12]} />
         <meshBasicMaterial color={colors.accentPurple} />
       </mesh>
-      <Html position={[0, -radius - 0.25, 0]} center zIndexRange={LABEL_Z}>
-        <div className="b3d-sphere-label">{label}</div>
-      </Html>
+      {label && (
+        <Html position={[0, -radius - 0.25, 0]} center zIndexRange={LABEL_Z}>
+          <div className="b3d-sphere-label">{label}</div>
+        </Html>
+      )}
     </group>
   );
 }

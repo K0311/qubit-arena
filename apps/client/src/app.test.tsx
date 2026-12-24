@@ -14,7 +14,7 @@ describe('app shell (ui-spec §3, §4)', () => {
         <App />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'QUBIT ARENA' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Qubit Arena' })).toBeTruthy();
     expect(screen.getByTestId('menu-play')).toBeTruthy();
   });
 
