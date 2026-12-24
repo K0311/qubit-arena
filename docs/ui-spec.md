@@ -293,6 +293,17 @@ Adapted from `ref-07-action-history.png`. Newest at the top, scrollable, keeps t
 
 Extra row types: **TOUCHDOWN Blue +1** (gold), **Kickoff** ("ball \|1⟩, partner \|+⟩"), opening roll, **timeout** ("P3 timed out — server played X"), player disconnect / bot takes over. Use seat names (P1…P4) with the player name on hover, not "Player 1".
 
+### 7.6 Windows over the game
+
+A `scrim` dims the game and a panel with the violet band sits in the middle. Esc closes Leave and the gate reference; the Challenge and the Result need a button. While one is open, the card keys and Enter do nothing behind it.
+
+| Window | Width | Content |
+|---|---|---|
+| Leave | 420 | "Leave this game?", "A bot takes your seat after 30 s. The match keeps going without you.", **Stay** (primary) and Leave. Spectators and the Tutorial get their own sentence. |
+| Gate reference (?) | up to 1040, smaller on low screens so both rows fit | The nine cards, five in a row. A click turns a card over: name, description, board moves (from the engine) and "In deck ×N" from the match's own deck. |
+| Quantum Challenge | 560 | §9 |
+| Result | 880 | §10 |
+
 ## 8. Gate cards
 
 Every card has the same frame; only the family colour, letter, diagram and text change.
@@ -331,11 +342,11 @@ Card back (deck, opponents' hands): the same frame and dark body with two thin r
 
 Adapted from `ref-04-quantum-challenge.png`.
 
-* Dim the game behind it. Title **"QUANTUM CHALLENGE"** (Display, gold, glow) and the reason: "Time's up — tied 5 : 5. Five questions decide the winner."
-* Progress: one dot per question (green = done, gold = current, grey = to come). Sudden death shows "SUDDEN DEATH".
-* Centre card (960 wide, gold border): "QUESTION 3 OF 5", the question (may include a ket), and **2–6 choices** labelled A–F, exactly as many as the server sends, in two columns. Your side's selected answer gets a gold border and the pill "YOUR TEAM'S ANSWER".
+* A 560 px window over the dimmed game. Band: "Quantum challenge" and "Tie 5 : 5". Under it the reason: "Time's up — tied 5 : 5. Five questions decide the winner."
+* "Question 3 of 5" (or "Sudden death"), the question in the title font (may include a ket), and **2–6 choices** labelled A–F, exactly as many as the server sends, in two columns (one column when a choice is long). Your side's selected answer gets a gold border and "Your answer" (Team: "Your team's answer").
 * No per-question countdown: rules.md §8.1 has no question time limit.
-* Side panels: BLUE (left) and RED (right) with challenge points, their players, and status ("✓ Answer submitted by P2" / "… still answering").
+* One box per side: Blue and Red with challenge points, their players, and status ("✓ Answer submitted by P2" / "… still answering").
+* Progress: one pip per question, coloured by who got it right (blue, red, both halves, grey for nobody); the current one is white. Each pip says the same in words for screen readers.
 * Footer: "Team mode: any member may answer — the first submission counts." (rules.md §8.1) and "One point per correct answer · higher total wins".
 * After each question show the correct answer with a one-line explanation for 3 s.
 * Questions come one at a time from the server; the client never has the question list or the answers in advance.
@@ -344,12 +355,13 @@ Adapted from `ref-04-quantum-challenge.png`.
 
 Adapted from the right half of `ref-06`.
 
-* Small "VICTORY" / "DEFEAT" / "DRAW" (from your side's view), then **"BLUE TEAM WINS"** (or RED / "DRAW") in Display with the team colour, the final score `7 : 5`, trophy or football illustration.
-* **Reason** pill: "Reached the target score (7)", "Time's up", "All cards played", or "Quantum Challenge 3 : 2" (rules.md §8: the result screen must show the reason). A muted line under the pill says why that decides the winner, e.g. "Tied on points, so the Quantum Challenge decided it.", so a 0 : 0 win does not look like a bug. Scores use Exo 2 tabular figures (Orbitron's zero is slashed).
-* Player stats table: seat chip, touchdowns, cards played, Measure, CNOT. Match summary: turns, entanglements, failed punts, longest time in fog.
+* An 880 px window. Band: "Result", the mode and how long was played on the match clock.
+* Small "Victory" / "Defeat" / "Draw" (from your side's view), then **"Blue team wins"** (or Red / "Nobody wins") in the title font, and the final score `7 : 5` at the right in the team colours.
+* **Reason** pill: "Reached the target score (7)", "Time's up", "All cards played", or "Quantum Challenge 3 : 2" (rules.md §8: the result screen must show the reason). A muted line under the pill says why that decides the winner, e.g. "Tied on points, so the Quantum Challenge decided it.", so a 0 : 0 win does not look like a bug.
+* Player stats table: seat and name in the team colour, touchdowns, cards played, Measure, CNOT. Match summary: turns, entanglements, failed punts, longest time in fog.
 * **What this game showed** (`result-insights`): up to 3 cards, most important first, each a quantum idea this game actually showed, with its count from the event log: entanglement (CNOT into the fog), one measurement collapsing both qubits, CNOT undoing itself, measurement picking 0 or 1 (with the results), superposition from H, failed punt, a hidden phase (Z or S on |0⟩/|1⟩). A player sees their own team's cards (the fog counts for everyone); a spectator sees the whole game. With nothing to show, a tip to try CNOT.
-* After a rated game (P-6.1), a cyan pill under the reason: "Rating 1000 → 1016 (+16)" (`result-rating`). It appears a moment after the result, once the server has saved the match; unrated games show nothing.
-* Buttons: **Play Again** (same room, rematch vote), **Main Menu**, and — only while the user study is running — **Take the learning check →**.
+* After a rated game (P-6.1), a pill beside the reason: "Rating 1000 → 1016 (+16)" (`result-rating`). It appears a moment after the result, once the server has saved the match; unrated games show nothing.
+* Buttons: **Play again** (same room, rematch vote; the secondary button when the study goes on), **Main menu**, and — only while the user study is running — **Take the learning check →**.
 * Background: the 3D board, grown to the whole screen, in the low cinematic camera; the HUD fades out (2D board: the dimmed game screen).
 
 ## 11. Tutorial (`/tutorial/:lesson`)
@@ -389,8 +401,11 @@ The board animations are in **visual-design §4** (hop along the edge, Bloch vec
 | Card played | Card flies from the hand (or from the opponent's panel, face shown once played) towards the board, then fades | 400 ms |
 | Score change | Score number ticks up with a short glow | 600 ms |
 | Turn change | Active pill slides along the turn bar | 300 ms |
+| Opening roll | A 300 px card in the middle of the board: two dice, then a gold ring round the higher one and "Red rolled higher and plays first" | 1.8 s |
+| Measure | Once the ball has landed, a card with the ket in gold: "Result" and why, or "Failed punt" | 1.6 s, or until the next card is played |
+| Touchdown | A card "Blue +1" in the team colour, with the confetti | 1.6 s |
 | Overlay open | Challenge / Result fade and scale in | 300 ms |
-| Your turn starts | "YOUR TURN · Pick a card from your hand" toast over the top of the board, shown once the board has finished animating (opening roll, the opponent's move); hand cards pulse a cyan glow until one is selected | 1.6 s toast; glow loops |
+| Your turn starts | "YOUR TURN · Pick a card from your hand" toast over the top of the board, shown once the board has finished animating (opening roll, the opponent's move) and its card is gone; hand cards pulse a cyan glow until one is selected | 1.6 s toast; glow loops |
 | Screen change | Each route fades in (opacity only) | 220 ms |
 | Result | The 3D board grows to the whole stage, the HUD fades, the camera moves to Low | 600 ms |
 

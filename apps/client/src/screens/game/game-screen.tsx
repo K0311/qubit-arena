@@ -11,7 +11,7 @@ import {
   useRef,
 } from 'react';
 import { useNavigate } from 'react-router';
-import { sideOf, type Card, type CardKind, type PlayerId, type Side } from '@qa/engine';
+import { CARD_KINDS, sideOf, type Card, type CardKind, type PlayerId, type Side } from '@qa/engine';
 import { Board2D, type EdgeRef } from '../../components/board/board-2d';
 import { CAMERA_VIEWS, hasWebGL } from '../../components/board3d/layout';
 import '../../components/board3d/board-3d.css';
@@ -27,7 +27,9 @@ import { send } from '../../net/connection';
 import { useSettings } from '../../state/settings';
 import { useGame, type GameViewData } from '../../state/store';
 import { ActionLog } from './action-log';
+import { BoardToast } from './board-toast';
 import { ChallengeOverlay, useChallengeReveal } from './challenge-overlay';
+import { FlipCards } from './flip-cards';
 import { ResultOverlay } from './result-overlay';
 import { useAnimationPlayer } from '../../lib/anim/use-animation';
 import { useGameSounds } from '../../lib/sound/use-sound';
@@ -146,7 +148,12 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   const reduceMotion = useReduceMotion();
   // visual-design §4: one queue turns new log entries into animations for every view of the board.
   const player = useAnimationPlayer(view, { speed: settings.speed, reduce: reduceMotion });
-  const isBusy = useCallback(() => player.busy(performance.now()), [player]);
+  // "Your turn" waits for the board and for the result card over it.
+  const toastUntil = useRef(0);
+  const isBusy = useCallback(() => {
+    const now = performance.now();
+    return player.busy(now) || now < toastUntil.current;
+  }, [player]);
 
   const viewer = view?.viewer ?? 'SPECTATOR';
   const you: PlayerId | null = viewer === 'SPECTATOR' ? null : viewer;
@@ -197,6 +204,8 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
   // ui-spec §7.3 keys: 1–4 select, Enter plays, Esc cancels.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Enter belongs to the open window, not to the card picked behind it.
+      if (help || confirmLeave) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
       const n = Number(e.key);
@@ -402,6 +411,7 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
             </>
           )}
           <Dice player={player} view={view} />
+          <BoardToast player={player} until={toastUntil} />
           <ImpactFx player={player} reduce={reduceMotion} boardRef={boardRef} />
         </div>
         <CardFly
@@ -540,15 +550,36 @@ export function GameScreen({ tutorial }: { tutorial?: TutorialSlots } = {}) {
       )}
       {view.phase === 'FINISHED' && !reveal && <ResultOverlay view={view} room={room} />}
 
-      <Modal open={help} wide title={en.game.gateReference}>
-        <GateReference full />
-        <p className="caption">{en.game.keysHint}</p>
-        <Button variant="secondary" size="small" onClick={() => setHelp(false)}>
-          {en.common.back}
-        </Button>
+      <Modal
+        open={help}
+        wide
+        title={en.game.gateReference}
+        aside={en.game.gateReferenceAside(
+          CARD_KINDS.length,
+          CARD_KINDS.reduce((n, k) => n + view.config.deckCounts[k], 0),
+        )}
+        onClose={() => setHelp(false)}
+      >
+        <FlipCards deckCounts={view.config.deckCounts} side={orientation} />
+        <div className="flip-foot">
+          <p>
+            {en.game.flipHint} · {en.game.keysHint}
+          </p>
+          <Button size="small" onClick={() => setHelp(false)}>
+            {en.game.backToGame}
+          </Button>
+        </div>
       </Modal>
-      <Modal open={confirmLeave} title={en.game.leave}>
-        <p>{en.game.leaveConfirm}</p>
+      <Modal
+        open={confirmLeave}
+        title={en.game.leaveTitle}
+        aside={en.modes[mode]}
+        onClose={() => setConfirmLeave(false)}
+      >
+        <h3 className="modal__question">{en.game.leaveQuestion}</h3>
+        <p className="modal__text">
+          {tutorial ? en.game.leaveTutorial : you ? en.game.leaveText : en.game.leaveWatching}
+        </p>
         <div className="modal__actions">
           <Button onClick={() => setConfirmLeave(false)}>{en.game.stay}</Button>
           <Button variant="secondary" onClick={leave}>

@@ -322,15 +322,12 @@
   text-align: left;
   cursor: pointer;
 }
-.game-ref__row:hover:not(:disabled) {
+.game-ref__row:hover {
   background: rgb(236 238 246 / 0.08);
 }
 .game-ref__row:focus-visible {
   outline: 2px solid var(--accent-cyan);
   outline-offset: -2px;
-}
-.game-ref__row:disabled {
-  cursor: default;
 }
 .game-ref__name {
   font-size: 14px;
@@ -352,11 +349,6 @@
   font-weight: 500;
   line-height: 1.5;
   color: var(--text-primary);
-}
-.modal .game-ref {
-  position: static;
-  overflow: auto;
-  max-height: 60vh;
 }
 
 /* ---- board ---- */
@@ -715,49 +707,98 @@
 }
 
 /* ---- dice and flying card (visual-design §4, ui-spec §13) ---- */
-.game-board .dice {
+.board-toast {
+  --panel-y: 16px;
+  --panel-x: 20px;
   position: absolute;
   left: 50%;
   top: 50%;
+  z-index: 5;
+  width: 300px;
   transform: translate(-50%, -50%);
-  display: flex;
-  gap: 28px;
-  z-index: 3;
+  text-align: center;
   pointer-events: none;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.5);
+  animation: board-toast-in calc(200ms / var(--anim-speed, 1)) var(--ease);
+}
+@keyframes board-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%);
+  }
+}
+.board-toast .panel__head {
+  min-height: 36px;
+}
+.board-toast .panel__title,
+.board-toast .panel__aside {
+  font-size: 11px;
+}
+.board-toast p {
+  margin: 6px 0 0;
+  font: 400 13px/1.4 var(--font-ui);
+  color: var(--soft);
+}
+.board-toast__big {
+  display: block;
+  font: 500 40px/1.05 var(--font-title);
+}
+.board-toast__big--ket {
+  font: 500 44px/1 var(--font-mono);
+  color: var(--gold);
+}
+.board-toast__big--blue {
+  color: var(--blue-soft);
+}
+.board-toast__big--red {
+  color: var(--red-soft);
+}
+.dice {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.dice__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font: 500 12px var(--font-mono);
+}
+.dice__side--blue {
+  color: var(--blue-soft);
+}
+.dice__side--red {
+  color: var(--red-soft);
 }
 .die {
-  width: 84px;
-  height: 84px;
-  padding: 12px;
+  width: 52px;
+  height: 52px;
+  padding: 8px;
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   place-items: center;
-  border-radius: 18px;
-  box-shadow:
-    0 10px 30px rgb(0 0 0 / 0.5),
-    inset 0 -6px 0 rgb(0 0 0 / 0.25);
+  border-radius: 12px;
+  background: var(--ink);
 }
-.die--blue {
-  background: var(--team-blue);
-}
-.die--red {
-  background: var(--team-red);
+.die.is-winner {
+  box-shadow: 0 0 0 3px var(--gold);
 }
 .die.is-rolling {
   animation: die-tumble calc(260ms / var(--anim-speed, 1)) linear infinite;
 }
 .die__pip {
-  width: 14px;
-  height: 14px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--on-light);
 }
 @keyframes die-tumble {
   0% {
     transform: rotate(0deg) translateY(0);
   }
   50% {
-    transform: rotate(180deg) translateY(-14px);
+    transform: rotate(180deg) translateY(-8px);
   }
   100% {
     transform: rotate(360deg) translateY(0);
@@ -787,10 +828,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .board-toast,
   .die.is-rolling {
     animation: none;
   }
 }
+:root[data-motion='reduce'] .board-toast,
 :root[data-motion='reduce'] .die.is-rolling {
   animation: none;
 }

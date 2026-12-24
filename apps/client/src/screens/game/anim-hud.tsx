@@ -5,6 +5,7 @@ import { GateCard } from '../../components/cards/gate-card';
 import { en } from '../../i18n/en';
 import type { AnimationPlayer } from '../../lib/anim/player';
 import { useAnimFrame } from '../../lib/anim/use-animation';
+import { sideName } from '../../lib/game-log';
 import type { GameViewData } from '../../state/store';
 import { StatePanel } from './state-panel';
 
@@ -69,31 +70,58 @@ const PIPS: Record<number, [number, number][]> = {
   ],
 };
 
-function Die({ value, side, rolling }: { value: number; side: 'BLUE' | 'RED'; rolling: boolean }) {
+function Die({
+  value,
+  side,
+  rolling,
+  winner,
+}: {
+  value: number;
+  side: 'BLUE' | 'RED';
+  rolling: boolean;
+  winner: boolean;
+}) {
   // While rolling the faces flicker; the final face is the value the server rolled.
   const shown = rolling ? 1 + Math.floor((performance.now() / 70) % 6) : value;
   return (
-    <div
-      className={`die die--${side.toLowerCase()}${rolling ? ' is-rolling' : ''}`}
-      data-testid={`die-${side.toLowerCase()}`}
-      data-value={rolling ? undefined : value}
-    >
-      {PIPS[shown]!.map(([r, c], i) => (
-        <span key={i} className="die__pip" style={{ gridRow: r + 1, gridColumn: c + 1 }} />
-      ))}
+    <div className={`dice__side dice__side--${side.toLowerCase()}`}>
+      <div
+        className={`die${rolling ? ' is-rolling' : ''}${winner ? ' is-winner' : ''}`}
+        data-testid={`die-${side.toLowerCase()}`}
+        data-value={rolling ? undefined : value}
+      >
+        {PIPS[shown]!.map(([r, c], i) => (
+          <span key={i} className="die__pip" style={{ gridRow: r + 1, gridColumn: c + 1 }} />
+        ))}
+      </div>
+      {sideName(side)}
     </div>
   );
 }
 
-/** Opening roll: two dice in the team colours (visual-design §4). Display only. */
+/** Opening roll: one die per side, a gold ring round the higher one (visual-design §4). */
 export function Dice({ player, view }: WithPlayer) {
   const frame = useAnimFrame(player, view);
   if (!frame.dice) return null;
   const { blue, red, rolling } = frame.dice;
+  const t = en.boardToast;
   return (
-    <div className="dice" aria-label={en.log.roll}>
-      <Die value={blue} side="BLUE" rolling={rolling} />
-      <Die value={red} side="RED" rolling={rolling} />
+    <div className="board-toast panel" role="group" aria-label={t.roll}>
+      <div className="panel__head">
+        <span className="panel__title">{t.roll}</span>
+        <span className="panel__aside">{t.kickoff}</span>
+      </div>
+      <div className="dice">
+        <Die value={blue} side="BLUE" rolling={rolling} winner={!rolling && blue > red} />
+        <Die value={red} side="RED" rolling={rolling} winner={!rolling && red > blue} />
+      </div>
+      <p>
+        {rolling
+          ? t.rolling
+          : blue === red
+            ? t.rollTie
+            : t.rollWinner(sideName(blue > red ? 'BLUE' : 'RED'))}
+      </p>
     </div>
   );
 }

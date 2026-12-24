@@ -1,5 +1,7 @@
 /* 3D board (visual-design §1–§3). The canvas fills the board area; labels are HTML. */
 .board3d {
+  /* The labels have z-indexes of their own; this keeps them under the cards over the board. */
+  isolation: isolate;
   position: relative;
   width: 100%;
   height: 100%;

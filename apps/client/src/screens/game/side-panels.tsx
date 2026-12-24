@@ -77,16 +77,10 @@ export function TeamPanel({ side, mode, room, view, you }: TeamPanelProps) {
 /**
  * ui-spec §7.1 gate reference: one row per card with its board moves from the engine.
  * In the side panel each card is one line (tag, name, short label) and opens to its moves on
- * click: the full list in a monospace wall was too dense to scan mid-game. The help modal
- * (`full`) still lists every move. Selecting a hand card (`focus`) opens that gate's row.
+ * click: the full list in a monospace wall was too dense to scan mid-game. Selecting a hand card
+ * (`focus`) opens that gate's row. The help window shows the cards themselves (flip-cards.tsx).
  */
-export function GateReference({
-  full = false,
-  focus = null,
-}: {
-  full?: boolean;
-  focus?: CardKind | null;
-}) {
+export function GateReference({ focus = null }: { focus?: CardKind | null }) {
   const [open, setOpen] = useState<CardKind | null>(focus);
   // Follow the selected hand card, adjusting during render rather than in an effect.
   const [lastFocus, setLastFocus] = useState(focus);
@@ -95,22 +89,18 @@ export function GateReference({
     if (focus) setOpen(focus);
   }
   return (
-    <section
-      className={`game-ref ${full ? 'game-ref--full' : 'panel'}`}
-      aria-label={en.game.gateReference}
-    >
-      {!full && <PanelHead title={en.game.gateReference} />}
-      {!full && <p className="game-ref__hint">{en.game.gateReferenceHint}</p>}
+    <section className="game-ref panel" aria-label={en.game.gateReference}>
+      <PanelHead title={en.game.gateReference} />
+      <p className="game-ref__hint">{en.game.gateReferenceHint}</p>
       <ul>
         {CARD_KINDS.map((k) => {
-          const shown = full || open === k;
+          const shown = open === k;
           return (
             <li key={k} className={shown ? 'is-open' : undefined}>
               <button
                 type="button"
                 className="game-ref__row"
                 aria-expanded={shown}
-                disabled={full}
                 onClick={() => setOpen(open === k ? null : k)}
                 data-testid={`gate-ref-${k}`}
               >

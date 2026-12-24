@@ -19,11 +19,6 @@ describe('GateReference', () => {
     fireEvent.click(screen.getByTestId('gate-ref-CNOT'));
     expect(container.querySelector('.game-ref__moves')).toBeNull();
   });
-
-  it('the help modal version lists every move', () => {
-    const { container } = render(<GateReference full />);
-    expect(container.querySelectorAll('.game-ref__moves')).toHaveLength(9);
-  });
 });
 
 describe('GateReference focus', () => {

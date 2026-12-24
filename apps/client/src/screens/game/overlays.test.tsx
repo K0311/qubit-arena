@@ -118,7 +118,7 @@ describe('Quantum Challenge overlay (ui-spec §9)', () => {
     renderGame();
     const mine = screen.getByTestId('challenge-option-2');
     expect(mine.className).toContain('is-mine');
-    expect(mine.textContent).toContain("YOUR TEAM'S ANSWER");
+    expect(mine.textContent).toContain("Your team's answer");
     expect(screen.getByTestId('challenge-status-BLUE').textContent).toContain('P1');
     expect(screen.getByTestId('challenge-status-RED').textContent).toContain('still answering');
     expect(mine).toHaveProperty('disabled', true);
@@ -145,6 +145,46 @@ describe('Quantum Challenge overlay (ui-spec §9)', () => {
   });
 });
 
+describe('windows over the game (ui-spec §7.6)', () => {
+  const solo = () => createGame(defaultConfig('SOLO'), mulberry32(5)).state;
+
+  it('gate reference: nine cards that turn over to their moves and deck count; Esc closes', () => {
+    const s = solo();
+    push(s, 'P1', true);
+    renderGame();
+    fireEvent.click(screen.getByLabelText('Gate reference and rules'));
+    expect(screen.getAllByTestId(/^flip-/)).toHaveLength(9);
+    const h = screen.getByTestId('flip-H');
+    expect(h.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(h);
+    expect(h.getAttribute('aria-pressed')).toBe('true');
+    expect(h.getAttribute('aria-label')).toContain('|0⟩ ↔ |+⟩');
+    expect(h.getAttribute('aria-label')).toContain(`In deck ×${s.config.deckCounts.H}`);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('flip-H')).toBeNull();
+  });
+
+  it('Leave asks first; while it is open, Enter does not play the picked card', () => {
+    const s = solo();
+    push(s, s.turn, true);
+    renderGame();
+    fireEvent.click(screen.getByTestId('hand-card-0'));
+    fireEvent.click(screen.getByText('Leave'));
+    expect(screen.getByRole('dialog').textContent).toContain('A bot takes your seat after 30 s');
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Stay'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('a spectator who leaves is not told that a bot takes a seat', () => {
+    push(solo(), 'SPECTATOR', true);
+    renderGame();
+    fireEvent.click(screen.getByText('Leave'));
+    expect(screen.getByRole('dialog').textContent).not.toContain('bot');
+  });
+});
+
 describe('Result overlay (ui-spec §10)', () => {
   function finished(): GameState {
     let s = toChallenge('SOLO');
@@ -159,8 +199,8 @@ describe('Result overlay (ui-spec §10)', () => {
   it('shows winner, score, reason and stats; Play Again sends REMATCH', () => {
     push(finished(), 'P1', true);
     renderGame();
-    expect(screen.getByTestId('result-winner').textContent).toBe('BLUE TEAM WINS');
-    expect(screen.getByText('VICTORY')).toBeTruthy();
+    expect(screen.getByTestId('result-winner').textContent).toBe('Blue team wins');
+    expect(screen.getByText('Victory')).toBeTruthy();
     expect(screen.getByTestId('result-reason').textContent).toBe('Quantum Challenge 5 : 0');
     // A 0 : 0 win must say why the Challenge decided it.
     expect(screen.getByText('Tied on points, so the Quantum Challenge decided it.')).toBeTruthy();
@@ -217,7 +257,7 @@ describe('Result overlay (ui-spec §10)', () => {
     const s = finished();
     push(s, 'P2', true);
     const { unmount } = renderGame();
-    expect(screen.getByText('DEFEAT')).toBeTruthy();
+    expect(screen.getByText('Defeat')).toBeTruthy();
     unmount();
     push(s, 'SPECTATOR', true);
     renderGame();

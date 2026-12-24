@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { sideOf, type GameEvent, type Mode, type PlayerId, type Side } from '@qa/engine';
 import type { Room } from '@qa/protocol';
+import { PanelHead } from '../../components/ui/panel';
 import { en } from '../../i18n/en';
+import { seatAndName } from '../../lib/format';
+import { sideName } from '../../lib/game-log';
 import { send } from '../../net/connection';
 import { matchStats } from '../../lib/match-stats';
 import type { GameViewData } from '../../state/store';
@@ -12,6 +15,8 @@ export type Reveal = { question: Question; result: ResultEvent };
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 export const REVEAL_MS = 3000;
+/** Longer choices than this do not fit half the window on one line. */
+const LONG_CHOICE = 24;
 
 /**
  * Remembers each question while it is on screen, so the correct answer can be shown for 3 s
@@ -67,7 +72,7 @@ function submitters(
   return out;
 }
 
-function SidePanel({
+function SideStatus({
   side,
   mode,
   room,
@@ -85,24 +90,21 @@ function SidePanel({
   const seats = (Object.keys(room.seats) as PlayerId[]).filter((p) => sideOf(mode, p) === side);
   const t = en.challenge;
   return (
-    <aside className={`ch-side panel panel--${side === 'BLUE' ? 'blue' : 'red'}`}>
-      <h3>{side === 'BLUE' ? en.game.blueTeam : en.game.redTeam}</h3>
-      <span className="ch-side__points">{points}</span>
-      <span className="caption">{t.points}</span>
-      <ul>
-        {seats.map((p) => (
-          <li key={p}>
-            <b>{p}</b> {room.seats[p]?.name}
-          </li>
-        ))}
-      </ul>
+    <section className={`ch-side ch-side--${side === 'BLUE' ? 'blue' : 'red'}`}>
+      <h3>{sideName(side)}</h3>
+      <span className="ch-side__points" title={t.points}>
+        {points}
+      </span>
+      <p className="ch-side__players">
+        {seats.map((p) => seatAndName(p, room.seats[p]?.name)).join(' · ')}
+      </p>
       <p
         className={`ch-side__status${answered ? ' is-done' : ''}`}
         data-testid={`challenge-status-${side}`}
       >
         {answered ? t.submitted(by ?? side) : t.answering}
       </p>
-    </aside>
+    </section>
   );
 }
 
@@ -149,86 +151,98 @@ export function ChallengeOverlay({
     send({ type: 'CHALLENGE_ANSWER', questionId: question.id, choice: i });
   };
 
+  // The pips: who got each finished question right. The question on screen is the current one, so
+  // while its answer is revealed its own result is left out.
+  const results = view.log
+    .filter((e): e is ResultEvent => e.type === 'CHALLENGE_RESULT')
+    .slice(0, index);
+  const long = question.choices.some((c) => c.length > LONG_CHOICE);
+
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
-      <div className="ch">
-        <header className="ch__head">
-          <h2 className="ch__title">{t.title}</h2>
-          <p className="ch__reason">
-            {t.reason(timeUp ? t.timeUp : t.noCards, view.score.BLUE, view.score.RED, total)}
+      <div className="ch panel">
+        <PanelHead title={t.title} aside={t.tie(view.score.BLUE, view.score.RED)} />
+        <p className="ch__reason">
+          {t.reason(timeUp ? t.timeUp : t.noCards, view.score.BLUE, view.score.RED, total)}
+        </p>
+        <span className="ch__number">
+          {sudden ? t.suddenDeath : t.questionOf(index + 1, total)}
+        </span>
+        <p className="ch__prompt">{question.prompt}</p>
+        <div className={`ch__choices${long ? ' ch__choices--long' : ''}`}>
+          {question.choices.map((text, i) => {
+            const correct = reveal && reveal.result.correctChoice === i;
+            const mine = sideChoice === i;
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`ch__choice${mine ? ' is-mine' : ''}${correct ? ' is-correct' : ''}`}
+                data-testid={`challenge-option-${i}`}
+                disabled={!mySide || !!reveal || myDone}
+                onClick={() => choose(i)}
+              >
+                <span className="ch__letter">{LETTERS[i]}</span>
+                <span className="ch__text">{text}</span>
+                {mine && (
+                  <span className="ch__mine">{mode === 'TEAM' ? t.teamAnswer : t.yourAnswer}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {reveal ? (
+          <p className="ch__explain" data-testid="challenge-explanation">
+            <b>
+              {t.correctIs(LETTERS[reveal.result.correctChoice]!)} ·{' '}
+              {reveal.result.correct.BLUE ? '✓' : '✗'} {sideName('BLUE')} ·{' '}
+              {reveal.result.correct.RED ? '✓' : '✗'} {sideName('RED')}
+            </b>
+            <br />
+            {reveal.result.explanation}
           </p>
-          <ol className="ch__dots" aria-label={t.progress}>
-            {Array.from({ length: total }, (_, i) => (
+        ) : (
+          !mySide && <p className="ch__foot">{t.watching}</p>
+        )}
+        <div className="ch__sides">
+          {(['BLUE', 'RED'] as const).map((side) => (
+            <SideStatus
+              key={side}
+              side={side}
+              mode={mode}
+              room={room}
+              points={scores[side]}
+              answered={answered[side]}
+              by={by[side]}
+            />
+          ))}
+        </div>
+        <ol className="ch__pips" aria-label={t.progress}>
+          {Array.from({ length: Math.max(total, index + 1) }, (_, i) => {
+            const r = results[i]?.correct;
+            const who = !r
+              ? ''
+              : r.BLUE && r.RED
+                ? 'both'
+                : r.BLUE
+                  ? 'blue'
+                  : r.RED
+                    ? 'red'
+                    : 'none';
+            return (
               <li
                 key={i}
-                className={i < index ? 'is-done' : i === index ? 'is-current' : ''}
+                className={i === index ? 'is-current' : who && `is-${who}`}
                 aria-current={i === index ? 'step' : undefined}
+                aria-label={r ? t.pip(i + 1, r.BLUE, r.RED) : t.questionOf(i + 1, total)}
               />
-            ))}
-            {sudden && <li className="ch__sudden">{t.suddenDeath}</li>}
-          </ol>
-        </header>
-
-        <SidePanel
-          side="BLUE"
-          mode={mode}
-          room={room}
-          points={scores.BLUE}
-          answered={answered.BLUE}
-          by={by.BLUE}
-        />
-
-        <section className="ch__card panel panel--gold">
-          <span className="caption">{sudden ? t.suddenDeath : t.questionOf(index + 1, total)}</span>
-          <p className="ch__prompt">{question.prompt}</p>
-          <div className="ch__choices">
-            {question.choices.map((text, i) => {
-              const correct = reveal && reveal.result.correctChoice === i;
-              const mine = sideChoice === i;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  className={`ch__choice${mine ? ' is-mine' : ''}${correct ? ' is-correct' : ''}`}
-                  data-testid={`challenge-option-${i}`}
-                  disabled={!mySide || !!reveal || myDone}
-                  onClick={() => choose(i)}
-                >
-                  <span className="ch__letter">{LETTERS[i]}</span>
-                  <span className="ch__text">{text}</span>
-                  {mine && <span className="pill pill--gold">{t.yourAnswer}</span>}
-                </button>
-              );
-            })}
-          </div>
-          {reveal ? (
-            <p className="ch__explain" data-testid="challenge-explanation">
-              <b>
-                {t.correctIs(LETTERS[reveal.result.correctChoice]!)} ·{' '}
-                {reveal.result.correct.BLUE ? '✓' : '✗'} {en.game.blue} ·{' '}
-                {reveal.result.correct.RED ? '✓' : '✗'} {en.game.red}
-              </b>
-              <br />
-              {reveal.result.explanation}
-            </p>
-          ) : (
-            !mySide && <p className="caption">{t.watching}</p>
-          )}
-        </section>
-
-        <SidePanel
-          side="RED"
-          mode={mode}
-          room={room}
-          points={scores.RED}
-          answered={answered.RED}
-          by={by.RED}
-        />
-
-        <footer className="ch__foot caption">
-          {mode === 'TEAM' && <span>{t.teamNote}</span>}
-          <span>{t.scoring}</span>
-        </footer>
+            );
+          })}
+        </ol>
+        <p className="ch__foot">
+          {mode === 'TEAM' && `${t.teamNote} `}
+          {t.scoring}
+        </p>
       </div>
     </div>
   );

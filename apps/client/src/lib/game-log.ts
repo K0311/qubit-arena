@@ -33,7 +33,7 @@ export type LogRow = {
 
 const L = en.log;
 const B = en.banner;
-const sideName = (s: Side) => (s === 'BLUE' ? 'Blue' : 'Red');
+export const sideName = (s: Side) => (s === 'BLUE' ? 'Blue' : 'Red');
 
 /**
  * Action log rows and banners built only from engine events (ui-spec §7.5). The partner is not
