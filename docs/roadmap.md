@@ -107,7 +107,7 @@
 - [x] UI-8 การ์ด gate (SVG จาก `GATE_TABLE`)
 - [x] UI-9 In-game Solo
 - [x] UI-10 หน้าต่างซ้อนในเกม
-- [ ] UI-11 In-game Team
+- [x] UI-11 In-game Team
 - [ ] UI-12 Tutorial
 - [ ] UI-13 Leaderboard, Account, Settings, About
 - [ ] UI-14 แถบรวม + หน้า Study

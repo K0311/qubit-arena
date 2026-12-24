@@ -258,99 +258,6 @@
 .game-left > * {
   position: static;
 }
-.game-team {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.game--team .game-team:first-child {
-  min-height: 214px;
-}
-.game--team .game-team:nth-child(2) {
-  min-height: 184px;
-}
-.game--solo .game-team {
-  min-height: 120px;
-}
-.game-team__seat {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.game-team__mate {
-  display: flex;
-  gap: 6px;
-  padding-left: 8px;
-}
-.game-ref {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-.game-ref ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.game-ref__hint {
-  margin: -6px 0 10px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.game-ref li {
-  border-radius: 10px;
-  transition: background 0.15s;
-}
-.game-ref li.is-open {
-  background: rgb(11 14 31 / 0.55);
-}
-.game-ref__row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.game-ref__row:hover {
-  background: rgb(236 238 246 / 0.08);
-}
-.game-ref__row:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: -2px;
-}
-.game-ref__name {
-  font-size: 14px;
-  font-weight: 600;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.game-ref__footer {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-.game-ref__moves {
-  margin: 0;
-  padding: 2px 10px 10px 66px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--text-primary);
-}
-
 /* ---- board ---- */
 .game-board {
   left: 410px;
@@ -596,13 +503,6 @@
 }
 .log__timeout {
   color: var(--text-muted);
-}
-
-.game-chat {
-  left: 1530px;
-  top: 920px;
-  width: 360px;
-  height: 140px;
 }
 
 @keyframes score-tick {

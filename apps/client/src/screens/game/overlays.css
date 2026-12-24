@@ -128,25 +128,44 @@
 }
 
 /* ---- team chat ---- */
-.game-chat {
-  display: flex;
-  flex-direction: column;
-}
-.stage .game-chat {
-  --panel-y: 8px;
-  --panel-x: 14px;
-}
 .chat {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  scrollbar-width: thin;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 400 12px/1.35 var(--font-ui);
+}
+.chat__line {
+  align-self: flex-start;
+  max-width: 88%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .chat__line b {
-  color: var(--accent-cyan);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.chat__line span {
+  padding: 6px 9px;
+  border-radius: 4px 10px 10px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+}
+.chat__line.is-me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.chat__line.is-me span {
+  border-radius: 10px 4px 10px 10px;
+  background: #2b3e66;
 }
 .chat__form {
   display: flex;

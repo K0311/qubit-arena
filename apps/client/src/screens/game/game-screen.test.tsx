@@ -116,7 +116,7 @@ describe('game screen (ui-spec §7)', () => {
     expect(screen.queryByTestId('team-chat')).toBeNull();
   });
 
-  it('Team: teammate hand as gate tags, opponents as counts, chat panel for players', () => {
+  it('Team: teammate hand as small cards, opponents as counts, chat panel for players', () => {
     const team = createGame(defaultConfig('TEAM'), mulberry32(5)).state;
     load(team, 'P1');
     renderGame();
@@ -125,6 +125,7 @@ describe('game screen (ui-spec §7)', () => {
     expect(screen.getByTestId('opponent-count-P3')).toBeTruthy();
     expect(screen.getByTestId('opponent-count-P4')).toBeTruthy();
     expect(screen.getByTestId('team-chat')).toBeTruthy();
+    expect(screen.getByLabelText('Turn order').textContent).toBe('P1P3P2P4');
   });
 
   it('spectator: no hand, no Play Card, no chat, counts for everyone, Blue orientation', () => {

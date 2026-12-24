@@ -320,6 +320,30 @@ describe('team chat (rules.md §9)', () => {
     fireEvent.submit(screen.getByTestId('team-chat-input').closest('form')!);
     expect(send).toHaveBeenCalledWith({ type: 'CHAT', text: 'ok!' });
   });
+
+  it('closed, its button counts only what the teammate wrote since', () => {
+    const team = createGame(defaultConfig('TEAM'), mulberry32(5)).state;
+    push(team, 'P1', true);
+    const line = (from: PlayerId, text: string, at: number) =>
+      act(() =>
+        useGame
+          .getState()
+          .receive({ type: 'CHAT', from, name: from === 'P1' ? 'Ann' : 'Bo', text, at }),
+      );
+    line('P2', 'before', 1);
+    renderGame();
+    const shut = () => screen.getByTestId('team-chat').closest('[hidden]') !== null;
+    expect(shut()).toBe(false);
+    fireEvent.click(screen.getByLabelText('Close Team chat'));
+    expect(shut()).toBe(true);
+    expect(screen.queryByTestId('team-chat-unread')).toBeNull();
+    line('P2', 'after', 2);
+    line('P1', 'mine', 3);
+    expect(screen.getByTestId('team-chat-unread').textContent).toBe('1');
+    fireEvent.click(screen.getByTestId('team-chat-toggle'));
+    expect(shut()).toBe(false);
+    expect(screen.queryByTestId('team-chat-unread')).toBeNull();
+  });
 });
 
 describe('settings (ui-spec §12)', () => {
