@@ -203,7 +203,7 @@
 /* On a big enough window the page stays put and a long room list scrolls inside its panel. */
 @media (min-width: 1001px) {
   .lobby {
-    height: 100vh;
+    height: var(--page-height);
     min-height: 720px;
   }
 }

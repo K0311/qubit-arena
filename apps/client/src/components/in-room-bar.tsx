@@ -22,11 +22,19 @@ export function InRoomBar() {
   const path = roomPath(room.code, room.status);
   if (pathname === path) return null;
   const playing = room.status !== 'WAITING';
+  const taken = Object.values(room.seats).filter(Boolean).length;
+  const state = {
+    WAITING: en.inRoom.seated(taken, room.mode === 'SOLO' ? 2 : 4),
+    PLAYING: en.inRoom.playing,
+    FINISHED: en.inRoom.finished,
+  }[room.status];
   return (
-    <div className="in-room-bar" role="status" data-testid="in-room-bar">
-      <span>{en.inRoom.label(room.code)}</span>
+    <div className="page-bar" role="status" data-testid="in-room-bar">
+      <i className="page-bar__dot" aria-hidden="true" />
+      <b>{en.inRoom.label}</b>
+      <span>{`${en.modes[room.mode]} · ${room.code} · ${state}`}</span>
       <Button size="small" data-testid="in-room-back" onClick={() => navigate(path)}>
-        {playing ? en.lobby.backToGame : en.lobby.backToRoom}
+        {playing ? en.lobby.backToGame : en.lobby.backToRoom} →
       </Button>
       <Button
         size="small"

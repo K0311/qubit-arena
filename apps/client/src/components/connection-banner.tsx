@@ -5,17 +5,17 @@ import { en } from '../i18n/en';
 export function ConnectionBanner() {
   const status = useGame((s) => s.status);
   if (status === 'open' || status === 'idle') return null;
+  const lost = status === 'reconnecting';
   return (
     <div
-      className={`net-banner net-banner--${status === 'reconnecting' ? 'lost' : 'connecting'}`}
+      className={`net-banner${lost ? ' net-banner--lost' : ''}`}
       role="status"
       data-testid="net-status"
     >
       <span className="spinner" aria-hidden="true" />
-      <span className="net-banner__text">
-        <strong>{status === 'reconnecting' ? en.net.reconnecting : en.net.connecting}</strong>
-        <span>{en.net.retryNote}</span>
-      </span>
+      {lost && <b>{en.net.lost}</b>}
+      <span>{lost ? en.net.reconnecting : en.net.connecting}</span>
+      <small>{en.net.retryNote}</small>
     </div>
   );
 }

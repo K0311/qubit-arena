@@ -110,7 +110,7 @@
 - [x] UI-11 In-game Team
 - [x] UI-12 Tutorial
 - [x] UI-13 Leaderboard, Account, Settings, About
-- [ ] UI-14 แถบรวม + หน้า Study
+- [x] UI-14 แถบรวม + หน้า Study
 - [ ] UI-15 ตรวจรวม + ภาพหน้าจอชุดใหม่ แล้ว freeze
 
 ## เฟส 7 — Testing + user study (16 ก.พ. – 20 มี.ค.)

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { studyCodeSchema, type StudyQuestionView } from '@qa/protocol';
+import { OrbitFigure } from '../components/figures';
 import { Button } from '../components/ui/button';
+import { Loader } from '../components/ui/loader';
+import { PageHead } from '../components/ui/page-head';
 import { Panel } from '../components/ui/panel';
 import { en } from '../i18n/en';
 import { LESSONS, loadDone } from '../lib/tutorial-lessons';
@@ -15,6 +18,45 @@ const t = en.study;
 type Stage = StudyState['stage'];
 /** The steps a participant counts; Done is the end, not a step. */
 const STEPS: readonly Stage[] = ['CONSENT', 'PRE', 'TUTORIAL', 'GAME', 'POST', 'SURVEY'];
+/** The panel of the current step: its name on the band, and which step it is. */
+function StepPanel({ stage, children }: { stage: Stage; children: React.ReactNode }) {
+  const step = STEPS.indexOf(stage) + 1;
+  return (
+    <Panel
+      title={t.stages[stage]}
+      aside={step > 0 && t.step(step, STEPS.length)}
+      className="study__panel"
+    >
+      {children}
+    </Panel>
+  );
+}
+
+/** Beside the panel: whose study this is, and the steps done, open and still to come. */
+function Steps({ code, stage }: { code: string; stage: Stage }) {
+  const at = stage === 'DONE' ? STEPS.length : STEPS.indexOf(stage);
+  return (
+    <aside className="study__steps">
+      <p>
+        {t.participant}
+        <strong>{code}</strong>
+      </p>
+      <ol aria-label={t.progress}>
+        {STEPS.map((x, i) => (
+          <li
+            key={x}
+            className={i < at ? 'is-done' : undefined}
+            aria-current={i === at ? 'step' : undefined}
+          >
+            <span className="study__tick">{i < at ? '✓' : i + 1}</span>
+            {t.stages[x]}
+          </li>
+        ))}
+      </ol>
+    </aside>
+  );
+}
+
 const EXPERIENCE = ['NONE', 'HEARD', 'STUDIED'] as const;
 
 function CodeForm({ initial }: { initial: string }) {
@@ -27,10 +69,10 @@ function CodeForm({ initial }: { initial: string }) {
     send({ type: 'STUDY_START', code: clean });
   };
   return (
-    <Panel className="study__panel">
+    <Panel title={t.title} className="study__panel">
       <form onSubmit={submit} className="study__form">
         <label className="field">
-          <span className="caption">{t.codeLabel}</span>
+          <span>{t.codeLabel}</span>
           <input
             data-testid="study-code"
             value={code}
@@ -42,7 +84,7 @@ function CodeForm({ initial }: { initial: string }) {
             }}
           />
         </label>
-        <p className="muted small">{bad ? t.codeBad : t.codeHint}</p>
+        <p className={bad ? 'study__bad' : 'study__hint'}>{bad ? t.codeBad : t.codeHint}</p>
         <Button type="submit" data-testid="study-code-submit">
           {t.start}
         </Button>
@@ -57,17 +99,17 @@ function Consent() {
   const [programme, setProgramme] = useState('');
   const [experience, setExperience] = useState<(typeof EXPERIENCE)[number] | null>(null);
   return (
-    <Panel className="study__panel">
+    <StepPanel stage="CONSENT">
       <p className="study__consent">{t.consent}</p>
       <fieldset className="study__background">
-        <legend className="caption">{t.background}</legend>
-        <div className="row wrap">
+        <legend>{t.background}</legend>
+        <div className="study__row">
           <label className="field">
-            <span className="caption">{t.year}</span>
+            <span>{t.year}</span>
             <input value={year} maxLength={40} onChange={(e) => setYear(e.target.value)} />
           </label>
           <label className="field">
-            <span className="caption">{t.programme}</span>
+            <span>{t.programme}</span>
             <input
               value={programme}
               maxLength={80}
@@ -75,7 +117,7 @@ function Consent() {
             />
           </label>
         </div>
-        <span className="caption">{t.experience}</span>
+        <span>{t.experience}</span>
         <div className="segmented" role="radiogroup" aria-label={t.experience}>
           {EXPERIENCE.map((x) => (
             <button
@@ -117,7 +159,7 @@ function Consent() {
       >
         {t.startQuiz}
       </Button>
-    </Panel>
+    </StepPanel>
   );
 }
 
@@ -150,9 +192,9 @@ function Quiz({ test, questions }: { test: 'PRE' | 'POST'; questions: StudyQuest
     setIndex(index + 1);
   };
   return (
-    <Panel className="study__panel">
-      {index === 0 && <p className="muted">{t.quizIntro(questions.length)}</p>}
-      <p className="caption" data-testid="study-progress">
+    <StepPanel stage={test}>
+      {index === 0 && <p className="study__hint">{t.quizIntro(questions.length)}</p>}
+      <p className="study__count" data-testid="study-progress">
         {t.question(index + 1, questions.length)}
       </p>
       <div className="study__progress" aria-hidden>
@@ -179,7 +221,7 @@ function Quiz({ test, questions }: { test: 'PRE' | 'POST'; questions: StudyQuest
       <Button disabled={choice === null || sent} data-testid="study-next" onClick={next}>
         {last ? t.submit : t.next}
       </Button>
-    </Panel>
+    </StepPanel>
   );
 }
 
@@ -188,7 +230,7 @@ function Tutorial() {
   const done = loadDone().filter((id) => LESSONS.some((l) => l.id === id));
   const next = LESSONS.find((l) => !done.includes(l.id))?.id ?? 1;
   return (
-    <Panel className="study__panel">
+    <StepPanel stage="TUTORIAL">
       <p>{t.tutorialIntro}</p>
       <ol className="study__lessons">
         {LESSONS.map((l) => (
@@ -198,8 +240,8 @@ function Tutorial() {
           </li>
         ))}
       </ol>
-      <p className="muted small">{t.lessonsDone(done.length, LESSONS.length)}</p>
-      <div className="row wrap">
+      <p className="study__hint">{t.lessonsDone(done.length, LESSONS.length)}</p>
+      <div className="study__row">
         <Button onClick={() => navigate(`/tutorial/${next}`)}>{t.openTutorial}</Button>
         <Button
           variant="secondary"
@@ -209,7 +251,7 @@ function Tutorial() {
           {t.tutorialDone}
         </Button>
       </div>
-    </Panel>
+    </StepPanel>
   );
 }
 
@@ -219,9 +261,9 @@ function Game() {
   const play = (mode: 'SOLO' | 'TEAM') =>
     send({ type: 'BOT_GAME', mode, playerName: name, level: 'NORMAL' });
   return (
-    <Panel className="study__panel">
+    <StepPanel stage="GAME">
       <p>{t.gameIntro}</p>
-      <div className="row wrap">
+      <div className="study__row">
         <Button data-testid="study-game-SOLO" onClick={() => play('SOLO')}>
           {t.soloBot}
         </Button>
@@ -232,8 +274,8 @@ function Game() {
           {t.lobby}
         </Button>
       </div>
-      <p className="muted small">{t.gameWait}</p>
-    </Panel>
+      <p className="study__hint">{t.gameWait}</p>
+    </StepPanel>
   );
 }
 
@@ -244,8 +286,8 @@ function Survey({ team }: { team: boolean }) {
   const [sent, setSent] = useState(false);
   const complete = likert.every((v) => v !== null);
   return (
-    <Panel className="study__panel">
-      <p className="muted small">{t.surveyIntro}</p>
+    <StepPanel stage="SURVEY">
+      <p className="study__hint">{t.surveyIntro}</p>
       <ol className="study__likert">
         {items.map((text, i) => (
           <li key={text}>
@@ -270,7 +312,7 @@ function Survey({ team }: { team: boolean }) {
       </ol>
       {(['confusing', 'helped', 'comments'] as const).map((k) => (
         <label key={k} className="field">
-          <span className="caption">{t.open[k]}</span>
+          <span>{t.open[k]}</span>
           <textarea
             rows={3}
             maxLength={1000}
@@ -290,7 +332,7 @@ function Survey({ team }: { team: boolean }) {
       >
         {t.send}
       </Button>
-    </Panel>
+    </StepPanel>
   );
 }
 
@@ -301,43 +343,45 @@ function Done({ result }: { result: NonNullable<StudyState['result']> }) {
     </span>
   );
   return (
-    <Panel accent="gold" className="study__panel study__panel--wide">
-      <h2>{t.thanks}</h2>
-      <p className="muted">{t.thanksNote}</p>
+    <Panel title={t.stages.DONE} className="study__panel">
+      <h2 className="study__thanks">{t.thanks}</h2>
+      <p className="study__hint">{t.thanksNote}</p>
       <div className="study__scores">
         <div>
-          <span className="caption">{t.before}</span>
+          <span>{t.before}</span>
           <strong data-testid="study-score-pre">{t.score(result.pre, result.total)}</strong>
         </div>
         <div>
-          <span className="caption">{t.after}</span>
+          <span>{t.after}</span>
           <strong data-testid="study-score-post">{t.score(result.post, result.total)}</strong>
         </div>
       </div>
-      <table className="study__review" data-testid="study-review">
-        <thead>
-          <tr>
-            <th>{t.reviewQuestion}</th>
-            <th>{t.reviewCorrect}</th>
-            <th>{t.reviewBefore}</th>
-            <th>{t.reviewAfter}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.review.map((r) => (
-            <tr key={r.id}>
-              <td>{r.prompt}</td>
-              <td className="ket">{r.correct}</td>
-              <td className="ket">
-                {mark(r.preCorrect)} {r.pre}
-              </td>
-              <td className="ket">
-                {mark(r.postCorrect)} {r.post}
-              </td>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label={t.reviewQuestion}>
+        <table className="table study__review" data-testid="study-review">
+          <thead>
+            <tr>
+              <th>{t.reviewQuestion}</th>
+              <th>{t.reviewCorrect}</th>
+              <th>{t.reviewBefore}</th>
+              <th>{t.reviewAfter}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {result.review.map((r) => (
+              <tr key={r.id}>
+                <td>{r.prompt}</td>
+                <td className="ket">{r.correct}</td>
+                <td className="ket">
+                  {mark(r.preCorrect)} {r.pre}
+                </td>
+                <td className="ket">
+                  {mark(r.postCorrect)} {r.post}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Panel>
   );
 }
@@ -359,9 +403,16 @@ export function StudyScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromUrl]);
 
-  const step = study ? STEPS.indexOf(study.stage) + 1 : 0;
   let body: React.ReactNode;
-  if (!study) body = asked ? <p className="muted">{t.loading}</p> : <CodeForm initial={fromUrl} />;
+  if (!study)
+    body = asked ? (
+      <Loader label={t.loading} />
+    ) : (
+      <div className="study__open">
+        <OrbitFigure />
+        <CodeForm initial={fromUrl} />
+      </div>
+    );
   else if (study.stage === 'CONSENT') body = <Consent />;
   else if (study.stage === 'PRE' || study.stage === 'POST')
     body = <Quiz key={study.stage} test={study.stage} questions={study.questions} />;
@@ -371,16 +422,17 @@ export function StudyScreen() {
   else if (study.result) body = <Done result={study.result} />;
 
   return (
-    <main className="screen study">
-      <header className="screen__header">
-        <h1>{t.title}</h1>
-      </header>
-      {study && step > 0 && (
-        <p className="caption study__head">
-          {t.head(study.code, step, STEPS.length)} · {t.stages[study.stage]}
-        </p>
+    <main className="page study">
+      {/* No Back button: the study is followed from step to step. */}
+      <PageHead eyebrow={t.eyebrow} title={t.title} actions={<></>} />
+      {study ? (
+        <div className="study__grid">
+          <Steps code={study.code} stage={study.stage} />
+          {body}
+        </div>
+      ) : (
+        body
       )}
-      {body}
     </main>
   );
 }

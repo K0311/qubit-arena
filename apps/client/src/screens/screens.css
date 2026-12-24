@@ -2,6 +2,24 @@
 
 .app {
   min-height: 100%;
+  /* Room for the bars of ui.css, so they never cover a page. */
+  --bar-top: 0px;
+  --bar-bottom: 0px;
+  --page-height: calc(100vh - var(--bar-top) - var(--bar-bottom));
+  padding-top: var(--bar-top);
+  padding-bottom: var(--bar-bottom);
+}
+/* Only when the connection is lost: "connecting" passes in a moment and must not move the page. */
+.app:has(.net-banner--lost) {
+  --bar-top: 40px;
+}
+.app:has(.page-bar) {
+  --bar-bottom: 48px;
+}
+@media (max-width: 700px) {
+  .app:has(.page-bar) {
+    --bar-bottom: 92px;
+  }
 }
 .screen {
   max-width: 1760px;
@@ -12,7 +30,7 @@
   gap: var(--space-5);
 }
 .screen.center {
-  min-height: 100vh;
+  min-height: var(--page-height);
   align-items: center;
   justify-content: center;
 }
@@ -39,7 +57,7 @@
 
 /* ---- a page: number, serif title, back button, content (ui-spec §2.4) ---- */
 .page {
-  min-height: 100vh;
+  min-height: var(--page-height);
   max-width: 1760px;
   margin: 0 auto;
   padding: 64px 80px 40px;
@@ -145,4 +163,34 @@
   .screen__header {
     flex-wrap: wrap;
   }
+}
+
+/* ---- tables ---- */
+.table-scroll {
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.table :is(th, td) {
+  height: 44px;
+  padding: 0 12px 0 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.table :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+.table th {
+  height: 40px;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+  border-color: var(--hair);
+}
+.table tr:last-child td {
+  border-bottom: 0;
 }

@@ -293,7 +293,7 @@
 /* On a big enough window the page stays put; the figure takes what the cards leave. */
 @media (min-width: 1001px) {
   .room {
-    height: 100vh;
+    height: var(--page-height);
     min-height: 680px;
   }
 }
