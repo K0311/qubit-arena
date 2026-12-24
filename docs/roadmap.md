@@ -105,7 +105,7 @@
 - [x] UI-6 Lobby
 - [x] UI-7 Room
 - [x] UI-8 การ์ด gate (SVG จาก `GATE_TABLE`)
-- [ ] UI-9 In-game Solo
+- [x] UI-9 In-game Solo
 - [ ] UI-10 หน้าต่างซ้อนในเกม
 - [ ] UI-11 In-game Team
 - [ ] UI-12 Tutorial

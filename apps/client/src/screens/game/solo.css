@@ -1,0 +1,598 @@
+/* Solo game screen (ui-spec §7.1). The stage fills the window: top bar, board, hand. Everything is
+   scoped to .stage--flow; Team and the tutorial still use the 1920 × 1080 grid of game.css. */
+.stage--flow {
+  --edge-l: 64px;
+  --edge-r: 24px;
+  --top-h: 64px;
+  --hand-h: 236px;
+  --board-top: calc(16px + var(--top-h) + 16px);
+  --board-bottom: calc(28px + var(--hand-h) + 8px);
+  --card-w: 124px;
+}
+.stage--flow.is-short {
+  --top-h: 60px;
+  --hand-h: 204px;
+  --card-w: 104px;
+}
+.stage--flow.is-narrow:not(.is-short) {
+  --card-w: 112px;
+}
+.panel__close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(20 23 41 / 0.12);
+  color: var(--on-band);
+  font: 500 16px/1 var(--font-ui);
+  cursor: pointer;
+}
+.panel__close:hover {
+  background: rgb(20 23 41 / 0.24);
+}
+.panel__close:focus-visible {
+  outline: 2px solid var(--on-band);
+}
+
+/* ---- top bar ---- */
+.solo-top {
+  left: var(--edge-l);
+  right: var(--edge-r);
+  top: 16px;
+  height: var(--top-h);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.solo-score,
+.stage--flow .hud-clocks {
+  position: static;
+  width: auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 6px !important;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-hud);
+  background: var(--hud);
+}
+.solo-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.solo-side__seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 1px;
+  color: var(--side);
+}
+.solo-side--blue {
+  --side: var(--blue-soft);
+}
+.solo-side--red {
+  --side: var(--red-soft);
+}
+.solo-side[data-active] .solo-side__seat::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.solo-side__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.solo-side__name b {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 14px var(--font-ui);
+}
+.solo-side__name i {
+  padding: 0 5px;
+  border: 1px solid var(--hair);
+  border-radius: 5px;
+  font: 400 11px/15px var(--font-mono);
+  color: var(--soft);
+}
+.solo-side__zone {
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.solo-score__points {
+  font: 500 30px/1 var(--font-mono);
+  animation: score-tick 600ms ease;
+}
+.solo-score__colon {
+  padding: 0 8px;
+  font: 500 22px var(--font-mono);
+  color: var(--faint);
+}
+.solo-score__target {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 0 12px;
+  border-left: 1px solid var(--hair);
+  white-space: nowrap;
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.solo-score__target b {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.solo-turn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.solo-turn__pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--hair);
+  border-radius: 20px;
+  background: var(--hud);
+  white-space: nowrap;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.solo-turn__pill::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.solo-turn__pill--red::before {
+  background: var(--red);
+}
+.solo-turn__pill b {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 14px var(--font-ui);
+  color: var(--ink);
+}
+.solo-turn__pill > span {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-narrow .solo-turn__pill > span {
+  display: none;
+}
+.stage--flow .hud-clocks__cell {
+  gap: 3px;
+  padding: 0 12px;
+}
+.stage--flow .hud-clocks__cell + .hud-clocks__cell {
+  border-left: 1px solid var(--hair);
+}
+.stage--flow .hud-clocks .caption {
+  font: 400 11px var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--soft);
+}
+.stage--flow .hud-clocks__value {
+  font: 500 18px/1.1 var(--font-mono);
+}
+.stage--flow .hud-clocks__cell--turn:not(.is-low) .hud-clocks__value {
+  color: var(--ink);
+}
+.stage--flow .hud-clocks__bar {
+  width: 72px;
+  height: 3px;
+}
+.stage--flow .hud-clocks__cell--turn:not(.is-low) .hud-clocks__bar span {
+  background: var(--ink);
+}
+.solo-top__icons {
+  display: flex;
+  gap: 8px;
+}
+.solo-top__icons .game-help,
+.solo-top__icons .btn {
+  height: 44px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-button);
+  background: var(--hud);
+  color: var(--ink);
+}
+.solo-top__icons .game-help:hover,
+.solo-top__icons .btn:hover {
+  background: rgb(236 238 246 / 0.1);
+}
+.solo-top__icons .emote-picker__menu {
+  right: 0;
+  background: var(--hud-solid);
+}
+
+/* ---- board ---- */
+.stage--flow .game-board {
+  left: 0;
+  top: var(--board-top);
+  width: 100%;
+  height: calc(100% - var(--board-top) - var(--board-bottom));
+}
+.game--result .stage--flow .game-board {
+  top: 0;
+  height: 100%;
+}
+.game--2d .stage--flow .board2d {
+  /* Room for the last card played under the end zone label. */
+  height: calc(100% - 34px);
+}
+.game--result .solo-fig,
+.game--result .solo-notes,
+.game--result .hud-banner {
+  display: none;
+}
+.stage--flow .board3d {
+  border-radius: 0;
+}
+.stage--flow .board-minimap {
+  left: var(--edge-l);
+  top: 0;
+}
+.board-minimap__title {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  z-index: 1;
+  transform: none !important;
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.stage--flow .board-cams {
+  right: var(--edge-r);
+  top: 0;
+}
+.stage--flow .hud-banner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 4;
+  transform: translateX(-50%);
+}
+.stage--flow .hud-banner__text {
+  padding: 8px 18px;
+  border: 1px solid var(--hair);
+  border-radius: 20px;
+  background: var(--hud-solid);
+  box-shadow: none;
+  font-size: 16px;
+}
+.stage--flow .turn-toast {
+  left: 50%;
+  top: 34%;
+  padding: 14px 32px;
+  border: 1px solid var(--hair);
+  background: var(--hud-solid);
+}
+.stage--flow .turn-toast strong {
+  font: 500 30px/1.1 var(--font-title);
+  letter-spacing: 0;
+}
+.solo-fig {
+  position: absolute;
+  left: var(--edge-l);
+  bottom: 0;
+  margin: 0;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+  pointer-events: none;
+}
+.is-short .solo-fig {
+  display: none;
+}
+.solo-notes {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.solo-notes > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: 15px;
+  background: var(--hud);
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--soft);
+}
+.solo-notes__last .ket {
+  color: var(--gold);
+}
+.solo-notes > .solo-notes__fog {
+  border-color: rgb(190 150 255 / 0.4);
+  background: rgb(20 12 40 / 0.8);
+  font-family: var(--font-mono);
+  color: var(--fog-text);
+}
+
+/* ---- windows ---- */
+.solo-window-button {
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-hud);
+  background: var(--hud);
+  color: var(--ink);
+  font: 500 14px var(--font-ui);
+  cursor: pointer;
+}
+.solo-window-button:hover {
+  background: rgb(236 238 246 / 0.1);
+}
+.solo-window-button small {
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.solo-window-button i {
+  font: 400 16px var(--font-mono);
+  color: var(--soft);
+  transition: transform var(--t-hover) var(--ease);
+}
+.solo-window-button[aria-expanded='true'] i {
+  transform: rotate(90deg);
+}
+.solo-window-button--state {
+  left: var(--edge-l);
+  top: calc(var(--board-top) + 160px);
+}
+.solo-window-button--log {
+  right: var(--edge-r);
+  top: calc(var(--board-top) + 46px);
+}
+.game--2d .solo-window-button--state,
+.game--2d .solo-window-button--log {
+  top: var(--board-top);
+}
+.solo-window {
+  z-index: 5;
+  display: flex;
+}
+.solo-window[hidden] {
+  display: none;
+}
+.solo-window--state {
+  left: var(--edge-l);
+  top: calc(var(--board-top) + 160px);
+  width: 232px;
+  /* Runs past the board on small screens, over the place of the deck, which hides there. */
+  max-height: calc(100% - var(--board-top) - 160px - 20px);
+}
+.game--2d .solo-window--state {
+  top: var(--board-top);
+}
+.solo-window--log {
+  right: var(--edge-r);
+  top: calc(var(--board-top) + 94px);
+  width: 264px;
+  max-height: min(420px, calc(100% - var(--board-top) - var(--board-bottom) - 94px));
+}
+.game--2d .solo-window--log {
+  top: calc(var(--board-top) + 48px);
+}
+.solo-window .panel {
+  --panel-x: 12px;
+  --panel-y: 10px;
+  position: static;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+.solo-window .panel__title {
+  font-size: 11px;
+}
+.solo-window .game-state {
+  gap: 6px !important;
+  overflow: auto;
+}
+.solo-window .game-state__spheres {
+  gap: 4px;
+}
+.solo-window .bloch {
+  padding: 0;
+  background: none;
+}
+.solo-window .bloch svg {
+  width: 80px;
+  height: 80px;
+}
+.solo-window .game-state .caption,
+.solo-window .game-state__fog,
+.solo-window .game-state__hint {
+  font-size: 11px;
+}
+.solo-window .game-state .caption {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.solo-window .game-state .ket {
+  font-size: 12px;
+  font-weight: 500;
+}
+.solo-window .game-state .bloch__ket {
+  font-size: 14px;
+}
+.solo-window .log__row {
+  grid-template-columns: 12px 38px 1fr;
+}
+.solo-window .log__result {
+  grid-column: 3;
+  text-align: left;
+}
+
+/* ---- hand row ---- */
+.stage--flow .game-deck {
+  left: var(--edge-l);
+  top: auto;
+  bottom: 28px;
+  width: 104px;
+  height: auto;
+}
+.is-short .game-deck {
+  display: none;
+}
+.stage--flow .game-deck__stack {
+  width: 92px;
+  height: 140px;
+}
+.stage--flow .game-deck__stack .card-back {
+  width: 84px;
+}
+.stage--flow .game-deck__stack .card-back:nth-child(2) {
+  left: 3px;
+}
+.stage--flow .game-deck__stack .card-back:nth-child(3) {
+  left: 6px;
+}
+.stage--flow .game-deck > .caption {
+  display: none;
+}
+.stage--flow .game-deck .ket {
+  font-size: 11px;
+  font-weight: 400;
+}
+.stage--flow .game-hand {
+  left: 50%;
+  top: auto;
+  bottom: 48px;
+  transform: translateX(-50%);
+  gap: 14px;
+  counter-reset: key;
+}
+.stage--flow .gate-card--hand {
+  width: var(--card-w);
+}
+/* The key that picks this card. */
+.stage--flow .game-hand .gate-card-slot::after {
+  counter-increment: key;
+  content: counter(key);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 4px;
+  text-align: center;
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.stage--flow .game-hand:not(.is-my-turn) .card-face {
+  opacity: 0.45;
+}
+.stage--flow .gate-card__preview {
+  min-height: 30px;
+  font-size: 12px;
+}
+.stage--flow .game-play {
+  left: auto;
+  right: var(--edge-r);
+  top: auto;
+  bottom: 28px;
+  width: 196px;
+  gap: 10px;
+}
+.solo-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-button);
+  background: var(--hud);
+  font: 400 11px var(--font-mono);
+  color: var(--soft);
+}
+.solo-preview b {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--gold);
+}
+.solo-preview small {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px var(--font-ui);
+  color: var(--ink);
+}
+.solo-preview span {
+  font: 400 13px var(--font-ui);
+}
+.stage--flow .game-play .btn {
+  height: 48px;
+}
+.stage--flow .game-play .btn:not(.game-play__idle)::after {
+  content: '↵';
+}
+.stage--flow .game-play .btn.game-play__idle {
+  justify-content: flex-start;
+  border: 1px solid var(--hair);
+  background: rgb(236 238 246 / 0.14);
+  color: var(--soft);
+}
+.stage--flow .game-play .caption {
+  font: 400 11px/1.5 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--soft);
+}
+.stage--flow .game-spectating {
+  left: 50%;
+  top: auto;
+  bottom: 110px;
+  width: auto;
+  margin: 0;
+  padding: 18px 32px;
+  transform: translateX(-50%);
+  border: 1px dashed rgb(236 238 246 / 0.3);
+  border-radius: var(--r-hud);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.stage--flow .emote-bubble {
+  top: calc(100% + 10px);
+  right: auto;
+  left: 12px;
+  border-radius: 4px 14px 14px;
+  background: var(--ink);
+  color: var(--on-light);
+}

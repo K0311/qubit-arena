@@ -92,7 +92,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  z-index: 5;
+  z-index: 10;
   font-size: 18px;
   line-height: 1.45;
 }
@@ -139,4 +139,9 @@
 :root[data-motion='reduce'] .game-hand .gate-card--hand.is-coached:not(.is-selected) {
   animation: none;
   box-shadow: 0 0 18px rgb(255 209 77 / 0.8);
+}
+/* The 3D board starts below the coach, or the bubble would cover the Bloch sphere. */
+.game--tutorial .board3d {
+  top: 190px;
+  height: calc(100% - 190px);
 }

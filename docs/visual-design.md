@@ -110,7 +110,7 @@ animate, but shorter.
 | View | Use |
 |---|---|
 | **Goal view** *(default online)* | Camera behind the opponent's end zone, looking at **your own** end zone, high enough that the Bloch sphere does not hide it. Blue looks toward \|+⟩, Red toward \|−⟩, so your goal is always "up". |
-| Overview | From the \|−⟩ side, high (prototype camera at (0, −8, 17)). |
+| Overview | From the \|−⟩ side, high. Like every fixed view, it stands at the distance that fits the board (ui-spec §7.2). |
 | Top | Straight down, \|+⟩ at the top. |
 | Ball cam | Behind the ball, looking toward the active player's goal. |
 | Low cinematic | Low corner shot for menus, the result screen and demo videos. |

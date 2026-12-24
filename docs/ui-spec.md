@@ -176,6 +176,27 @@ Two panels: **who sits where** on the left, **match settings and start** on the 
 
 ## 7. Game screen (`/game/:id`)
 
+### 7.0 Layout (Solo 1v1)
+
+Solo uses the new layout (UI-9); Team (§7.1) and the Tutorial (§11) keep the 1920 × 1080 grid until UI-11 and UI-12.
+
+The stage fills the window. Sizes below are px at 1440 × 900. It shrinks as a whole below 1280 × 760 and grows past 1440 × 900. Under 820 px high (`is-short`) the hand is smaller and the deck pile and the figure line hide; under 1340 px wide (`is-narrow`) "… next" hides.
+
+| Region | Position | Content |
+|---|---|---|
+| Score bar | top left, 64 high | Per side: colour and seat, name, tags (you, bot, away), end zone and card count; the score; "First to 7". A dot marks whose turn it is. Emote bubbles drop below the sender's name. |
+| Turn pill | top centre | "P1 · Your turn" or "P2 · Q-Bot's turn", then who is next. |
+| Clocks, icons, Leave | top right | Game, Turn (bar; red under 10 s), Deck; help (gate reference, §8), emotes, full screen. |
+| Board | full width between the top bar and the hand | Never moves or shrinks when a window opens. Banners at its top; at its bottom the last card played, "In the fog · entangled", and at the left the line "Fig. 5 Ball at …" (hidden in 3D while the state window covers its place). |
+| Map (3D only) | top left of the board, 148 × 148 | The six states and the ball or the word "fog". |
+| Cameras (3D only) | top right of the board | Goal, Overview, Top, Ball cam, Low. |
+| Quantum state window | left, 232 wide, under the map (3D) or in its place (2D) | §7.4. **Open at the start**, because it is what the game teaches; × closes it. The "Quantum state ›" button or a click on the big Bloch sphere opens it again. |
+| Action log window | right, 264 wide, under its button | §7.5. Closed at the start; open for spectators. |
+| Hand | bottom centre, 4 cards 124 wide | The keys 1–4 are written under the cards. Dimmed (45 %) when it is not your turn. |
+| Preview and Play card | bottom right, 196 wide | The move of the selected card, then the main button: "Play card ↵", "Pick a card" or "Not your turn". |
+
+Closed windows stay in the page with `hidden`, so their test ids always exist. **Spectator**: no hand and no Play card, a dashed box says "Spectating — hands are hidden".
+
 ### 7.1 Layout (Team 2v2)
 
 ```
@@ -198,7 +219,7 @@ Two panels: **who sits where** on the left, **match settings and start** on the 
 | Region | Position (1920 grid) | Content |
 |---|---|---|
 | Scoreboard | x 30, y 20, 360 × 96 | Per side: name, end zone and score ("BLUE (+ endzone) 3"), "TARGET 7" in gold. |
-| Turn bar | centred, y 34 | Pills in turn order. Active pill: full team colour, gold border + glow, text "P1 · YOUR TURN" when it is you. Others at 35 % opacity. Solo: `P1 → P2`. |
+| Turn bar | centred, y 34 | Pills in turn order. Active pill: full team colour, gold border + glow, text "P1 · Your turn" when it is you. Others at 35 % opacity. Solo: `P1 → P2`. |
 | Banner | centred under the turn bar | The event banners of visual-design §4 (e.g. `H: |0⟩ → |+⟩`, `TOUCHDOWN!`, `CNOT: ball enters the fog`). |
 | Emotes | 44 px circle 😊 left of "?" (players only, not in the tutorial) | Opens 6 quick emotes (Hi!, GG, Nice!, Wow!, Oops, Hmm…; rules.md §9). A bubble shows by the sender's chip for about 3 s with a soft pop. Bot Arena bots say Hi! at the start and GG at the end. Test ids `emote-open`, `emote-{HELLO…}`, `emote-bubble-{seat}`. |
 | Help | 44 px circle "?" left of the clocks | Opens the gate reference / rules summary as a drawer. |
@@ -210,12 +231,10 @@ Two panels: **who sits where** on the left, **match settings and start** on the 
 | Board | centre, about 1100 × 700 between the side columns | visual-design §2–§3. In 3D views a **minimap** sits in the top-left corner of the board area. |
 | Deck | x 430, y 850, 150 × 200 | Stacked card backs, "DECK 31 cards left". |
 | Hand | x 640, y 850, 4 × 150 × 210, gap 18 | §7.3. |
-| Play Card | x 1330, y 900 | Primary button "PLAY CARD", enabled only on your turn with a card selected. While disabled it is a dashed outline that says what it waits for: "PICK A CARD" on your turn, "NOT YOUR TURN" otherwise. Caption "No passing — 1 card per turn". |
+| Play Card | x 1330, y 900 | Primary button "Play card", enabled only on your turn with a card selected. While disabled it is a dashed outline that says what it waits for: "Pick a card" on your turn, "Not your turn" otherwise. Caption "No passing — 1 card per turn". |
 | Quantum state panel | x 1530, y 140, 360 × 600 | §7.4. |
 | Action log | x 1530, y 756, 360 × 150 | §7.5. |
 | Team chat | x 1530, y 920, 360 × 140 | Team mode only; header "TEAM CHAT · BLUE". Spectators and opponents never see it. |
-
-**Solo 1v1** uses the same layout with one chip per side (panels 120 px high), no team chat, and the action log extends to the bottom (360 × 304).
 
 **Spectator**: no hand, no Play Card, no chat; both sides show card counts only; the board uses Blue's orientation.
 
@@ -224,12 +243,12 @@ Two panels: **who sits where** on the left, **match settings and start** on the 
 The board follows **visual-design.md §2–§3 and §5**, not the reference images.
 
 * Positions from `boardPoint()`: \|+⟩ (Blue end zone) and \|−⟩ (Red end zone) face each other like a football field. Order clockwise from the upper left: \|0⟩, \|+⟩, \|−i⟩, \|1⟩, \|−⟩, \|i⟩.
-* **The viewer's own end zone is always at the top**: Blue sees \|+⟩ up, Red sees the board rotated 180° with \|−⟩ up. 2D uses the top view rotated this way; 3D uses the goal view.
-* Each position is a dome character in its state colour (2D: a coloured circle with two eyes is enough). End zones get a second, brighter ring and a label in the team colour: "\|+⟩ BLUE ENDZONE", "\|−⟩ RED ENDZONE".
-* The **13 edges** from `boardEdges()` with grouped gate labels ("X, Y" on \|0⟩–\|1⟩, "H, X, Z" on \|i⟩–\|−i⟩, arrows for S and √X). Edges that start at the ball and can be played from your hand glow brighter.
+* **The viewer's own end zone is always at the top**: Blue sees \|+⟩ up, Red sees the board rotated 180° with \|−⟩ up. This holds in 2D and in every fixed 3D camera. The 3D camera stands at the distance that fits the board into its area, whatever the shape.
+* Each position is a dome character in its state colour (2D: a coloured circle with two eyes is enough). End zones get a second, brighter ring and a label in the team colour: "Blue end zone", "Red end zone".
+* The **13 edges** from `boardEdges()` with grouped gate labels ("X Y" on \|0⟩–\|1⟩, "H X Z" on \|i⟩–\|−i⟩, arrows for S and √X). Edges that start at the ball and can be played from your hand glow brighter.
 * Bloch sphere above the centre (glass sphere, state vector with gold tip); the partner sphere beside it (visual-design §3). **Team:** two partner spheres, the **Blue partner** beside Blue's end zone and the **Red partner** beside Red's (rules.md §4.2); a glowing link joins the ball's sphere only to the partners that share the fog.
 * **Football** on top of its dome, gold glow ring under it.
-* **Fog**: the ball token is **hidden** (rules.md §4.4: no defined position) and a slow nebula cloud covers the board centre; the HUD shows the purple fog indicator. Leaving the fog shrinks the cloud into the ball at its new position.
+* **Fog**: the ball token is **hidden** (rules.md §4.4: no defined position) and a cloud covers the board (2D: over the centre; 3D: points around the ring of states); the HUD shows the purple fog indicator. Leaving the fog shrinks the cloud into the ball at its new position.
 * **Team fog owner** (rules.md §4.4): the cloud is tinted **blue** (Blue partner shares the fog), **red** (Red partner) or **purple** (both), and the board labels it in words: "fog (Blue)", "fog (Red)", "fog (both)". The `fog` test id carries `data-owner` (`BLUE` | `RED` | `BOTH`); Solo has no owner and keeps the plain "fog".
 * **Team fog tip** (`team-fog-tip`): in Team games, the first time the ball enters the fog, a short note under the turn bar explains that each team has its own partner, so only the owner's CNOT (or a Measure) frees the ball, and a CNOT by the other team makes the fog shared. "Got it" closes it; it also closes when the ball leaves the fog, and it is shown once per game. Hidden when learning tips are off (§12) and in the Tutorial.
 * The `data-testid` values of §14 must exist on both the 2D and 3D board.
@@ -259,7 +278,7 @@ Top to bottom:
 4. **Probabilities** `P(|0⟩)` and `P(|1⟩)` as bars with percentages. On this board they are always 100 / 0 or 50 / 50.
 5. Bloch vector `(x, y, z)` of the football.
 6. **Global phase** with the note "global phase does not move the ball" (rules.md §2.3).
-7. **Fog indicator**: green "● NOT ENTANGLED — ball position is certain" or purple "● ENTANGLED — position hidden in fog".
+7. **Fog indicator**: green "● Not entangled" or purple "● Entangled · position hidden in fog".
 
 ### 7.5 Action log
 

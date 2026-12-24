@@ -40,7 +40,7 @@
   filter: drop-shadow(0 0 3px var(--accent-gold));
 }
 .board2d.has-playable .board2d__edge:not(.is-playable):not(.is-preview) line {
-  opacity: 0.12;
+  opacity: 0.2;
 }
 .board2d.has-playable .board2d__edge:not(.is-playable):not(.is-preview) .board2d__edge-label {
   opacity: 0.35;
@@ -95,9 +95,8 @@
 }
 .board2d__ket {
   font-size: 9px;
-  font-weight: 600;
+  font-weight: 500;
   text-anchor: middle;
-  fill: var(--text-primary);
   paint-order: stroke;
   stroke: var(--bg-deep);
   stroke-width: 2px;
@@ -105,8 +104,7 @@
 .board2d__zone-label {
   font-family: var(--font-ket);
   font-size: 6px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 400;
   text-anchor: middle;
 }
 .board2d__target {
@@ -253,4 +251,19 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   pointer-events: none;
+}
+.board2d__fog-word {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--fog-text);
+}
+/* The minimap is about 140 px wide: only what can be read at that size. */
+.board2d--map .board2d__edges,
+.board2d--map .board2d__swirl,
+.board2d--map .board2d__zone-label,
+.board2d--map .board2d__eyes {
+  display: none;
+}
+.board2d--map .board2d__ket {
+  font-size: 13px;
 }

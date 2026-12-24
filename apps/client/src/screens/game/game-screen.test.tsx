@@ -75,13 +75,13 @@ describe('game screen (ui-spec §7)', () => {
     renderGame();
     const first = screen.getByTestId('hand-card-0');
     expect(screen.getByTestId('play-card')).toHaveProperty('disabled', true);
-    expect(screen.getByTestId('play-card').textContent).toBe('PICK A CARD');
+    expect(screen.getByTestId('play-card').textContent).toBe('Pick a card');
 
     fireEvent.keyDown(window, { key: '1' });
     expect(first.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByTestId('preview-line').textContent).not.toBe('');
     expect(screen.getByTestId('play-card')).toHaveProperty('disabled', false);
-    expect(screen.getByTestId('play-card').textContent).toBe('PLAY CARD');
+    expect(screen.getByTestId('play-card').textContent).toBe('Play card');
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(first.getAttribute('aria-pressed')).toBe('false');
@@ -99,7 +99,7 @@ describe('game screen (ui-spec §7)', () => {
     renderGame();
     fireEvent.click(screen.getByTestId('hand-card-0'));
     expect(screen.getByTestId('play-card')).toHaveProperty('disabled', true);
-    expect(screen.getByTestId('play-card').textContent).toBe('NOT YOUR TURN');
+    expect(screen.getByTestId('play-card').textContent).toBe('Not your turn');
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(send).not.toHaveBeenCalled();
     expect(screen.getByTestId(`opponent-count-${solo.turn}`).getAttribute('data-count')).toBe('4');
@@ -108,7 +108,7 @@ describe('game screen (ui-spec §7)', () => {
   it('shows the turn bar, scores, clocks with the red warning, and the log', () => {
     load(solo, solo.turn);
     renderGame();
-    expect(screen.getByTestId('turn-active').textContent).toBe(`${solo.turn} · YOUR TURN`);
+    expect(screen.getByTestId('turn-active').textContent).toBe(`${solo.turn} · Your turn`);
     expect(screen.getByTestId('score-blue').textContent).toBe('0');
     expect(screen.getByTestId('clock-game').textContent).toBe('15:00');
     expect(screen.getByTestId('clock-turn').getAttribute('data-low')).toBe('true');
@@ -140,6 +140,30 @@ describe('game screen (ui-spec §7)', () => {
     expect(screen.getByRole('img', { name: 'Board' }).getAttribute('data-orientation')).toBe(
       'BLUE',
     );
+  });
+
+  it('Solo: the state window starts open and the log closed; both can be toggled', () => {
+    load(solo, solo.turn);
+    renderGame();
+    const hidden = (id: string) => screen.getByTestId(id).closest('[hidden]') !== null;
+    expect(hidden('state-fog-indicator')).toBe(false);
+    expect(hidden('action-log')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /Action log/ }));
+    expect(hidden('action-log')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Close quantum state' }));
+    expect(hidden('state-fog-indicator')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /Quantum state/ }));
+    expect(hidden('state-fog-indicator')).toBe(false);
+  });
+
+  it('Solo spectator: the log is open and both players show a card count', () => {
+    load(solo, 'SPECTATOR');
+    renderGame();
+    expect(screen.getByTestId('action-log').closest('[hidden]')).toBeNull();
+    for (const p of ['P1', 'P2']) {
+      expect(screen.getByTestId(`opponent-count-${p}`).getAttribute('data-count')).toBe('4');
+    }
+    expect(screen.queryByTestId('hand-card-0')).toBeNull();
   });
 
   it('a new card in the log shows its banner', () => {

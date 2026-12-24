@@ -18,6 +18,15 @@ export function PanelHead({ title, aside }: { title: ReactNode; aside?: ReactNod
   );
 }
 
+/** Closes a floating window from its header band. */
+export function CloseButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className="panel__close" aria-label={label} onClick={onClick}>
+      ×
+    </button>
+  );
+}
+
 export function Panel({ title, aside, accent, className, children, ...rest }: Props) {
   const classes = ['panel', accent ? `panel--${accent}` : '', className].filter(Boolean).join(' ');
   return (

@@ -1,4 +1,4 @@
-import { PanelHead } from '../../components/ui/panel';
+import { CloseButton, PanelHead } from '../../components/ui/panel';
 import type { Room } from '@qa/protocol';
 import { en } from '../../i18n/en';
 import { CARD_LABEL } from '../../lib/format';
@@ -13,10 +13,26 @@ function Dot({ row }: { row: LogRow }) {
 }
 
 /** ui-spec §7.5: newest at the top, the whole game, built only from engine events. */
-export function ActionLog({ rows, room }: { rows: readonly LogRow[]; room: Room }) {
+export function ActionLog({
+  rows,
+  room,
+  onClose,
+}: {
+  rows: readonly LogRow[];
+  room: Room;
+  /** Set where the log is a window that can be closed (Solo). */
+  onClose?: () => void;
+}) {
   return (
     <section className="game-log panel" aria-label={en.game.actionLog}>
-      <PanelHead title={en.game.actionLog} />
+      <PanelHead
+        title={en.game.actionLog}
+        aside={
+          onClose && (
+            <CloseButton label={en.game.close(en.game.actionLog.toLowerCase())} onClick={onClose} />
+          )
+        }
+      />
       <ol className="log" data-testid="action-log">
         {rows.length === 0 && <li className="log__empty muted">{en.log.empty}</li>}
         {[...rows].reverse().map((r) => (

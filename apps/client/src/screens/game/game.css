@@ -523,6 +523,16 @@
 .game-state__ket.is-fog {
   color: var(--accent-purple);
 }
+.game-state__fog::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
 .game-state__fog {
   margin: 0;
   font-size: 13px;
@@ -770,8 +780,8 @@
     opacity: 1;
   }
   to {
-    /* The board centre on the 1920 × 1080 stage, card centred. */
-    transform: translate(885px, 375px) scale(0.45);
+    /* The board centre on the 1920 × 1080 stage, card centred; Solo gives its own. */
+    transform: translate(var(--x1, 885px), var(--y1, 375px)) scale(0.45);
     opacity: 0;
   }
 }

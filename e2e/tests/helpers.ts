@@ -92,7 +92,7 @@ export async function moverOf(pages: Page[], timeoutMs = 10_000): Promise<Page |
           .getByTestId('turn-active')
           .textContent({ timeout: 500 })
           .catch(() => '')) ?? '';
-      if (text.includes('YOUR TURN') && (await p.getByTestId('play-card').count()) > 0) return p;
+      if (text.includes('Your turn') && (await p.getByTestId('play-card').count()) > 0) return p;
     }
     if (await isOver(pages)) return null;
     await pages[0]!.waitForTimeout(150);
@@ -139,7 +139,7 @@ export async function ballOf(page: Page, timeoutMs = 10_000): Promise<string> {
 export const logRows = (page: Page) =>
   page.getByTestId('action-log').locator('li.log__row').count();
 
-/** Select the card at `index`, press PLAY CARD, and wait until the server has taken it. */
+/** Select the card at `index`, press Play card, and wait until the server has taken it. */
 export async function playCard(page: Page, index: number) {
   const before = await logRows(page);
   await page.getByTestId(`hand-card-${index}`).click();

@@ -33,7 +33,7 @@ test('T-E-03 selecting a card highlights the destination the rules give', async 
       // Clicking the selected card again deselects it.
       await mover.getByTestId(`hand-card-${i}`).click();
     }
-    // Nothing is sent by selecting: the log only grows when PLAY CARD is pressed.
+    // Nothing is sent by selecting: the log only grows when Play card is pressed.
     const rows = await logRows(mover);
     expect(await logRows(mover)).toBe(rows);
     await playCard(mover, 0);

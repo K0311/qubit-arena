@@ -17,7 +17,11 @@ export function AnimatedBoard2D({ player, view, ...props }: WithPlayer & Board2D
 }
 
 /** The state panel with its Bloch vectors following the board's animation (ui-spec §7.4). */
-export function AnimatedStatePanel({ player, view }: WithPlayer) {
+export function AnimatedStatePanel({
+  player,
+  view,
+  onClose,
+}: WithPlayer & { onClose?: () => void }) {
   const frame = useAnimFrame(player, view);
   return (
     <StatePanel
@@ -25,6 +29,7 @@ export function AnimatedStatePanel({ player, view }: WithPlayer) {
       ball={view.ball}
       partner={view.partner}
       {...(view.partners ? { partners: view.partners } : {})}
+      {...(onClose ? { onClose } : {})}
       vectors={{ bloch: frame.bloch, partner: frame.partner, partner2: frame.partner2 }}
     />
   );
@@ -93,11 +98,12 @@ export function Dice({ player, view }: WithPlayer) {
   );
 }
 
-type Flight = { id: number; kind: CardKind; x0: number; y0: number };
+type Flight = { id: number; kind: CardKind; mine: boolean; panel: number };
 
 /**
  * A played card flies from the hand (or from the player's team panel, face shown once played)
- * towards the board and fades (ui-spec §13, 400 ms). Positions are on the 1920 × 1080 stage.
+ * towards the board and fades (ui-spec §13, 400 ms). Positions are on the 1920 × 1080 stage, or on
+ * the Solo stage when its size is given.
  */
 export function CardFly({
   view,
@@ -105,6 +111,7 @@ export function CardFly({
   speed,
   reduce,
   sides,
+  stage,
 }: {
   view: GameViewData;
   you: PlayerId | null;
@@ -112,6 +119,7 @@ export function CardFly({
   reduce: boolean;
   /** Team panels top to bottom in the left column. */
   sides: readonly ('BLUE' | 'RED')[];
+  stage?: { width: number; height: number };
 }) {
   const seen = useRef(view.log.length);
   const [flights, setFlights] = useState<Flight[]>([]);
@@ -123,18 +131,28 @@ export function CardFly({
     for (const e of fresh) {
       if (e.type !== 'CARD_PLAYED') continue;
       const mine = e.player === you;
-      const panel = sides.indexOf(sideOf(view.config.mode, e.player));
       added.push({
         id: Math.random(),
         kind: e.card.kind,
-        x0: mine ? 892 : 210,
-        y0: mine ? 850 : panel === 0 ? 200 : 420,
+        mine,
+        panel: sides.indexOf(sideOf(view.config.mode, e.player)),
       });
     }
     if (added.length > 0) setFlights((f) => [...f, ...added].slice(-3));
   }, [view, you, reduce, sides]);
 
   const ms = Math.round(400 / speed);
+  const path = ({ mine, panel }: Flight) => {
+    if (!stage) return { x0: mine ? 892 : 210, y0: mine ? 850 : panel === 0 ? 200 : 420 };
+    // Solo: from the hand, or from the opponent's place in the score bar, to the board's middle.
+    const x1 = stage.width / 2 - 62;
+    return {
+      x0: mine ? x1 : 380,
+      y0: mine ? stage.height - 260 : 40,
+      x1,
+      y1: stage.height * 0.4 - 97,
+    };
+  };
   return (
     <>
       {flights.map((f) => (
@@ -143,8 +161,7 @@ export function CardFly({
           className="card-fly"
           style={
             {
-              '--x0': `${f.x0}px`,
-              '--y0': `${f.y0}px`,
+              ...Object.fromEntries(Object.entries(path(f)).map(([k, v]) => [`--${k}`, `${v}px`])),
               animationDuration: `${ms}ms`,
             } as React.CSSProperties
           }

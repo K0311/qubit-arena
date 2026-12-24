@@ -10,7 +10,7 @@ describe('TurnToast', () => {
     expect(screen.queryByTestId('turn-toast')).toBeNull();
     rerender(<TurnToast active />);
     act(() => vi.advanceTimersByTime(200));
-    expect(screen.getByTestId('turn-toast').textContent).toContain('YOUR TURN');
+    expect(screen.getByTestId('turn-toast').textContent).toContain('Your turn');
     act(() => vi.advanceTimersByTime(2000));
     expect(screen.queryByTestId('turn-toast')).toBeNull();
     vi.useRealTimers();

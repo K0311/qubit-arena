@@ -1,4 +1,4 @@
-import { PanelHead } from '../../components/ui/panel';
+import { CloseButton, PanelHead } from '../../components/ui/panel';
 import type { BallPosition, BlochVector, Side, TwoQubitState } from '@qa/engine';
 import { colors } from '../../theme/tokens';
 import { en } from '../../i18n/en';
@@ -75,6 +75,7 @@ export function StatePanel({
   partner,
   partners,
   vectors,
+  onClose,
 }: {
   qubits: TwoQubitState;
   ball: BallPosition;
@@ -83,13 +84,25 @@ export function StatePanel({
   partners?: Readonly<Record<Side, BallPosition>>;
   /** Animated Bloch vectors; the numbers below always show the server state. */
   vectors?: { bloch: readonly number[]; partner: readonly number[]; partner2?: readonly number[] };
+  /** Set where the panel is a window that can be closed (Solo). */
+  onClose?: () => void;
 }) {
   const d = describeState(qubits);
   const fog = ball === 'FOG';
   const t = en.state;
   return (
     <section className="game-state panel" aria-label={en.game.quantumState}>
-      <PanelHead title={en.game.quantumState} />
+      <PanelHead
+        title={en.game.quantumState}
+        aside={
+          onClose && (
+            <CloseButton
+              label={en.game.close(en.game.quantumState.toLowerCase())}
+              onClick={onClose}
+            />
+          )
+        }
+      />
       <div className={`game-state__spheres${partners ? ' game-state__spheres--team' : ''}`}>
         <Bloch
           v={vectors?.bloch ?? d.bloch}
