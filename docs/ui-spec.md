@@ -115,8 +115,8 @@ Self-hosted with `@fontsource` so the game works offline at the demo. IBM Plex h
 | 14 | Leaderboard | `/leaderboard` | — (§17) |
 
 Phase names are the engine's: `LOBBY`, `KICKOFF`, `PLAYING`, `CHALLENGE`, `FINISHED`.
-Reconnecting, errors and "waiting for server" are shown as a toast or a banner; they are not separate routes. The net banner sits top centre (cyan while connecting, gold when the connection is lost) with a spinner and the line "This happens automatically; no need to reload." Toasts sit bottom centre as glass cards with a coloured left bar and icon (cyan `i` info, red `!` error) and a × to dismiss; they also fade after 4 s.
-A player who leaves the room or game screen without pressing Leave (the browser's Back button, a menu link) is still in the room on the server. Every other screen then shows a small bar at the bottom: "You are still in room `QX7-42`" with **Back to room** (or **Back to game** once it has started) and **Leave**.
+Reconnecting, errors and "waiting for server" are shown as a toast or a banner; they are not separate routes. When the connection is lost, an amber bar 40 px high fills the top of the window: "**Connection lost** Reconnecting… This happens automatically; no need to reload." There is no Retry button, because the client retries by itself. The page, or the game, moves down so nothing is covered. The first "Connecting…" uses the same bar in dark, over the page. Toasts sit bottom centre as glass cards with a coloured left bar and icon (cyan `i` info, red `!` error) and a × to dismiss; they also fade after 4 s.
+A player who leaves the room or game screen without pressing Leave (the browser's Back button, a menu link) is still in the room on the server. Every other screen then shows a bar at the bottom left: a green dot, "**In room** Solo 1v1 · QX7-42 · 1 / 2 seated" (or "game running", "game finished") with **Back to room →** (or **Back to game →** once it has started) and **Leave**. The page ends above the bar. On `/study` the bar hides once the game is over, so nobody goes back to the board during the quiz or the survey.
 
 ---
 
@@ -439,7 +439,7 @@ Accounts are optional: a guest plays everything. An account keeps a rating per m
 
 ## 18. Study (`/study?code=…`, P-7.3)
 
-The user study of [user-study.md](user-study.md) run inside the game. The server keeps each participant's step, so a reload or a new tab with the same code continues where it stopped. One glass panel (720 px, cyan frame) per step, with a small step line on top: "Study · P07 · Step 2 of 6".
+The user study of [user-study.md](user-study.md) run inside the game. The server keeps each participant's step, so a reload or a new tab with the same code continues where it stopped. Page 13, without a Back button. On the left the participant code and the six steps (done ✓, current, still to come); on the right one panel per step with the step's name and "Step 2 of 6" on its band. Under 1000 px the list of steps hides, and the band alone says where you are.
 
 1. **Code** (only without `?code=`): one field "Participant code" (letters, digits and `-`, 2–16) and **Start**.
 2. **Consent**: the consent text of user-study.md §2, the optional background (year of study, programme, quantum computing experience: none / heard of it / studied it) and the checkbox "I agree to take part". **Start the quiz** is enabled once the box is ticked.
@@ -449,5 +449,5 @@ The user study of [user-study.md](user-study.md) run inside the game. The server
 6. **Survey**: the Likert items of user-study.md §4 (1 = strongly disagree … 5 = strongly agree) as five round buttons per row; items 9–10 only after a Team game; the three open questions as text boxes. **Submit** is enabled once every shown item has an answer.
 7. **Done**: "Thank you!" with the two scores side by side ("Before 4 / 10 · After 8 / 10"), then a review table: each question, its correct answer, and the answers given before and after (✓ green, ✗ red).
 
-**Study bar** (`study-bar`): while a study is active and the player is on another screen and not in a room (e.g. the main menu after leaving a tutorial), a small gold bar at the bottom centre shows "Study P07 · step name" and **Back to study**. In a room it hides: it would cover the game, and the result overlay has its own **Continue the study** (`study-continue`).
+**Study bar** (`study-bar`): while a study is active and the player is on another screen and not in a room (e.g. the main menu after leaving a tutorial), a bar at the bottom left, like the in-room bar of §3 but with a gold dot, shows "Study P07 · step name" and **Back to study →**. In a room it hides: it would cover the game, and the result overlay has its own **Continue the study** (`study-continue`).
 

@@ -1,14 +1,4 @@
-import type { Page } from '@playwright/test';
-import { answerChallengeToEnd, expect, isOver, moverOf, playCard, test } from './helpers';
-
-/** Answers every question of the open test with the first choice shown. */
-async function takeQuiz(page: Page) {
-  for (let i = 1; i <= 10; i++) {
-    await expect(page.getByTestId('study-progress')).toHaveText(`Question ${i} of 10`);
-    await page.getByTestId('study-choice-0').click();
-    await page.getByTestId('study-next').click();
-  }
-}
+import { answerChallengeToEnd, expect, isOver, moverOf, playCard, takeQuiz, test } from './helpers';
 
 /**
  * T-E-09 — Study (P-7.3, ui-spec §18): one participant goes through the whole study with a

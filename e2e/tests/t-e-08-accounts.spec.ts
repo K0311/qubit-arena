@@ -1,9 +1,9 @@
-import type { Page } from '@playwright/test';
 import {
   answerChallengeToEnd,
   isOver,
   moverOf,
   playCard,
+  signUp,
   startGame,
   expect,
   test,
@@ -11,17 +11,6 @@ import {
 
 /** Names must be unique per server run; the e2e server keeps accounts in memory. */
 const suffix = Date.now().toString(36).slice(-5);
-
-async function signUp(page: Page, name: string) {
-  await page.goto('/');
-  await page.getByTestId('menu-sign-in').click();
-  await page.getByTestId('account-tab-register').click();
-  await page.getByTestId('account-name').fill(name);
-  // A throwaway password for an in-memory account on the local e2e server.
-  await page.getByTestId('account-password').fill(`e2e-pw-${suffix}`);
-  await page.getByTestId('account-submit').click();
-  await expect(page.getByTestId('account-signout')).toBeVisible();
-}
 
 /**
  * T-E-08 — Accounts and ranking (P-6.1): two players create accounts, play a whole Solo game,

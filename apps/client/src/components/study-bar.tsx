@@ -15,7 +15,9 @@ export function StudyBar() {
   const navigate = useNavigate();
   if (!study || study.stage === 'DONE' || pathname === '/study' || inRoom) return null;
   return (
-    <div className="study-bar" role="status" data-testid="study-bar">
+    <div className="page-bar page-bar--study" role="status" data-testid="study-bar">
+      <i className="page-bar__dot" aria-hidden="true" />
+      <b>{en.study.barLabel}</b>
       <span>{en.study.bar(study.code, en.study.stages[study.stage])}</span>
       <Button size="small" data-testid="study-bar-back" onClick={() => navigate('/study')}>
         {en.study.back}

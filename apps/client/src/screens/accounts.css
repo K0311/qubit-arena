@@ -1,35 +1,5 @@
 /* Account (ui-spec §16) and Leaderboard (ui-spec §17). */
 
-/* ---- tables ---- */
-.table-scroll {
-  overflow: auto;
-}
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.table :is(th, td) {
-  height: 44px;
-  padding: 0 12px 0 0;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-.table :is(th, td):last-child {
-  padding-right: 0;
-  text-align: right;
-}
-.table th {
-  height: 40px;
-  font: 400 12px var(--font-mono);
-  color: var(--soft);
-  border-color: var(--hair);
-}
-.table tr:last-child td {
-  border-bottom: 0;
-}
-
 /* ---- leaderboard ---- */
 .leaderboard__bar {
   display: flex;
@@ -368,7 +338,7 @@
 /* The table scrolls inside its panel, so the page itself fits the window. */
 @media (min-width: 1001px) {
   .leaderboard {
-    height: 100vh;
+    height: var(--page-height);
     min-height: 620px;
   }
 }

@@ -19,6 +19,8 @@ The questions below are also the content for the in-game study pages (prompt P-7
 
 About 40 minutes in all. Each participant gets a code from the facilitator (e.g. `P07`) and opens `/study?code=P07`.
 
+**The UI stays frozen while data is collected.** Survey items 2, 4, 5 and 6 are about the interface, so answers can be compared only if every participant saw the same one. From the merge of UI-15 (roadmap phase 6.5) until the last participant, change the UI only to fix a bug, and write down the date and which participants came before it.
+
 **Same questions twice.** Answering the same questions again can raise the post-test score on its own (the testing effect). The game limits this:
 * The questions and their choices come in a new random order each time.
 * Nothing says whether an answer was right, and the correct answers appear only after the post-test.

@@ -770,7 +770,10 @@ export function BlochSphere({
           const at = blochToWorld(BLOCH_VECTORS[p]).map((c) => c * radius * out) as Vec3;
           return (
             <Html key={p} position={at} center zIndexRange={LABEL_Z}>
-              <div className="b3d-sphere-ket" style={{ color: stateColors[p] }}>
+              <div
+                className="b3d-sphere-ket"
+                style={{ '--c': stateColors[p] } as React.CSSProperties}
+              >
                 {KET[p]}
               </div>
             </Html>

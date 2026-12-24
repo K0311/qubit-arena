@@ -394,7 +394,7 @@
 /* ---- toast and network banner ---- */
 .toasts {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + var(--bar-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -462,48 +462,117 @@
     transform: translateY(10px);
   }
 }
+/* ---- bars over every page (ui-spec §3); screens.css makes room for them ---- */
 .net-banner {
   position: fixed;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 70;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 20px 10px 16px;
-  border-radius: 14px;
-  background: rgb(11 14 31 / 0.92);
-  border: 1.5px solid var(--accent-cyan);
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 0.45),
-    0 0 24px rgb(236 238 246 / 0.2);
-  backdrop-filter: blur(6px);
-  color: var(--accent-cyan);
-  animation: toast-in 0.25s ease;
+  justify-content: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--hud-solid);
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+  white-space: nowrap;
 }
 .net-banner--lost {
-  border-color: var(--accent-gold);
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 0.45),
-    0 0 24px rgb(255 209 77 / 0.2);
-  color: var(--accent-gold);
+  background: #2a2110;
+  border-color: rgba(240, 184, 74, 0.35);
+  color: #f7dfa9;
 }
-.net-banner__text {
+.net-banner .spinner {
+  width: 14px;
+  height: 14px;
+}
+.net-banner--lost .spinner {
+  color: #f0b84a;
+}
+.net-banner b {
+  font-weight: 600;
+}
+.net-banner small {
+  margin-left: 6px;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.net-banner--lost small {
+  color: #c9a866;
+}
+/* "In room" and "Study" (in-room-bar.tsx, study-bar.tsx): never both at once. */
+.page-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 80px;
+  z-index: 65;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 5px 6px 5px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: var(--hud-solid);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  font-size: 13px;
 }
-.net-banner__text strong {
-  font-size: 15px;
+/* Pages stop growing at 1760px (screens.css) and are centred after that: keep the same left edge. */
+@media (min-width: 1761px) {
+  .app:has(.page) .page-bar {
+    left: calc((100vw - 1760px) / 2 + 80px);
+  }
 }
-.net-banner__text span {
-  font-size: 12px;
-  color: var(--text-muted);
+.page-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(62, 230, 154, 0.16);
+}
+.page-bar--study .page-bar__dot {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16);
+}
+.page-bar b {
+  font-weight: 600;
+}
+.page-bar span {
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
+}
+.page-bar .btn {
+  min-height: 36px;
+  font-size: 13px;
+}
+@media (max-width: 1000px) {
+  .page-bar {
+    left: 24px;
+  }
+}
+@media (max-width: 700px) {
+  .net-banner small {
+    display: none;
+  }
+  .page-bar {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 10px 10px 16px;
+  }
+  /* The text takes the first line, the buttons the second. */
+  .page-bar span {
+    flex: 1 0 calc(100% - 90px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .toast,
-  .net-banner {
+  .spinner {
     animation: none;
   }
 }
@@ -520,25 +589,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-/* "You are still in room …" (in-room-bar.tsx). Top centre, where the screen headers leave room;
-   the net banner sits above it at top 0 when the connection drops. */
-.in-room-bar {
-  position: fixed;
-  top: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 65;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 20px;
-  border-radius: 14px;
-  background: var(--surface-raised);
-  border: 1.5px solid var(--accent-cyan);
-  box-shadow: 0 8px 28px #00000080;
-  white-space: nowrap;
 }
 
 /* ---- loading ---- */
@@ -647,6 +697,8 @@
     animation: none;
   }
 }
+:root[data-motion='reduce'] .toast,
+:root[data-motion='reduce'] .spinner,
 :root[data-motion='reduce'] .route-fade,
 :root[data-motion='reduce'] .loader__ring,
 :root[data-motion='reduce'] .loader__ring i,

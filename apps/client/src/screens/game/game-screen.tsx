@@ -53,6 +53,8 @@ type StageSize = { width: number; height: number; scale: number };
  * grows past 1440 × 900.
  */
 function useStage(): StageSize {
+  // The "Connection lost" bar takes the top of the window (--bar-top in screens.css).
+  const bar = useGame((s) => (s.status === 'reconnecting' ? 40 : 0));
   const [win, setWin] = useState({ w: window.innerWidth, h: window.innerHeight });
   useLayoutEffect(() => {
     const fit = () => setWin({ w: window.innerWidth, h: window.innerHeight });
@@ -60,9 +62,10 @@ function useStage(): StageSize {
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  const small = Math.min(win.w / 1280, win.h / 760);
-  const scale = (small < 1 ? small : Math.max(1, Math.min(win.w / 1440, win.h / 900))) || 1;
-  return { width: win.w / scale, height: win.h / scale, scale };
+  const h = win.h - bar;
+  const small = Math.min(win.w / 1280, h / 760);
+  const scale = (small < 1 ? small : Math.max(1, Math.min(win.w / 1440, h / 900))) || 1;
+  return { width: win.w / scale, height: h / scale, scale };
 }
 
 function Stage({

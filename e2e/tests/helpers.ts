@@ -168,3 +168,24 @@ export async function answerChallengeToEnd(pages: Page[]) {
     await pages[0]!.waitForTimeout(answered ? 600 : 400);
   }
 }
+
+/** Creates an account from the main menu and stays signed in on the Account page. */
+export async function signUp(page: Page, name: string) {
+  await page.goto('/');
+  await page.getByTestId('menu-sign-in').click();
+  await page.getByTestId('account-tab-register').click();
+  await page.getByTestId('account-name').fill(name);
+  // A throwaway password for an in-memory account on the local e2e server.
+  await page.getByTestId('account-password').fill(`e2e-pw-${Date.now().toString(36)}`);
+  await page.getByTestId('account-submit').click();
+  await expect(page.getByTestId('account-signout')).toBeVisible();
+}
+
+/** Answers every question of the open study test with the first choice shown. */
+export async function takeQuiz(page: Page) {
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.getByTestId('study-progress')).toHaveText(`Question ${i} of 10`);
+    await page.getByTestId('study-choice-0').click();
+    await page.getByTestId('study-next').click();
+  }
+}

@@ -152,7 +152,7 @@
 .solo-score__colon {
   padding: 0 8px;
   font: 500 22px var(--font-mono);
-  color: var(--faint);
+  color: var(--soft);
 }
 .solo-score__target {
   display: flex;

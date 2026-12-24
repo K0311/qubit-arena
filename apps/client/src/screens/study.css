@@ -1,196 +1,333 @@
-/* ---- User study (ui-spec §18) ---- */
-.study {
-  max-width: 820px;
-  margin: 0 auto;
+/* User study (ui-spec §18): the steps on the left, the current step on the right. */
+.study__grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 820px);
+  align-items: start;
+  gap: 48px;
 }
-.study__head {
+.study__steps p {
   margin: 0;
+  font: 400 12px var(--font-mono);
+  color: var(--soft);
 }
-.study__panel {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
+.study__steps strong {
+  display: block;
+  margin-top: 4px;
+  font: 500 28px/1.2 var(--font-title);
+  color: var(--ink);
+}
+.study__steps ol,
+.study__lessons,
+.study__likert {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study__steps ol {
+  margin-top: 16px;
+}
+.study__steps li,
+.study__lessons li {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid var(--hair);
+  font-size: 15px;
 }
-.study__panel--wide {
-  max-width: 820px;
+.study__steps li {
+  color: var(--soft);
 }
+.study__steps li[aria-current] {
+  font-weight: 500;
+  color: var(--ink);
+}
+.study__tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  font: 500 12px var(--font-mono);
+}
+.is-done > .study__tick {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+[aria-current] > .study__tick {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-light);
+}
+
+/* ---- the panel of a step ---- */
+.study__panel,
 .study__form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 16px;
 }
-.study__consent {
+.study__panel {
+  --panel-x: 28px;
+  --panel-y: 24px;
+}
+.study__panel .panel__head {
+  margin-bottom: 4px;
+}
+.study__panel p {
   margin: 0;
+  font-size: 16px;
   line-height: 1.6;
 }
+.study__panel .study__hint {
+  font-size: 14px;
+  color: var(--soft);
+}
+.study__panel .study__bad {
+  font-size: 14px;
+  color: var(--error);
+}
+.study__panel > .btn,
+.study__form > .btn {
+  align-self: flex-start;
+  min-width: 220px;
+}
+.study__panel .field > span,
+.study__background > span,
+.study__background legend {
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
+}
+.study__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.study__open {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  align-items: center;
+  gap: 32px;
+}
+.study__open .characters {
+  height: auto;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ---- consent ---- */
 .study__background {
-  border: 1px solid var(--border, #ffffff22);
-  border-radius: 12px;
-  padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--hair);
+}
+.study__background legend {
+  float: left;
+  padding: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+.study__background .field {
+  flex: 1 1 200px;
 }
 .study__agree {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-button);
+  background: var(--well);
+  font-weight: 500;
+  cursor: pointer;
 }
 .study__agree input {
   width: 20px;
   height: 20px;
+  accent-color: var(--ink);
+}
+
+/* ---- quiz ---- */
+.study__panel .study__count {
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
 }
 .study__progress {
   height: 4px;
-  border-radius: 2px;
-  background: #ffffff1a;
+  margin-top: -8px;
   overflow: hidden;
+  border-radius: 2px;
+  background: var(--hair);
 }
 .study__progress span {
   display: block;
   height: 100%;
-  background: var(--accent-cyan);
-  transition: width 200ms;
+  background: var(--ink);
+  transition: width 0.2s var(--ease);
 }
 .study__question {
-  margin: 0;
+  margin: 8px 0;
   /* Not the heading serif: a question mixes words and kets, and must read plainly. */
-  font-family: var(--font-body);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.4;
+  font: 500 24px/1.4 var(--font-ui);
 }
 .study__choices {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 8px;
 }
 .study__choice {
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-button);
+  background: var(--well);
+  font: 400 17px/1.4 var(--font-mono);
   text-align: left;
-  padding: 14px 18px;
-  border-radius: 12px;
-  border: 1.5px solid #ffffff26;
-  background: #ffffff0a;
-  color: inherit;
-  font: inherit;
-  font-family: var(--font-ket);
-  font-size: 18px;
   cursor: pointer;
+  transition:
+    border-color var(--t-hover) var(--ease),
+    background-color var(--t-hover) var(--ease);
 }
 .study__choice:hover {
-  border-color: #eceef680;
+  border-color: rgba(236, 238, 246, 0.4);
 }
 .study__choice.is-on {
-  border-color: var(--accent-cyan);
-  background: #eceef622;
+  border-color: var(--ink);
+  background: rgba(236, 238, 246, 0.14);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
-.study__lessons {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.study__lessons li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.study__tick {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #ffffff14;
-  font-weight: 600;
-}
+
+/* ---- survey ---- */
 .study__likert {
-  margin: 0;
-  padding-left: 1.4em;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  counter-reset: item;
 }
 .study__likert li {
-  display: flex;
-  flex-wrap: wrap;
+  counter-increment: item;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+}
+.study__likert li::before {
+  content: counter(item);
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
 }
 .study__scale {
   display: flex;
   gap: 6px;
 }
 .study__scale button {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(236, 238, 246, 0.32);
   border-radius: 50%;
-  border: 1.5px solid #ffffff33;
   background: transparent;
-  color: inherit;
-  font: inherit;
+  font: 500 14px var(--font-mono);
   cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease);
+}
+.study__scale button:hover {
+  background: rgba(236, 238, 246, 0.08);
 }
 .study__scale button.is-on {
-  border-color: var(--accent-cyan);
-  background: #eceef633;
-  color: var(--accent-cyan);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-light);
 }
 .study textarea {
   resize: vertical;
 }
+
+/* ---- done ---- */
+.study__thanks {
+  font: 500 36px/1.1 var(--font-title);
+}
 .study__scores {
-  display: flex;
-  gap: var(--space-5);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--hair);
 }
 .study__scores div {
-  display: flex;
-  flex-direction: column;
+  padding: 16px 0;
+}
+.study__scores div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--hair);
+}
+.study__scores span {
+  display: block;
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
 }
 .study__scores strong {
-  font-size: 40px;
-  color: var(--accent-gold);
+  display: block;
+  margin-top: 6px;
+  font: 500 44px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
-.study__review {
-  width: 100%;
-  border-collapse: collapse;
-}
-.study__review th,
-.study__review td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid #ffffff14;
+.study__review :is(th, td) {
+  height: auto;
+  padding: 10px 16px 10px 0;
   vertical-align: top;
 }
-.study__review .is-up {
-  color: #3ee69a;
+.study__review :is(th, td):last-child {
+  text-align: left;
 }
-.study__review .is-down {
-  color: var(--team-red-soft);
+.study__review td {
+  min-width: 110px;
+  line-height: 1.5;
+}
+.study__review td:first-child {
+  min-width: 220px;
 }
 
-/* Study bar (study-bar.tsx): bottom centre, gold, only off the study screen and out of play. */
-.study-bar {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 64;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 20px;
-  border-radius: 14px;
-  background: var(--surface-raised);
-  border: 1.5px solid var(--accent-gold);
-  box-shadow: 0 8px 28px #00000080;
-  white-space: nowrap;
+@media (max-width: 1200px) {
+  .study__grid {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .study__open {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+}
+/* Narrow: the band of the panel already says which step this is. */
+@media (max-width: 1000px) {
+  .study__grid,
+  .study__open {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 20px;
+  }
+  .study__steps ol {
+    display: none;
+  }
+  .study__open .characters {
+    max-width: 360px;
+  }
+}
+@media (max-width: 600px) {
+  .study__panel {
+    --panel-x: 16px;
+    --panel-y: 16px;
+  }
+  .study__likert li {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .study__scale {
+    grid-column: 2;
+  }
+  .study__panel .segmented {
+    max-width: 100%;
+  }
 }

@@ -15,7 +15,15 @@ function Where() {
 
 function at(path: string, status: Room['status'] | null) {
   useGame.setState({
-    room: status ? ({ code: 'QX7-42', name: 'Friday', status } as Room) : null,
+    room: status
+      ? ({
+          code: 'QX7-42',
+          name: 'Friday',
+          mode: 'SOLO',
+          seats: { P1: {}, P2: null },
+          status,
+        } as Room)
+      : null,
   });
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -42,7 +50,7 @@ describe('In-room bar (ui-spec §3)', () => {
 
   it('on another screen, says which room the player is still in and takes them back', () => {
     at('/lobby', 'WAITING');
-    expect(screen.getByTestId('in-room-bar').textContent).toMatch(/QX7-42/);
+    expect(screen.getByTestId('in-room-bar').textContent).toContain('QX7-42 · 1 / 2 seated');
     fireEvent.click(screen.getByTestId('in-room-back'));
     expect(screen.getByTestId('where').textContent).toBe('/room/QX7-42');
   });
@@ -52,6 +60,11 @@ describe('In-room bar (ui-spec §3)', () => {
     expect(screen.getByTestId('in-room-back').textContent).toMatch(/game/i);
     fireEvent.click(screen.getByTestId('in-room-back'));
     expect(screen.getByTestId('where').textContent).toBe('/game/QX7-42');
+  });
+
+  it('is hidden on the Study page once the game is over: the next step is the quiz', () => {
+    at('/study', 'FINISHED');
+    expect(screen.queryByTestId('in-room-bar')).toBeNull();
   });
 
   it('Leave leaves the room on the server and hides the bar', () => {

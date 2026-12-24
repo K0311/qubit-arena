@@ -24,7 +24,8 @@
   border-radius: 8px;
   font: 500 15px/1.15 var(--font-mono);
   text-align: center;
-  color: var(--c);
+  /* A little white: |−i⟩ purple alone is 4.2:1 on this background. */
+  color: color-mix(in srgb, var(--c) 85%, white);
   background: rgb(11 14 31 / 0.72);
   border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
   white-space: nowrap;
@@ -54,12 +55,13 @@
   pointer-events: none;
 }
 .b3d-gate.is-dim {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 .b3d-gate.is-lit {
   color: var(--gold);
 }
 .b3d-sphere-ket {
+  color: color-mix(in srgb, var(--c) 85%, white);
   font: 600 11px var(--font-mono);
   text-shadow: 0 0 4px var(--space);
   white-space: nowrap;
