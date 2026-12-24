@@ -9,6 +9,37 @@
   background:
     radial-gradient(ellipse at 50% 40%, var(--bg-base) 0%, var(--bg-deep) 70%), var(--bg-deep);
 }
+.space-bg__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Notebook paper: a faint grid that fades out down the page, and a margin line. */
+.space-bg__grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.space-bg__grid path {
+  fill: none;
+  stroke: var(--line);
+}
+.space-bg__rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 44px;
+  width: 1px;
+  background: rgba(232, 106, 166, 0.22);
+}
+/* Narrower than this, page content reaches the margin line. */
+@media (max-width: 1199px) {
+  .space-bg__rule {
+    display: none;
+  }
+}
 .space-bg__band {
   position: absolute;
   inset: -20% -10%;

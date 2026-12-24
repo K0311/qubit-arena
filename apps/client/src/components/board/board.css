@@ -13,14 +13,14 @@
 }
 .board2d__swirl-layer {
   transform-origin: 0 0;
-  animation: b-spin 90s linear infinite;
+  animation: b-spin 126s linear infinite;
 }
 .board2d__swirl-layer--1 {
-  animation-duration: 150s;
+  animation-duration: 84s;
   animation-direction: reverse;
 }
 .board2d__swirl-layer--2 {
-  animation-duration: 60s;
+  animation-duration: 63s;
 }
 
 .board2d__edge line {

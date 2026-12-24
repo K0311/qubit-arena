@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, Line, Stars } from '@react-three/drei';
+import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   BLOCH_VECTORS,
@@ -100,44 +100,13 @@ function CameraRig({
   return null;
 }
 
-// ---- sky and swirl --------------------------------------------------------------------------
-
-function MilkyWay() {
-  const geo = useMemo(() => {
-    const n = 2400;
-    const pos = new Float32Array(n * 3);
-    const col = new Float32Array(n * 3);
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < n; i++) {
-      const a = rnd() * Math.PI * 2;
-      const spread = (rnd() - 0.5) * (rnd() < 0.7 ? 6 : 16);
-      const r = 60;
-      // A tilted band across the sky; warm core, blue arms.
-      const x = Math.cos(a) * r;
-      const z = Math.sin(a) * r;
-      const y = spread + Math.sin(a) * 18;
-      pos.set([x, y, z], i * 3);
-      const core = Math.abs(Math.cos(a)) > 0.8;
-      col.set(core ? [1, 0.82, 0.6] : [0.55, 0.65, 1], i * 3);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    return g;
-  }, []);
-  return (
-    <points geometry={geo}>
-      <pointsMaterial size={0.35} vertexColors transparent opacity={0.55} depthWrite={false} />
-    </points>
-  );
-}
+// ---- swirl (the sky is space-background.tsx) --------------------------------------------------------------------------
 
 /**
  * Swirl opacity at 100 % brightness. At 0.55 the 57 loops drowned the gate lines in the middle of
- * the ring; at 0.28 they read as a backdrop and the gate paths stay clear. Settings still scales it.
+ * the ring; at 0.26 they read as a backdrop and the gate paths stay clear. Settings still scales it.
  */
-const SWIRL_OPACITY = 0.28;
+const SWIRL_OPACITY = 0.26;
 
 function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) {
   // Measure the frame rate once; a slow machine gets fewer loops (P-5.1 plan).
@@ -145,7 +114,8 @@ function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) 
   const sample = useRef({ t: 0, frames: 0, done: false });
   const layers = useMemo(() => swirlLayers(loops), [loops]);
   const groups = useRef<(THREE.Group | null)[]>([]);
-  const speeds = [1.0, -0.6, 1.5];
+  // Radians a second; the middle layer turns the other way.
+  const speeds = [0.05, -0.075, 0.1];
   useFrame((state, dt) => {
     const s = sample.current;
     if (!s.done) {
@@ -158,7 +128,7 @@ function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) 
     }
     if (!motion) return;
     groups.current.forEach((g, i) => {
-      if (g) g.rotation.y += dt * 0.05 * speeds[i]!;
+      if (g) g.rotation.y += dt * speeds[i]!;
     });
     const pulse = 0.85 + 0.15 * Math.sin(state.clock.elapsedTime * 0.6);
     groups.current.forEach((g) => {
@@ -181,6 +151,7 @@ function Swirl({ brightness, motion }: { brightness: number; motion: boolean }) 
               vertexColors
               transparent
               opacity={SWIRL_OPACITY * (brightness / 100)}
+              blending={THREE.AdditiveBlending}
               depthWrite={false}
             />
           </lineSegments>
@@ -914,10 +885,10 @@ export default function Board3D({
         resize={{ offsetSize: true }}
         // 50° keeps the near end zone inside the frame in goal view (checked at 1920 × 1080).
         camera={{ fov: 50, near: 0.1, far: 400, position: [0, 14, 9.5] }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        // Transparent, so the app's one sky shows through (space-background.tsx).
+        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         aria-label="Board"
       >
-        <color attach="background" args={['#04050A']} />
         <ambientLight intensity={0.55} />
         <pointLight position={[0, 9, 4]} intensity={60} color="#bcd0ff" />
         <pointLight position={[0, 3, 0]} intensity={12} color={GOLD} />
@@ -928,16 +899,6 @@ export default function Board3D({
           active={active ?? orientation}
           instant={!motion}
         />
-        <Stars
-          radius={90}
-          depth={40}
-          count={3500}
-          factor={3}
-          saturation={0}
-          fade
-          speed={motion ? 0.4 : 0}
-        />
-        <MilkyWay />
         <Swirl brightness={swirl} motion={motion} />
         {EDGES.map((e, i) => {
           const lit = preview?.edge ? matches(e.a, e.b, e.directed, preview.edge) : false;
