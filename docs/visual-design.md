@@ -10,6 +10,8 @@
 
 *Rendered from the Blender prototype. The ball is the star token, resting on \|i⟩ (whose face shows "> <").*
 
+> Colours and type follow [ui-spec.md](ui-spec.md) §2 (new look, 25 Dec 2026). "Cyan accent" in this file now means `ink` `#ECEEF6`.
+
 ## 1. Theme
 
 **The board floats in deep space.** There is no table. Six cute glowing "dome" characters sit on a ring,
@@ -47,12 +49,12 @@ and more pastel than the hex values; tune them against the renders above.
 
 | UI role | Hex |
 |---|---|
-| Gold accent (ball glow, Bloch tip, banners) | `#FFD14D` |
+| Gold accent (ball glow, Bloch tip, banners) | `#FFD166` |
 | Rim / beam | `#598CFF` |
-| Text | `#F5F5FA` |
+| Text | `#ECEEF6` |
 | Board base | `#04050A` |
 
-* Team colours stay as in architecture.md §7.2: Blue `#1f5bd6`, Red `#c8323f`, accent cyan `#27e5f7`.
+* Team colours are in ui-spec §2.1: Blue `#3D8CFF`, Red `#FF4646`.
 * In Team mode the end zone rings and labels use the team colour ("\|+⟩ BLUE ENDZONE", "\|−⟩ RED ENDZONE").
 
 ## 3. Board elements

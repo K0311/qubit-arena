@@ -8,7 +8,7 @@ Which document wins:
 2. **[visual-design.md](visual-design.md)** — the **board itself**: positions on screen, dome characters, state colours, edges, orbit swirl, Bloch sphere, fog, animations and camera (from the Blender prototype).
 3. **This file** — everything **around** the board: screens, HUD panels, gate cards, overlays, settings, test ids.
 
-**Visual references** are in [`docs/design/`](design/). They set the *mood* of the screens (dark space, neon frames, glowing panels, card style). Several of them show game content that does **not** match our rules; §15 lists every difference. Never copy game text, effects or the board layout from a reference image.
+**Visual references** are in [`docs/design/`](design/). They set the *mood* of the first version (dark space, neon frames, glowing panels, card style); the look is now §2. Several of them show game content that does **not** match our rules; §15 lists every difference. Never copy game text, effects or the board layout from a reference image.
 
 ---
 
@@ -19,7 +19,7 @@ Which document wins:
 | Design size | 1920 × 1080. All positions below are on this grid. The layout must still work at **1280 × 720** (scale down; side columns shrink to 300 px). Mobile is out of scope; the menus and lobby still fit a phone, and the game screen asks a phone held upright to turn sideways. |
 | Background | Dark space: navy gradient, star layers and a Milky Way / nebula band (visual-design §3 "Sky"). Built with CSS/canvas or three.js — **never ship the reference PNGs as assets**. |
 | Frames | Panels are rounded rectangles (radius 16–24) with a 1.5 px `stroke/subtle` border and `surface/panel` at ~85 % opacity. Important panels get a coloured border plus a soft outer glow in the same colour (see `ref-03`, `ref-04`). |
-| Kets | Every state label (\|0⟩, \|+⟩, \|−i⟩ …) uses **JetBrains Mono**. Many UI fonts do not have the ⟩ glyph. Use the real minus sign "−" (U+2212). |
+| Kets | Every state label (\|0⟩, \|+⟩, \|−i⟩ …) uses **IBM Plex Mono**. Use the real minus sign "−" (U+2212). |
 | Colour is never the only signal | Teams also have a label (BLUE/RED) and seat (P1…P4); gate cards always show their letter. |
 | Hidden information | Follow rules.md §9 exactly: own hand and teammate's hand visible; opponents show **card backs + count only**; nothing about the deck order, seed or future quiz questions is ever rendered or stored in the client. |
 | Source of truth for moves | Board positions, edges and every preview come from `@qa/engine` (`boardPoint()`, `boardEdges()`, preview on the public state). Never hard-code a position or a move in the client. |
@@ -28,65 +28,63 @@ Which document wins:
 
 ## 2. Design tokens
 
-Put these in `apps/client/src/theme/tokens.ts` (and CSS variables).
+> **New look since 25 Dec 2026** ("a lab notebook in space"): the 3D board is the hero, with thin lines and quiet type over it. It replaces the first look (Orbitron, cyan, neon glow); do not bring that back. The full design is [design-handoff/DESIGN-SPEC.md](design-handoff/DESIGN-SPEC.md); the plan and the team's decisions are in [proposals/ui-redesign.md](proposals/ui-redesign.md). Screens change one at a time (UI-1 to UI-15 in the roadmap). Until a screen's turn comes, its layout in this file still holds, and "cyan" there means `ink`. Where the design and rules.md disagree, rules.md wins.
+
+The values are in `apps/client/src/theme/tokens.css` and, for three.js and SVG, in `theme/tokens.ts`. Change both; `tokens.test.ts` compares them and checks text contrast (4.5:1).
 
 ### 2.1 Colours
 
-| Token | Hex | Use |
+| Token | Value | Use |
 |---|---|---|
-| `bg/deep` | `#060A22` | Page background |
-| `bg/base` | `#0B1236` | Background gradient centre |
-| `surface/panel` | `#101A4A` | Panels |
-| `surface/raised` | `#16225C` | Rows, inputs, inactive pills |
-| `stroke/subtle` | `#2A3A86` | Borders, empty bars |
-| `accent/cyan` | `#27E5F7` | Focus, primary buttons, partner sphere accent, logo |
-| `accent/gold` | `#FFD14D` | Active turn, timer, **move preview**, selected card, banners, Quantum Challenge (same gold as visual-design §2) |
-| `accent/purple` | `#A26BFF` | **Fog** / entanglement in the HUD |
-| `accent/green` | `#3DDC97` | Ready, success, "not entangled" |
-| `team/blue` | `#1F5BD6` | Blue side (P1, P2; P1 in Solo), Blue end zone ring and label (architecture.md §7.2) |
-| `team/blue-soft` | `#7FB2FF` | Blue text on dark backgrounds |
-| `team/red` | `#C8323F` | Red side (P3, P4; P2 in Solo), Red end zone ring and label |
-| `team/red-soft` | `#FF9AA3` | Red text on dark backgrounds |
-| `text/primary` | `#F5F5FA` | Main text |
-| `text/muted` | `#9AA6D6` | Labels, secondary text |
+| `space` | `#05071A` | Page background under the sky |
+| `card` | `#1C2038` | Panels |
+| `well` | `#141729` | Inputs, rows |
+| `hud` | `rgba(11,14,31,.82)` | Bars floating over the board |
+| `band` | `#A98BF5` | Panel header, the same on every panel; its text is `on-band` `#141729` |
+| `ink` | `#ECEEF6` | Main text; primary button fill, with `on-light` `#0B0E1F` text |
+| `soft` | `#A3A9C2` | Secondary text and every small label people must read |
+| `faint` | `#6B7190` | Decoration only: 3.3:1 on a panel, too low for text |
+| `hair` / `frame` | `rgba(236,238,246,.12)` / `.86` | 1 px borders / 3 px panel border |
+| `accent` | `#E86AA6` | Small use only: line above a title, focus ring, "you" |
+| `gold` | `#FFD166` | Active turn, timer, **move preview**, selected card, touchdown, Quantum Challenge |
+| `fog` | `#B48CFF` | **Fog** / entanglement |
+| `ok` | `#3EE69A` | Ready, online, success, "not entangled" |
+| `error` | `#FF8A8A` | Error text |
+| `blue` / `blue-soft` | `#3D8CFF` / `#8DB8FF` | Blue side: fill, ring / text. Text on the fill is `on-light` |
+| `red` / `red-soft` | `#FF4646` / `#FF8C8C` | Red side: fill, ring / text. Text on the fill is `on-light` |
 
-The six **state colours** (orange \|0⟩, magenta \|+⟩, purple \|−i⟩, blue \|1⟩, red-orange \|−⟩, green \|i⟩) are defined in visual-design §2 and used for the dome characters and for ket labels on the board.
+The six **state colours** (orange \|0⟩, magenta \|+⟩, purple \|−i⟩, blue \|1⟩, red-orange \|−⟩, green \|i⟩) are defined in visual-design §2 and used for the dome characters and for ket labels on the board. They did not change.
 
 ### 2.2 Gate card colours
 
-Adapted from `ref-02-gate-cards.png`. Changed where the reference reused a team colour or gave two gates the same colour.
+One colour per gate **family**, so X, Y and Z share amber. The big letter on the card tells them apart (§1: colour is never the only signal).
 
-| Card | Hex | Reference colour | Why changed |
-|---|---|---|---|
-| H | `#8B5CF6` violet | violet | — |
-| X | `#F43F5E` rose | red | Pure red is the Red team colour |
-| Y | `#A855F7` purple | purple | — |
-| Z | `#10B981` emerald | green | — |
-| S | `#2DD4BF` teal | green | Reference S and Z were the same green |
-| √X | `#F59E0B` amber | orange | — |
-| I | `#94A3B8` slate | blue | Pure blue is the Blue team colour |
-| Measure | `#60A5FA` sky | blue | Lighter than team blue |
-| CNOT | `#EC4899` pink | pink | — |
+| Cards | Family | Hex |
+|---|---|---|
+| H | Hadamard | `#A98BF5` violet |
+| X, Y, Z | Pauli | `#F0B84A` amber |
+| S | Phase | `#3CC4B0` teal |
+| √X | Root | `#8CD05A` green |
+| I | Identity | `#A3ADC8` slate |
+| Measure | Measure | `#5FB8E8` sky |
+| CNOT | Two-qubit | `#F07DB4` pink |
 
 ### 2.3 Type
 
-| Style | Font | Size / weight | Use |
-|---|---|---|---|
-| Display | Orbitron | 72–104 / 900 | Logo, big result text |
-| H1 | Orbitron | 40 / 700 | Screen titles |
-| H2 | Orbitron | 24 / 600 | Panel titles |
-| H3 | Exo 2 | 20 / 700 | Names, row titles |
-| Body | Exo 2 | 16 / 500 | Text |
-| Caption | Exo 2 | 12–13 / 600, uppercase for labels | Labels, pills |
-| Ket | JetBrains Mono | 28 / 700 (scale as needed) | State labels, clocks, codes |
+| Font | Weight | Use |
+|---|---|---|
+| Fraunces (variable, `opsz`) | 500 | Screen titles and headings only |
+| IBM Plex Sans | 400, 500, 600 | Buttons, names, text, scores (`.num`: its zero is plain) |
+| IBM Plex Mono | 400, 500, 600 | Kets, clocks, codes, small labels |
 
-All three fonts are on Google Fonts; self-host them with `@fontsource/*` so the game works offline at the demo.
+Self-hosted with `@fontsource` so the game works offline at the demo. IBM Plex has no ⟩, → or √, so the browser takes those from a system font, as it did before.
 
 ### 2.4 Spacing and effects
 
-* Spacing scale 4 / 8 / 12 / 16 / 24 / 32. Panel padding 20–32.
-* Glow = `box-shadow: 0 0 24px <colour>80`. In the HUD, use glow only on: the active player, the selected card, primary buttons and the panel of the screen's main action.
-* Buttons: Primary (cyan/blue gradient fill, white text), Secondary (outline cyan), Danger (red fill). Height 56–60, radius 12.
+* Spacing scale 4 / 8 / 12 / 16 / 24 / 32. Panel radius 20, button radius 10.
+* No neon glow. Gold may still light the active player and the selected card until their screens are restyled.
+* Buttons: Primary (`ink` fill, `on-light` text), Secondary (transparent, thin border), Danger (`red` fill, `on-light` text; UI-2 decides if it stays).
+* Keyboard focus: 2 px `accent` outline, 3 px away.
 
 ---
 
@@ -277,7 +275,7 @@ Adapted from `ref-02-gate-cards.png`. Same frame style for every card; only the 
 ### 8.1 Anatomy (hand size 150 × 210; detail size 300 × 420 in the card library and tutorial)
 
 1. Top-left corner tag with the letter (cut-corner frame, gate colour).
-2. Big letter (Orbitron, gate colour, glow).
+2. Big letter (gate colour).
 3. Name ("Hadamard Gate").
 4. Small Bloch sphere with the **rotation axis** highlighted (x for X and √X, y for Y, z for Z and S, the x+z diagonal for H; none for I).
 5. One-line description.
@@ -385,7 +383,7 @@ Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `m
 | ref-02 | √X: "\|0⟩ → \|+i⟩, \|1⟩ → \|−i⟩" | √X: \|0⟩ → \|−i⟩, \|1⟩ → \|i⟩ |
 | ref-02 | Effects written as algebra (−\|1⟩, i\|1⟩) | Effects written as **board moves**; global phase is not a move |
 | ref-02 | CNOT: generic control/target, \|11⟩ ↔ \|10⟩ | Control = **partner**, target = **football**, effects from rules.md §4.3 |
-| ref-02 | X red, I and Measure blue, S and Z both green | Colours in §2.2 |
+| ref-02 | X red, I and Measure blue, S and Z both green | Family colours in §2.2 |
 | ref-03 mode select | "Compete against another player" only | Both modes marked ONLINE; Team text names P1, P2 vs P3, P4 |
 | ref-04 challenge | Single player, light bulb, 0:20 timer, always 4 options | Two sides with status and points, progress dots, 2–6 options, no timer (rules.md §8.1 has none) |
 | ref-05 3D board | Neon hexagon arena, Blue end zone on the left, Red on the right, extra duplicate nodes, avatar portraits | **Board from visual-design.md** (Blender dome characters, \|+⟩ and \|−⟩ facing each other, your own end zone at the top), exactly 6 positions; seat chips in the HUD (avatars optional, phase 6) |

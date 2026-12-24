@@ -116,7 +116,7 @@ export function StatePanel({
             v={vectors?.partner ?? d.partnerBloch}
             label={en.game.partner}
             ket={KET[partner]!}
-            accent="#27E5F7"
+            accent={colors.accentCyan}
           />
         )}
       </div>

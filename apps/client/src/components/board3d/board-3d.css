@@ -23,7 +23,7 @@
   border-radius: 6px;
   font-family: var(--font-ket);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   background: rgb(4 5 10 / 0.55);
   border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
@@ -40,9 +40,9 @@
   box-shadow: 0 0 10px rgb(255 209 77 / 0.6);
 }
 .b3d-zone {
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   white-space: nowrap;
   text-shadow: 0 0 8px currentColor;
@@ -51,9 +51,9 @@
 .b3d-gate {
   padding: 0 4px;
   border-radius: 4px;
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   background: rgb(4 5 10 / 0.6);
   white-space: nowrap;
@@ -69,7 +69,7 @@
   color: var(--accent-gold);
 }
 .b3d-sphere-label {
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 10px;
   color: var(--text-muted);
   letter-spacing: 0.1em;
@@ -85,7 +85,7 @@
   pointer-events: none;
 }
 .b3d-fog-label {
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 12px;
   letter-spacing: 0.3em;
   color: var(--accent-purple);
@@ -106,7 +106,7 @@
   padding: 5px 10px;
   border-radius: 8px;
   border: 1px solid var(--stroke-subtle);
-  background: rgb(11 18 54 / 0.8);
+  background: rgb(11 14 31 / 0.8);
   color: var(--text-muted);
   font: inherit;
   font-size: 12px;
@@ -116,7 +116,7 @@
   color: var(--bg-deep);
   background: var(--accent-cyan);
   border-color: var(--accent-cyan);
-  font-weight: 700;
+  font-weight: 600;
 }
 .board-minimap {
   position: absolute;
@@ -127,7 +127,7 @@
   height: 200px;
   padding: 6px;
   border-radius: 12px;
-  background: rgb(6 10 34 / 0.75);
+  background: rgb(11 14 31 / 0.75);
   border: 1px solid var(--stroke-subtle);
   pointer-events: none;
   z-index: 2;

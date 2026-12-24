@@ -352,7 +352,7 @@ export function Board2D({
             ) : ballShape === 'star' ? (
               <path
                 d="M0,-7 L2,-2.2 7,-2.2 3,1 4.5,6 0,3 -4.5,6 -3,1 -7,-2.2 -2,-2.2 Z"
-                fill="#FFD14D"
+                fill={colors.accentGold}
                 stroke="#C08A00"
                 strokeWidth={0.6}
               />

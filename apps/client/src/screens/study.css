@@ -58,7 +58,7 @@
 }
 .study__question {
   margin: 0;
-  /* Not the display font: Orbitron's slashed zero turns |0⟩ into something like |Ø⟩. */
+  /* Not the heading serif: a question mixes words and kets, and must read plainly. */
   font-family: var(--font-body);
   font-size: 24px;
   font-weight: 600;
@@ -82,11 +82,11 @@
   cursor: pointer;
 }
 .study__choice:hover {
-  border-color: #27e5f780;
+  border-color: #eceef680;
 }
 .study__choice.is-on {
   border-color: var(--accent-cyan);
-  background: #27e5f722;
+  background: #eceef622;
 }
 .study__lessons {
   margin: 0;
@@ -108,7 +108,7 @@
   display: grid;
   place-items: center;
   background: #ffffff14;
-  font-weight: 700;
+  font-weight: 600;
 }
 .study__likert {
   margin: 0;
@@ -140,7 +140,7 @@
 }
 .study__scale button.is-on {
   border-color: var(--accent-cyan);
-  background: #27e5f733;
+  background: #eceef633;
   color: var(--accent-cyan);
 }
 .study textarea {
@@ -177,7 +177,7 @@
   vertical-align: top;
 }
 .study__review .is-up {
-  color: #3ddc84;
+  color: #3ee69a;
 }
 .study__review .is-down {
   color: var(--team-red-soft);

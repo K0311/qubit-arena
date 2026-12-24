@@ -55,7 +55,7 @@
   color: var(--text-muted);
 }
 .segmented button.is-on {
-  background: #27e5f722;
+  background: #eceef622;
   color: var(--accent-cyan);
 }
 
@@ -78,7 +78,7 @@
   cursor: pointer;
 }
 .badge__name {
-  font-weight: 700;
+  font-weight: 600;
 }
 /* The badge was clickable with nothing saying so; the pencil shows the name can change. */
 .badge__edit {
@@ -87,14 +87,14 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #27e5f71f;
+  background: #eceef61f;
   color: var(--accent-cyan);
   font-size: 14px;
   transition: background 0.15s;
 }
 button.badge:hover .badge__edit,
 button.badge:focus-visible .badge__edit {
-  background: #27e5f744;
+  background: #eceef644;
 }
 button.badge:hover {
   border-color: var(--accent-cyan);
@@ -112,14 +112,11 @@ button.badge:hover {
 }
 .logo {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: clamp(56px, 6vw, 104px);
   line-height: 1;
   letter-spacing: 0.04em;
   color: var(--text-primary);
-  text-shadow:
-    0 0 24px #27e5f780,
-    0 0 64px #1f5bd680;
 }
 .menu__tagline {
   font-family: var(--font-display);
@@ -154,15 +151,15 @@ button.badge:hover {
   position: absolute;
   inset: 40px;
   border-radius: 50%;
-  border: 1.5px solid #27e5f744;
+  border: 1.5px solid #eceef644;
   box-shadow:
-    0 0 40px #27e5f722 inset,
-    0 0 40px #a26bff22;
+    0 0 40px #eceef622 inset,
+    0 0 40px #b48cff22;
   animation: spin 60s linear infinite;
 }
 .menu-scene__orbit--2 {
   inset: 80px;
-  border-color: #a26bff44;
+  border-color: #b48cff44;
   animation-duration: 90s;
   animation-direction: reverse;
 }
@@ -206,7 +203,7 @@ button.badge:hover {
 }
 .menu-scene__ball {
   font-size: 56px;
-  filter: drop-shadow(0 0 16px #ffd14d);
+  filter: drop-shadow(0 0 16px #ffd166);
   animation: bob 3s ease-in-out infinite;
 }
 @keyframes bob {
@@ -281,31 +278,31 @@ button.badge:hover {
   border-radius: 50% 50% 42% 42%;
 }
 .mode-seat--blue {
-  background: #3f7cf0;
-  box-shadow: 0 0 16px #3f7cf088;
+  background: #3d8cff;
+  box-shadow: 0 0 16px #3d8cff88;
 }
 .mode-seat--red {
-  background: #e0505c;
-  box-shadow: 0 0 16px #e0505c88;
+  background: #ff4646;
+  box-shadow: 0 0 16px #ff464688;
 }
 .mode-seat--bot {
-  background: repeating-linear-gradient(135deg, #e0505c 0 6px, #b93a46 6px 12px);
-  box-shadow: 0 0 16px #e0505c88;
+  background: repeating-linear-gradient(135deg, #ff4646 0 6px, #c23636 6px 12px);
+  box-shadow: 0 0 16px #ff464688;
 }
 .mode-seat span {
   position: absolute;
   left: 50%;
   bottom: -18px;
   transform: translateX(-50%);
-  font-family: var(--font-display);
+  font-family: var(--font-ket);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 .mode-seats__vs {
   margin: 0 6px;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 14px;
   color: var(--accent-gold);
 }
@@ -423,7 +420,7 @@ button.badge:hover {
 .segmented button.is-on {
   background: var(--accent-cyan);
   color: var(--bg-deep);
-  font-weight: 700;
+  font-weight: 600;
 }
 .segmented button:disabled {
   opacity: 0.4;

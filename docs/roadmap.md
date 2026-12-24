@@ -93,6 +93,26 @@
 - [x] Bot Arena: เล่นกับบอท (Solo/Team) + ปุ่ม Add bot ในห้อง (T-S-11, T-E-07)
 - [x] P-6.4 Greedy bot + ระดับ Easy/Hard ในห้อง
 
+## เฟส 6.5 — UI ใหม่ (25 ธ.ค. – 15 ก.พ. แล้ว freeze ก่อน user study)
+
+แผนและข้อที่ทีมตัดสินใจ: `docs/proposals/ui-redesign.md` · ดีไซน์: `docs/design-handoff/DESIGN-SPEC.md` · 1 PR ต่อ 1 ข้อ เปลี่ยนแค่หน้าตา
+
+- [x] UI-1 สี ฟอนต์ และ docs (ui-spec §2, `theme/tokens.css`, `tokens.test.ts`)
+- [ ] UI-2 ชิ้นส่วนกลาง (ปุ่ม แผง สวิตช์ segmented modal toast)
+- [ ] UI-3 ท้องฟ้า canvas เดียวนอก Routes
+- [ ] UI-4 Main menu
+- [ ] UI-5 Choose a mode
+- [ ] UI-6 Lobby
+- [ ] UI-7 Room
+- [ ] UI-8 การ์ด gate (SVG จาก `GATE_TABLE`)
+- [ ] UI-9 In-game Solo
+- [ ] UI-10 หน้าต่างซ้อนในเกม
+- [ ] UI-11 In-game Team
+- [ ] UI-12 Tutorial
+- [ ] UI-13 Leaderboard, Account, Settings, About
+- [ ] UI-14 แถบรวม + หน้า Study
+- [ ] UI-15 ตรวจรวม + ภาพหน้าจอชุดใหม่ แล้ว freeze
+
 ## เฟส 7 — Testing + user study (16 ก.พ. – 20 มี.ค.)
 
 - [ ] P-6.2 Docker Compose + deploy **beta** (ต้องมี URL ให้ผู้ทดสอบเข้าได้) — Docker Compose, Dockerfiles และ `.env.example` พร้อมแล้ว เหลือเลือก host (#40) แล้วเอาขึ้น

@@ -7,12 +7,13 @@ Senior project, Faculty of ICT, Mahidol University (Aug 2026 – Apr 2027).
 ## Read first
 - **docs/rules.md** — every game rule. It is the source of truth. If code and rules.md disagree, the code is wrong.
 - **docs/architecture.md** — monorepo layout, tech stack, protocol, server-authoritative design.
-- **docs/ui-spec.md** — screens, HUD panels, gate cards, overlays, settings, test ids. Client work follows it for everything around the board. Images in `docs/design/` are mood references only; they contain rule errors (see ui-spec §15).
+- **docs/ui-spec.md** — screens, HUD panels, gate cards, overlays, settings, test ids. Client work follows it for everything around the board. Images in `docs/design/` are mood references only; they contain rule errors (see ui-spec §15). The look is the Dec 2026 redesign in ui-spec §2: no Orbitron, cyan or neon glow.
 - **docs/test-plan.md** — test IDs and pass criteria. Name tests after these IDs (e.g. `T-G-01`, `T-C-03`).
 - **docs/project-overview.md** — goals, scope (MVP), schedule, roles, risks.
 - **docs/roadmap.md** — every task until the project ends, as checkboxes. `/next` does the next task; `/status` reports progress.
 - **docs/claude-code-prompts.md** — the prompt for each task ID (P-0.1 … P-9.3).
 - **docs/user-study.md** — learning check, survey and procedure for the user study.
+- **docs/design-handoff/DESIGN-SPEC.md** — the redesign screen by screen, for UI-1 … UI-15 (plan: docs/proposals/ui-redesign.md). Looks only; rules.md wins, and never rename a `data-testid`.
 - **docs/visual-design.md** — space theme, board layout, animations, camera and HUD (from the Blender prototype in `reference/blender/`). Follow it for all client work; it never overrides rules.md.
 
 ## Golden rules

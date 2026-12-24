@@ -1,43 +1,11 @@
-/* Design tokens (ui-spec §2). Keep in sync with tokens.ts. */
+/* Spacing scale and page defaults. Colours, type and radii are in tokens.css. */
 :root {
-  --bg-deep: #060a22;
-  --bg-base: #0b1236;
-  --surface-panel: #101a4a;
-  --surface-raised: #16225c;
-  --stroke-subtle: #2a3a86;
-  --accent-cyan: #27e5f7;
-  --accent-gold: #ffd14d;
-  --accent-purple: #a26bff;
-  --accent-green: #3ddc97;
-  --team-blue: #1f5bd6;
-  --team-blue-soft: #7fb2ff;
-  --team-red: #c8323f;
-  --team-red-soft: #ff9aa3;
-  --text-primary: #f5f5fa;
-  --text-muted: #9aa6d6;
-
-  --gate-h: #8b5cf6;
-  --gate-x: #f43f5e;
-  --gate-y: #a855f7;
-  --gate-z: #10b981;
-  --gate-s: #2dd4bf;
-  --gate-sx: #f59e0b;
-  --gate-i: #94a3b8;
-  --gate-measure: #60a5fa;
-  --gate-cnot: #ec4899;
-
-  --font-display: 'Orbitron', system-ui, sans-serif;
-  --font-body: 'Exo 2', system-ui, sans-serif;
-  --font-ket: 'JetBrains Mono', ui-monospace, monospace;
-
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius-panel: 20px;
-  --radius-button: 12px;
 
   color-scheme: dark;
 }
@@ -61,7 +29,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -72,18 +40,17 @@ h2 {
 }
 h1 {
   font-size: 40px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: -0.4px;
 }
 h2 {
   font-size: 24px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-weight: 500;
 }
 h3 {
   font-family: var(--font-body);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -95,18 +62,18 @@ h3 {
   color: var(--text-muted);
 }
 
-/* Scores and counts. Orbitron's zero has a slash and JetBrains Mono's a dot, so 0 read as Ø;
-   Exo 2 has a plain zero, and tabular figures keep digits from shifting as they change. */
+/* Scores and counts. IBM Plex Mono's zero has a dot, which reads as Ø beside a ket; Plex Sans has
+   a plain zero, and tabular figures keep digits from shifting as they change. */
 .num {
   font-family: var(--font-body);
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* ui-spec §1: every ket uses JetBrains Mono (many UI fonts lack ⟩). */
+/* ui-spec §1: every ket uses IBM Plex Mono. */
 .ket {
   font-family: var(--font-ket);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 button,
@@ -128,8 +95,8 @@ input:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 a {
