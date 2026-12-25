@@ -69,6 +69,19 @@ describe('cameras (visual-design §5)', () => {
     for (const v of CAMERA_VIEWS) expect(cameraPose(v, 'RED').position).toHaveLength(3);
   });
 
+  it('in Goal view the ball’s sphere floats clear of the end zone behind it', () => {
+    const cam = new THREE.PerspectiveCamera(CAMERA_FOV, 1.6);
+    const { position, target } = cameraPose('GOAL', 'BLUE', { aspect: 1.6 });
+    cam.position.set(...position);
+    cam.lookAt(...target);
+    cam.updateMatrixWorld();
+    const y = (at: readonly [number, number, number]) => new THREE.Vector3(...at).project(cam).y;
+    const [, , z] = point3('PLUS');
+    // 1.25 radii: the |1⟩ label hangs under the sphere.
+    const foot = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius * 1.25;
+    expect(y([0, foot, 0])).toBeGreaterThan(y([0, DOME_RADIUS, z]));
+  });
+
   it.each([2.7, 16 / 9, 1])('fits all six domes and the sphere at aspect %f', (aspect) => {
     const cam = new THREE.PerspectiveCamera(CAMERA_FOV, aspect);
     for (const side of ['BLUE', 'RED'] as const) {

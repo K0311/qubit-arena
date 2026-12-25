@@ -232,6 +232,17 @@
   flex-direction: column;
   gap: 14px;
 }
+.game-state__math > summary {
+  padding: 6px 0;
+  border-top: 1px solid var(--hair);
+  font: 500 13px var(--font-ui);
+  cursor: pointer;
+}
+.game-state__math[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .game-state__fog::before {
   content: '';
   display: inline-block;

@@ -202,6 +202,8 @@ describe('Result overlay (ui-spec §10)', () => {
     expect(screen.getByTestId('result-winner').textContent).toBe('Blue team wins');
     expect(screen.getByText('Victory')).toBeTruthy();
     expect(screen.getByTestId('result-reason').textContent).toBe('Quantum Challenge 5 : 0');
+    // The big score is the one that decided the game; the tied points stand under it.
+    expect(screen.getByTestId('result-score').textContent).toBe('Quantum Challenge5:0Points 0 : 0');
     // A 0 : 0 win must say why the Challenge decided it.
     expect(screen.getByText('Tied on points, so the Quantum Challenge decided it.')).toBeTruthy();
     fireEvent.click(screen.getByTestId('result-play-again'));
@@ -271,6 +273,16 @@ describe('state panel (ui-spec §7.4)', () => {
     expect(screen.getByTestId('state-psi').textContent).toBe('|ψ⟩ = 1|0⟩ + 0|1⟩');
     expect(screen.getByTestId('state-fog-indicator').getAttribute('data-fog')).toBe('false');
     expect(screen.getByText('100 %')).toBeTruthy();
+  });
+
+  it('keeps the numbers folded away, and Enter on their button does not play a card', () => {
+    const onKey = vi.fn();
+    window.addEventListener('keydown', onKey);
+    render(<StatePanel qubits={kickoffState('ZERO')} ball="ZERO" partner="PLUS" />);
+    expect(screen.getByTestId('state-math').hasAttribute('open')).toBe(false);
+    fireEvent.keyDown(screen.getByText('Show the maths'), { key: 'Enter' });
+    expect(onKey).not.toHaveBeenCalled();
+    window.removeEventListener('keydown', onKey);
   });
 
   it('two-qubit amplitudes and the purple indicator in the fog', () => {

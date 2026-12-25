@@ -43,7 +43,7 @@
   opacity: 0.2;
 }
 .board2d.has-playable .board2d__edge:not(.is-playable):not(.is-preview) .board2d__edge-label {
-  opacity: 0.35;
+  opacity: 0.7;
 }
 .board2d__edge-label {
   font-size: 6.5px;
@@ -51,8 +51,9 @@
   text-anchor: middle;
   dominant-baseline: middle;
   paint-order: stroke;
+  /* The label sits on its line: a wide outline cuts the line behind it. */
   stroke: var(--bg-deep);
-  stroke-width: 2px;
+  stroke-width: 4px;
 }
 .board2d__edge.is-playable .board2d__edge-label {
   fill: var(--text-primary);

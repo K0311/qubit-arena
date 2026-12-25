@@ -100,8 +100,20 @@ export function swirlLayers(loops = 57, points = 160, seed = 11): SwirlLayer[] {
 export const CAMERA_VIEWS = ['GOAL', 'OVERVIEW', 'TOP', 'BALL', 'LOW'] as const;
 export type CameraView = (typeof CAMERA_VIEWS)[number];
 
-/** The ball's Bloch sphere, floating over the middle of the board. */
-export const MAIN_SPHERE = { position: [0, 3.1, 0] as Vec3, radius: 1.35 };
+/** The ball's Bloch sphere, high enough over the middle not to cover the far end zone. */
+export const MAIN_SPHERE = { position: [0, 4.3, 0] as Vec3, radius: 1.1 };
+
+/** Solo: the partner's sphere, level with the ball's. */
+export const PARTNER_SPHERE: Vec3 = [3.2, 4.5, 0];
+
+/**
+ * Team: each partner floats beside its own side's end zone (rules.md §4.2), across from the end
+ * zone's label and outside the ring, so it covers neither a dome nor a line.
+ */
+export function teamPartnerSpot(side: Side): Vec3 {
+  const [, , z] = point3(END_ZONE[side]);
+  return [-2.9, 0.85, z * 1.2];
+}
 
 /** Vertical field of view of the board camera, in degrees. */
 export const CAMERA_FOV = 36;

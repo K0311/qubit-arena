@@ -17,6 +17,7 @@ import {
 import { en } from '../../i18n/en';
 import { CARD_LABEL, KET } from '../../lib/format';
 import { fogCloudPalette, fogLook } from '../../lib/fog-owner';
+import { edgeLabelAt } from '../../lib/edge-label';
 import type { MovePreview } from '../../lib/preview';
 import { stateColors } from '../../theme/state-colors';
 import { colors } from '../../theme/tokens';
@@ -28,8 +29,10 @@ import {
   DOME_RADIUS,
   edgeSegment,
   MAIN_SPHERE,
+  PARTNER_SPHERE,
   point3,
   swirlLayers,
+  teamPartnerSpot,
   type CameraView,
   type Vec3,
 } from './layout';
@@ -182,6 +185,7 @@ export function Dome({
   frames,
   ballPos,
   labels = true,
+  flip = 1,
 }: {
   p: Position;
   index: number;
@@ -192,6 +196,8 @@ export function Dome({
   frames: Frames;
   ballPos: React.MutableRefObject<THREE.Vector3>;
   labels?: boolean;
+  /** -1 when the camera looks from Red's side, where the board's right is the screen's left. */
+  flip?: number;
 }) {
   const body = useRef<THREE.Group>(null);
   const eyes = useRef<THREE.Group>(null);
@@ -227,7 +233,8 @@ export function Dome({
     e.scale.y += (sy - e.scale.y) * Math.min(1, dt * 30);
   });
   const team = zone === 'BLUE' ? colors.teamBlueSoft : colors.teamRedSoft;
-  // Labels sit beside the dome, on the outside of the ring.
+  // Labels sit beside the dome, on the outside of the ring; the wide end zone labels also step
+  // back from the lines that meet there.
   return (
     <group position={[x, 0, z]}>
       <group ref={body}>
@@ -298,14 +305,22 @@ export function Dome({
       )}
       {labels && (
         <Html
-          position={[(x < -0.5 ? -1 : 1) * (zone ? 2.1 : 1.6), 0.45, 0]}
+          position={[
+            (x < -0.5 ? -1 : 1) * (zone ? 1.35 : 1.6),
+            0.45,
+            zone ? Math.sign(z) * 0.9 : 0,
+          ]}
           center
           zIndexRange={LABEL_Z}
         >
           <div
             className={`b3d-ket${here ? ' has-ball' : ''}${target ? ' is-target' : ''}`}
             data-testid={`board-node-${p}`}
-            style={{ ['--c' as string]: color }}
+            style={{
+              ['--c' as string]: color,
+              // Hang the wide label by its inner edge, so it clears the dome on a small board too.
+              transform: zone ? `translateX(${flip * 50}%)` : undefined,
+            }}
           >
             {KET[p]}
             {zone && <small style={{ color: team }}>{en.game.endzoneLabel(zone)}</small>}
@@ -346,9 +361,9 @@ export function Edge({
   const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   const ca = new THREE.Color(lit ? GOLD : stateColors[a]);
   const cb = new THREE.Color(lit ? GOLD : stateColors[b]);
-  const mid = Math.hypot((p0[0] + p1[0]) / 2, (p0[2] + p1[2]) / 2) < 0.5;
-  const t = mid ? 0.3 : 0.5;
-  const label: Vec3 = [p0[0] + (p1[0] - p0[0]) * t, 0.35, p0[2] + (p1[2] - p0[2]) * t];
+  const t = edgeLabelAt({ a, b, directed });
+  const [pa, pb] = [point3(a), point3(b)];
+  const label: Vec3 = [pa[0] + (pb[0] - pa[0]) * t, 0.2, pa[2] + (pb[2] - pa[2]) * t];
   return (
     <group>
       <Line
@@ -789,16 +804,6 @@ export function BlochSphere({
 }
 
 const PARTNER_RADIUS = 0.5;
-const PARTNER_SPHERE: Vec3 = [2.6, 3.6, 0];
-
-/**
- * Team: each partner floats beside its own side's end zone (rules.md §4.2), across from the end
- * zone's label and in the gap before the next dome.
- */
-function teamPartnerSpot(side: Side): Vec3 {
-  const [, , z] = point3(END_ZONE[side]);
-  return [-2.15, 1.3, z * 1.1];
-}
 
 /** Glowing link from the ball's sphere to a partner sphere while they are entangled. */
 function Link({
@@ -842,11 +847,13 @@ function Spheres({
   frames,
   motion,
   team,
+  kets,
   onSphereClick,
 }: {
   frames: Frames;
   motion: boolean;
   team: boolean;
+  kets: boolean;
   onSphereClick?: () => void;
 }) {
   const base = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius;
@@ -856,7 +863,7 @@ function Spheres({
         position={MAIN_SPHERE.position}
         radius={MAIN_SPHERE.radius}
         accent="#598CFF"
-        kets
+        kets={kets}
         pick={() => frames().bloch}
         motion={motion}
         {...(onSphereClick ? { onClick: onSphereClick } : {})}
@@ -1016,6 +1023,7 @@ export default function Board3D({
             motion={motion}
             frames={frames}
             ballPos={ballPos}
+            flip={flip}
           />
         ))}
         {preview && preview.targets.length > 0 && (
@@ -1034,6 +1042,8 @@ export default function Board3D({
             frames={frames}
             motion={motion}
             team={qubits.length === 8}
+            // From higher up the sphere is in front of the board: its labels would cover the board's.
+            kets={camera === 'GOAL' || camera === 'LOW'}
             {...(onSphereClick ? { onSphereClick } : {})}
           />
         )}

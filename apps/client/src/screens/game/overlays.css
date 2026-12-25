@@ -415,6 +415,51 @@
 .result__red {
   color: var(--red-soft);
 }
+.result__final {
+  text-align: right;
+}
+.result__small {
+  font: 400 13px var(--font-mono);
+  color: var(--soft);
+}
+.result__final .result__score {
+  justify-content: flex-end;
+  margin: 6px 0;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  /* Behind the window, over the board. */
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -24px;
+  width: 9px;
+  height: 16px;
+  border-radius: 2px;
+  animation: confetti-fall 3s cubic-bezier(0.3, 0.4, 0.7, 1) both;
+}
+.confetti i:nth-child(3n) {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(calc(100vh + 48px)) rotate(900deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+:root[data-motion='reduce'] .confetti {
+  display: none;
+}
 .result__reasons {
   display: flex;
   flex-wrap: wrap;

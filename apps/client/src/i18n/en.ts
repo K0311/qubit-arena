@@ -493,7 +493,8 @@ export const en = {
     pairNote: 'Entangled: only the two-qubit state |partner football⟩ is defined.',
     teamPairNote:
       'Entangled: only the three-qubit state |Blue partner, Red partner, football⟩ is defined.',
-    probabilities: 'Probabilities (measure the ball)',
+    probabilities: 'If you measure the ball',
+    math: 'Show the maths',
     bloch: 'Bloch vector (x, y, z)',
     globalPhase: 'Global phase',
     phaseNote: 'global phase does not move the ball',
@@ -542,6 +543,8 @@ export const en = {
     whyTarget: 'First side to the target score wins.',
     whyMore: 'The side with more points wins.',
     whyChallenge: 'Tied on points, so the Quantum Challenge decided it.',
+    challengeScore: 'Quantum Challenge',
+    points: (b: number, r: number) => `Points ${b} : ${r}`,
     whyDraw: 'Tied on points and in the Quantum Challenge.',
     player: 'Player',
     touchdowns: 'Touchdowns',
