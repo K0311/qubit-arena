@@ -51,6 +51,16 @@ Measured in the browser at 1280 × 720 and 1920 × 1080, with Reduce motion on "
 * The in-room bar offered **Back to game** during the post-test and the survey.
 * A new step of the study opened scrolled down when the step before it was long.
 
+## Fixed after the review
+
+* 3D board: the ball's sphere covered the far end zone, and gate labels lay on top of each other. Measured at 1440 × 900,
+  no two labels overlap in Goal view, for Blue and Red, Solo and Team. On a low board (Tutorial) the labels are smaller and
+  the dimmed ones are hidden.
+* Team: the partner spheres covered a label and a line; they now float outside the ring beside their end zones.
+* 2D board: "Y Z" and "√X" overlapped, and the dimmed labels were too faint.
+* Quantum state panel: the formula, the Bloch vector and the global phase are folded under **Show the maths**.
+* Result: after a Quantum Challenge the big score is the Challenge score, not 0 : 0. The winning side sees confetti.
+
 ## Left for the team
 
 * Play three whole games with the new UI (Solo, Team, Study) before 16 Feb.

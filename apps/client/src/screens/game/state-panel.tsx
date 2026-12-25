@@ -136,16 +136,6 @@ export function StatePanel({
       </div>
 
       <div className="game-state__row">
-        <span className="caption">{t.state}</span>
-        <span className="ket game-state__psi" data-testid="state-psi">
-          {d.single
-            ? `|ψ⟩ = ${formatAmplitude(d.single.alpha)}|0⟩ + ${formatAmplitude(d.single.beta)}|1⟩`
-            : `|ψ⟩ = ${d.pair}`}
-        </span>
-        {fog && <span className="caption">{partners ? t.teamPairNote : t.pairNote}</span>}
-      </div>
-
-      <div className="game-state__row">
         <span className="caption">{t.probabilities}</span>
         {(
           [
@@ -163,19 +153,6 @@ export function StatePanel({
         ))}
       </div>
 
-      <div className="game-state__row game-state__row--inline">
-        <span className="caption">{t.bloch}</span>
-        <span className="ket">{formatVector(d.bloch)}</span>
-      </div>
-
-      {d.globalPhase && (
-        <div className="game-state__row game-state__row--inline">
-          <span className="caption">{t.globalPhase}</span>
-          <span className="ket">{d.globalPhase}</span>
-          <span className="caption game-state__note">{t.phaseNote}</span>
-        </div>
-      )}
-
       <p
         className={`game-state__fog${fog ? ' is-fog' : ''}`}
         data-testid="state-fog-indicator"
@@ -184,6 +161,33 @@ export function StatePanel({
         {fog ? en.game.entangled : en.game.notEntangled}
       </p>
       <p className="game-state__hint">{fog ? t.hintFog : t.hint}</p>
+      {/* The numbers are one click away: a new player needs the sphere and the chances first. */}
+      <details className="game-state__math" data-testid="state-math">
+        {/* Enter opens this; it must not also play the picked card (game-screen.tsx keys). */}
+        <summary onKeyDown={(e) => e.key === 'Enter' && e.stopPropagation()}>{t.math}</summary>
+        <div className="game-state__row">
+          <span className="caption">{t.state}</span>
+          <span className="ket game-state__psi" data-testid="state-psi">
+            {d.single
+              ? `|ψ⟩ = ${formatAmplitude(d.single.alpha)}|0⟩ + ${formatAmplitude(d.single.beta)}|1⟩`
+              : `|ψ⟩ = ${d.pair}`}
+          </span>
+          {fog && <span className="caption">{partners ? t.teamPairNote : t.pairNote}</span>}
+        </div>
+
+        <div className="game-state__row game-state__row--inline">
+          <span className="caption">{t.bloch}</span>
+          <span className="ket">{formatVector(d.bloch)}</span>
+        </div>
+
+        {d.globalPhase && (
+          <div className="game-state__row game-state__row--inline">
+            <span className="caption">{t.globalPhase}</span>
+            <span className="ket">{d.globalPhase}</span>
+            <span className="caption game-state__note">{t.phaseNote}</span>
+          </div>
+        )}
+      </details>
     </section>
   );
 }

@@ -160,10 +160,15 @@ export async function answerChallengeToEnd(pages: Page[]) {
     let answered = false;
     for (const [i, p] of pages.entries()) {
       const option = p.getByTestId(`challenge-option-${choiceOf(i)}`);
-      if ((await option.count()) > 0 && (await option.isEnabled())) {
-        await option.click();
-        answered = true;
-      }
+      if ((await option.count()) === 0) continue;
+      // The question can close between two calls; without a time limit, each would then wait for
+      // the button until the whole test times out.
+      const open = await option.isEnabled({ timeout: 1000 }).catch(() => false);
+      if (!open) continue;
+      answered = await option.click({ timeout: 2000 }).then(
+        () => true,
+        () => answered,
+      );
     }
     await pages[0]!.waitForTimeout(answered ? 600 : 400);
   }

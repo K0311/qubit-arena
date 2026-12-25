@@ -12,6 +12,7 @@ import {
 } from '@qa/engine';
 import { en } from '../../i18n/en';
 import { CARD_LABEL, KET } from '../../lib/format';
+import { edgeLabelAt } from '../../lib/edge-label';
 import { fogLook } from '../../lib/fog-owner';
 import type { MovePreview } from '../../lib/preview';
 import type { Frame, Spot } from '../../lib/anim/timeline';
@@ -195,11 +196,9 @@ export function Board2D({
           const gap = DOME + 3;
           const lit = preview?.edge ? matches(e, preview.edge) : false;
           const canPlay = playable.some((m) => matches(e, m));
-          // Lines through the centre cross each other there, so their label sits near one end.
-          const through = Math.hypot((a.x + b.x) / 2, (a.y + b.y) / 2) < 5;
-          const t = through ? 0.3 : 0.5;
-          const lx = a.x + dx * t - uy * 6;
-          const ly = a.y + dy * t + ux * 6;
+          const t = edgeLabelAt(e);
+          const lx = a.x + dx * t;
+          const ly = a.y + dy * t;
           return (
             <g
               key={i}

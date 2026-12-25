@@ -253,13 +253,14 @@ The board follows **visual-design.md §2–§3 and §5**, not the reference imag
 
 Top to bottom:
 
-1. Title "QUANTUM STATE" (cyan).
+1. Band "Quantum state" with a × to close it.
 2. Two small Bloch spheres side by side: **Football** and **Partner**, each with its current ket (or **"fog"** in purple). **Team:** three smaller spheres: **Football**, **Blue partner**, **Red partner**.
-3. **State**: `|ψ⟩ = α|0⟩ + β|1⟩` with the values when not entangled; in the fog the **4 two-qubit amplitudes** (rules.md §4.4), e.g. `(|00⟩ + |11⟩) / √2`. **Team:** the 8 amplitudes in the basis \|b r f⟩, e.g. `(|000⟩ + |010⟩ + |101⟩ + |111⟩) / 2` for Blue's fog.
-4. **Probabilities** `P(|0⟩)` and `P(|1⟩)` as bars with percentages. On this board they are always 100 / 0 or 50 / 50.
-5. Bloch vector `(x, y, z)` of the football.
-6. **Global phase** with the note "global phase does not move the ball" (rules.md §2.3).
-7. **Fog indicator**: green "● Not entangled" or purple "● Entangled · position hidden in fog".
+3. **If you measure the ball**: `P(|0⟩)` and `P(|1⟩)` as bars with percentages. On this board they are always 100 / 0 or 50 / 50.
+4. **Fog indicator**: green "● Not entangled" or purple "● Entangled · position hidden in fog", and one line of advice.
+5. **Show the maths** (`state-math`), closed at first so a new player sees the spheres and the chances before the numbers. Open, it adds:
+   * **State**: `|ψ⟩ = α|0⟩ + β|1⟩` with the values when not entangled; in the fog the **4 two-qubit amplitudes** (rules.md §4.4), e.g. `(|00⟩ + |11⟩) / √2`. **Team:** the 8 amplitudes in the basis \|b r f⟩, e.g. `(|000⟩ + |010⟩ + |101⟩ + |111⟩) / 2` for Blue's fog.
+   * Bloch vector `(x, y, z)` of the football.
+   * **Global phase** with the note "global phase does not move the ball" (rules.md §2.3).
 
 ### 7.5 Action log
 
@@ -335,7 +336,8 @@ Adapted from `ref-04-quantum-challenge.png`.
 Adapted from the right half of `ref-06`.
 
 * An 880 px window. Band: "Result", the mode and how long was played on the match clock.
-* Small "Victory" / "Defeat" / "Draw" (from your side's view), then **"Blue team wins"** (or Red / "Nobody wins") in the title font, and the final score `7 : 5` at the right in the team colours.
+* Small "Victory" / "Defeat" / "Draw" (from your side's view), then **"Blue team wins"** (or Red / "Nobody wins") in the title font, in the winner's colour, and the final score `7 : 5` at the right in the team colours (`result-score`). After a Quantum Challenge the big number is the Challenge score, labelled, with "Points 0 : 0" small under it.
+* The winning side sees a short burst of confetti in the six state colours; nothing with reduced motion.
 * **Reason** pill: "Reached the target score (7)", "Time's up", "All cards played", or "Quantum Challenge 3 : 2" (rules.md §8: the result screen must show the reason). A muted line under the pill says why that decides the winner, e.g. "Tied on points, so the Quantum Challenge decided it.", so a 0 : 0 win does not look like a bug.
 * Player stats table: seat and name in the team colour, touchdowns, cards played, Measure, CNOT. Match summary: turns, entanglements, failed punts, longest time in fog.
 * **What this game showed** (`result-insights`): up to 3 cards, most important first, each a quantum idea this game actually showed, with its count from the event log: entanglement (CNOT into the fog), one measurement collapsing both qubits, CNOT undoing itself, measurement picking 0 or 1 (with the results), superposition from H, failed punt, a hidden phase (Z or S on |0⟩/|1⟩). A player sees their own team's cards (the fog counts for everyone); a spectator sees the whole game. With nothing to show, a tip to try CNOT.
@@ -399,7 +401,7 @@ The board animations are in **visual-design §4** (hop along the edge, Bloch vec
 
 ## 14. Test ids (for Playwright)
 
-Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `room-row-{code}-watch`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `team-chat-input`, `team-chat-toggle`, `team-chat-unread`, `challenge-option-{0..5}`, `result-winner`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`, study (§18): `study-code`, `study-code-submit`, `study-consent-agree`, `study-experience-{NONE|HEARD|STUDIED}`, `study-start`, `study-question`, `study-progress`, `study-choice-{0..5}`, `study-next`, `study-tutorial-lesson-{1..5}`, `study-tutorial-done`, `study-game-{SOLO|TEAM}`, `study-likert-{item}-{1..5}`, `study-open-{confusing|helped|comments}`, `study-survey-submit`, `study-score-pre`, `study-score-post`, `study-review`, `study-bar`, `study-continue`.
+Use `data-testid` on: `menu-play`, `mode-solo`, `mode-team`, `mode-bot-solo`, `mode-bot-team`, `mode-bot-level-{EASY|NORMAL}`, `setting-bot-level-{EASY|NORMAL}`, `seat-{seat}` (with `data-ready` on a filled seat), `seat-{seat}-take`, `seat-{seat}-add-bot`, `seat-{seat}-remove-bot`, `player-chip-{seat}`, `room-code`, `room-copy-code`, `room-ready`, `room-ready-count`, `room-status`, `room-turn-order`, `room-leave`, `game-fullscreen`, `lobby-quick-solo`, `lobby-quick-team`, `lobby-room-name`, `lobby-create`, `lobby-code`, `lobby-room-count`, `room-list`, `room-row-{code}`, `room-row-{code}-join`, `room-row-{code}-watch`, `lobby-empty`, `room-start`, `turn-active`, `clock-game`, `clock-turn`, `score-blue`, `score-red`, `board-node-{ZERO|PLUS|MINUS_I|ONE|MINUS|PLUS_I}`, `ball` (with `data-position`; absent in the fog), `fog` (Team: with `data-owner`), `team-fog-tip`, `preview-target`, `hand-card-{0..3}` (with `data-gate`), `play-card`, `opponent-count-{seat}`, `state-fog-indicator`, `action-log`, `team-chat`, `team-chat-input`, `team-chat-toggle`, `team-chat-unread`, `challenge-option-{0..5}`, `state-math`, `result-winner`, `result-score`, `result-reason`, `result-rating`, `menu-sign-in`, `menu-leaderboard`, `player-badge`, `account-tab-{signIn|register}`, `account-name`, `account-password`, `account-submit`, `account-error`, `account-signout`, `account-rating-{SOLO|TEAM}`, `account-match-{id}`, `leaderboard-mode-{SOLO|TEAM}`, `leaderboard-row-{rank}`, `leaderboard-empty`, `settings-account`, `settings-sign-in`, study (§18): `study-code`, `study-code-submit`, `study-consent-agree`, `study-experience-{NONE|HEARD|STUDIED}`, `study-start`, `study-question`, `study-progress`, `study-choice-{0..5}`, `study-next`, `study-tutorial-lesson-{1..5}`, `study-tutorial-done`, `study-game-{SOLO|TEAM}`, `study-likert-{item}-{1..5}`, `study-open-{confusing|helped|comments}`, `study-survey-submit`, `study-score-pre`, `study-score-post`, `study-review`, `study-bar`, `study-continue`.
 
 ## 15. Differences from the reference images
 

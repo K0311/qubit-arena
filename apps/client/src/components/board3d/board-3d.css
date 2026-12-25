@@ -1,5 +1,7 @@
 /* 3D board (visual-design §1–§3). The canvas fills the board area; labels are HTML. */
 .board3d {
+  /* The labels below ask how tall the board is. */
+  container: board3d / size;
   /* The labels have z-indexes of their own; this keeps them under the cards over the board. */
   isolation: isolate;
   position: relative;
@@ -139,4 +141,26 @@
   pointer-events: none;
   z-index: 2;
   overflow: hidden;
+}
+
+/* A low board (a 720p window): smaller labels. */
+@container board3d (max-height: 460px) {
+  .b3d-ket {
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+  .b3d-ket small {
+    font-size: 10px;
+  }
+  .b3d-gate {
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+/* Lower still (the Tutorial, under the coach window): name only the lines that can be played now,
+   or the labels would cover each other. */
+@container board3d (max-height: 380px) {
+  .b3d-gate.is-dim {
+    display: none;
+  }
 }
