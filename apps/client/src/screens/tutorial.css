@@ -12,6 +12,13 @@
   left: var(--edge-l);
   right: var(--edge-r);
   top: 56px;
+  /* Over the board, whose box reaches up here; only its buttons catch clicks, or this row would
+     cover the coach window in turn. */
+  z-index: 8;
+  pointer-events: none;
+}
+.tutorial-head button {
+  pointer-events: auto;
 }
 .is-short .tutorial-head {
   top: 14px;

@@ -36,3 +36,14 @@ test('T-E-06 Tutorial: lesson 1 can be completed', async ({ newPlayer }) => {
   await expect(page).toHaveURL(/\/tutorial\/2$/);
   await expect(page.getByTestId('tutorial-start')).toBeVisible();
 });
+
+// The board once lay over the buttons at the top right, so nobody could leave a lesson.
+test('T-E-06 Tutorial: a learner can leave before the lesson is done', async ({ newPlayer }) => {
+  const page = await newPlayer();
+  await page.goto('/tutorial/1');
+  await page.getByTestId('tutorial-start').click();
+  await page.getByRole('button', { name: 'Leave', exact: true }).click({ timeout: 5000 });
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Leave', exact: true }).click();
+  await expect(page.getByTestId('menu-play')).toBeVisible();
+});
