@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, Line } from '@react-three/drei';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   BLOCH_VECTORS,
@@ -22,13 +22,16 @@ import type { MovePreview } from '../../lib/preview';
 import { stateColors } from '../../theme/state-colors';
 import { colors } from '../../theme/tokens';
 import type { EdgeRef } from '../board/board-2d';
+import { Glow } from './glow';
 import {
   BOARD_RADIUS,
   CAMERA_FOV,
   cameraPose,
   DOME_RADIUS,
   edgeSegment,
+  FLOOR_Y,
   MAIN_SPHERE,
+  PARTNER_RADIUS,
   PARTNER_SPHERE,
   point3,
   swirlLayers,
@@ -36,6 +39,7 @@ import {
   type CameraView,
   type Vec3,
 } from './layout';
+import { GRID, light, RIM } from './light';
 import type { AnimationPlayer } from '../../lib/anim/player';
 import { restFrame } from '../../lib/anim/player';
 import type { Frame, Spot } from '../../lib/anim/timeline';
@@ -68,6 +72,9 @@ export type Board3DProps = {
 const EDGES = boardEdges();
 const TOKEN_Y = DOME_RADIUS + 0.32;
 const GOLD = colors.accentGold;
+const UP = new THREE.Vector3(0, 1, 0);
+/** Light of the gate lines. On your turn the ones you can play stand out and the rest step back. */
+const LINE = { rest: 0.55, playable: 1.1, dim: 0.16 };
 /** Keep board labels under the game's own overlays (Challenge, Result, hover cards). */
 const LABEL_Z: [number, number] = [9, 0];
 
@@ -172,8 +179,49 @@ export function Swirl({ brightness, motion }: { brightness: number; motion: bool
 
 // ---- domes ----------------------------------------------------------------------------------
 
-const DOME_GEO = new THREE.SphereGeometry(DOME_RADIUS, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2);
-const EYE_GEO = new THREE.SphereGeometry(0.1, 16, 12);
+const DOME_GEO = new THREE.SphereGeometry(DOME_RADIUS, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+const DOME_FLOOR_GEO = new THREE.CircleGeometry(DOME_RADIUS, 48);
+const EYE_GEO = new THREE.SphereGeometry(1, 16, 8);
+/** Tall, thin eyes that lean outward. */
+const EYE = { x: 0.17, y: 0.04, z: 0.74, size: [0.055, 0.13, 0.03] as Vec3, lean: 0.3 };
+const BLINK = { every: 4.6, lasts: 0.12, offset: 0.83 };
+/** How far the eyes turn from the camera toward the ball, in radians. */
+const LOOK_MAX = 0.45;
+
+/** A glowing tube bent into a ring that lies flat on the board. */
+function Ring({
+  radius,
+  tube,
+  color,
+  strength,
+  y = 0,
+}: {
+  radius: number;
+  tube: number;
+  color: string;
+  strength: number;
+  y?: number;
+}) {
+  return (
+    <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, y, 0]}>
+      <torusGeometry args={[radius, tube, 8, 64]} />
+      <meshBasicMaterial color={light(color, strength)} />
+    </mesh>
+  );
+}
+
+/** Gold ring around the dome a move leads to; it breathes so it is found at once. */
+function TargetRing({ motion }: { motion: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    ref.current?.scale.setScalar(motion ? 1 + 0.04 * Math.sin(clock.elapsedTime * 4) : 1);
+  });
+  return (
+    <group ref={ref}>
+      <Ring radius={DOME_RADIUS + 0.32} tube={0.055} color={GOLD} strength={2.2} y={-0.03} />
+    </group>
+  );
+}
 
 export function Dome({
   p,
@@ -186,6 +234,7 @@ export function Dome({
   ballPos,
   labels = true,
   flip = 1,
+  shine = 0.7,
 }: {
   p: Position;
   index: number;
@@ -198,10 +247,12 @@ export function Dome({
   labels?: boolean;
   /** -1 when the camera looks from Red's side, where the board's right is the screen's left. */
   flip?: number;
+  /** How strongly the dome lights up by itself. */
+  shine?: number;
 }) {
   const body = useRef<THREE.Group>(null);
   const eyes = useRef<THREE.Group>(null);
-  const blinkAt = useRef(2 + index * 0.7);
+  const look = useRef({ x: 0, y: 0 });
   const [x, , z] = point3(p);
   const zone = zoneOf(p);
   const color = stateColors[p];
@@ -210,27 +261,36 @@ export function Dome({
     const f = frames();
     const b = body.current;
     if (b) {
-      b.position.y = motion ? 0.08 * Math.sin(t * 1.4 + index * 1.1) : 0;
+      const phase = t * 1.5 + index * 1.1;
+      b.position.y = motion ? 0.06 * Math.sin(phase) : 0;
+      const breath = motion ? 0.02 * Math.sin(phase + 1.4) : 0;
       // Bouncy squash when the ball lands on this head (visual-design §3).
       const sq =
         f.landing === p && motion ? Math.sin(f.squash * Math.PI) * Math.exp(-f.squash * 2) : 0;
-      b.scale.set(1 + 0.18 * sq, 1 - 0.28 * sq, 1 + 0.18 * sq);
+      const wide = 1 + breath + 0.18 * sq;
+      b.scale.set(wide, 1 - breath - 0.28 * sq, wide);
     }
     const e = eyes.current;
     if (!e) return;
-    // Everyone watches the ball while it flies; otherwise the eyes face the camera, and in the
+    // The eyes face the camera. Everyone turns a little toward the ball while it flies, and in the
     // fog they look around, confused.
-    const flying = f.lift > 0.05 && f.visible;
-    const look = flying ? ballPos.current : state.camera.position;
-    e.lookAt(look.x, e.getWorldPosition(new THREE.Vector3()).y, look.z);
-    if (confused && motion) e.rotation.y += Math.sin(t * 2.5 + index) * 0.5;
-    let sy = 1;
-    if (motion && t > blinkAt.current) {
-      const k = t - blinkAt.current;
-      sy = k < 0.12 ? 0.1 : 1;
-      if (k > 0.12) blinkAt.current = t + 2 + ((index * 1.7 + t) % 3);
+    let [turn, nod] = [0, 0];
+    if (f.lift > 0.05 && f.visible) {
+      const to = e.getWorldPosition(new THREE.Vector3()).sub(ballPos.current).negate();
+      to.applyQuaternion(state.camera.quaternion.clone().invert()).normalize();
+      turn = to.x * LOOK_MAX;
+      nod = -to.y * LOOK_MAX;
+    } else if (confused && motion) {
+      turn = Math.sin(t * 2.5 + index) * LOOK_MAX * 0.5;
     }
-    e.scale.y += (sy - e.scale.y) * Math.min(1, dt * 30);
+    const k = 1 - Math.exp(-dt * 12);
+    look.current.x += (nod - look.current.x) * k;
+    look.current.y += (turn - look.current.y) * k;
+    e.quaternion
+      .setFromEuler(new THREE.Euler(look.current.x, look.current.y, 0))
+      .premultiply(state.camera.quaternion);
+    const shut = motion && (t + index * BLINK.offset) % BLINK.every < BLINK.lasts;
+    for (const eye of e.children) eye.scale.y = EYE.size[1] * (shut ? 0.12 : 1);
   });
   const team = zone === 'BLUE' ? colors.teamBlueSoft : colors.teamRedSoft;
   // Labels sit beside the dome, on the outside of the ring; the wide end zone labels also step
@@ -238,71 +298,36 @@ export function Dome({
   return (
     <group position={[x, 0, z]}>
       <group ref={body}>
-        <mesh geometry={DOME_GEO}>
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={here || target ? 0.95 : 0.55}
-            roughness={0.35}
-            metalness={0.1}
-          />
-        </mesh>
-        <group ref={eyes} position={[0, DOME_RADIUS * 0.55, 0]}>
-          {here ? (
-            <>
-              <mesh
-                position={[-0.2, 0, DOME_RADIUS * 0.72]}
-                rotation={[0, 0, 0.6]}
-                scale={[1.6, 0.35, 0.4]}
-                geometry={EYE_GEO}
-              >
-                <meshBasicMaterial color="#fff" />
-              </mesh>
-              <mesh
-                position={[0.2, 0, DOME_RADIUS * 0.72]}
-                rotation={[0, 0, -0.6]}
-                scale={[1.6, 0.35, 0.4]}
-                geometry={EYE_GEO}
-              >
-                <meshBasicMaterial color="#fff" />
-              </mesh>
-            </>
-          ) : (
-            <>
-              <mesh
-                position={[-0.2, 0, DOME_RADIUS * 0.72]}
-                scale={[0.75, 1.15, 0.5]}
-                geometry={EYE_GEO}
-              >
-                <meshBasicMaterial color="#fff" />
-              </mesh>
-              <mesh
-                position={[0.2, 0, DOME_RADIUS * 0.72]}
-                scale={[0.75, 1.15, 0.5]}
-                geometry={EYE_GEO}
-              >
-                <meshBasicMaterial color="#fff" />
-              </mesh>
-            </>
-          )}
+        {[DOME_GEO, DOME_FLOOR_GEO].map((geometry, i) => (
+          <mesh key={i} geometry={geometry} rotation={[i * (Math.PI / 2), 0, 0]}>
+            <meshStandardMaterial
+              color={light(color)}
+              emissive={light(color)}
+              emissiveIntensity={shine}
+              roughness={0.35}
+              metalness={0}
+            />
+          </mesh>
+        ))}
+        <group ref={eyes} position={[0, 0.28, 0]}>
+          {[-1, 1].map((side) => (
+            <mesh
+              key={side}
+              position={[EYE.x * side, EYE.y, EYE.z]}
+              rotation={[0, 0, -EYE.lean * side]}
+              scale={EYE.size}
+              geometry={EYE_GEO}
+            >
+              <meshBasicMaterial color={light('#FFFFFF', 1.6)} />
+            </mesh>
+          ))}
         </group>
       </group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-        <ringGeometry args={[DOME_RADIUS + 0.12, DOME_RADIUS + 0.2, 64]} />
-        <meshBasicMaterial color={here ? GOLD : color} transparent opacity={here ? 1 : 0.75} />
-      </mesh>
+      <Ring radius={DOME_RADIUS + 0.2} tube={0.03} color={color} strength={1} y={0.01} />
       {zone && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
-          <ringGeometry args={[DOME_RADIUS + 0.38, DOME_RADIUS + 0.48, 64]} />
-          <meshBasicMaterial color={team} />
-        </mesh>
+        <Ring radius={DOME_RADIUS + 0.45} tube={0.05} color={team} strength={1.1} y={-0.02} />
       )}
-      {target && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <ringGeometry args={[DOME_RADIUS + 0.6, DOME_RADIUS + 0.7, 64]} />
-          <meshBasicMaterial color={GOLD} transparent opacity={0.9} />
-        </mesh>
-      )}
+      {target && <TargetRing motion={motion} />}
       {labels && (
         <Html
           position={[
@@ -333,6 +358,23 @@ export function Dome({
 
 // ---- edges ----------------------------------------------------------------------------------
 
+/** A tube of length and radius 1 that blends from one state's colour to the other's. */
+function tubeGeometry(from: string, to: string) {
+  const g = new THREE.CylinderGeometry(1, 1, 1, 10, 12, true);
+  const y = g.getAttribute('position');
+  const [a, b] = [light(from), light(to)];
+  const rgb: number[] = [];
+  for (let i = 0; i < y.count; i++)
+    rgb.push(
+      ...a
+        .clone()
+        .lerp(b, y.getY(i) + 0.5)
+        .toArray(),
+    );
+  g.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
+  return g;
+}
+
 export function Edge({
   a,
   b,
@@ -341,6 +383,7 @@ export function Edge({
   lit,
   playable,
   dim,
+  brightness,
   showLabel,
 }: {
   a: Position;
@@ -351,38 +394,42 @@ export function Edge({
   playable: boolean;
   /** Another line is playable or previewed, so this one steps back. */
   dim: boolean;
+  /** Light of the tube when it is not the previewed one. */
+  brightness: number;
   showLabel: boolean;
 }) {
   const { from, to } = edgeSegment(a, b);
-  const y = 0.08;
-  const p0: Vec3 = [from[0], y, from[2]];
-  const p1: Vec3 = [to[0], y, to[2]];
-  const dir = new THREE.Vector3(p1[0] - p0[0], 0, p1[2] - p0[2]).normalize();
-  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-  const ca = new THREE.Color(lit ? GOLD : stateColors[a]);
-  const cb = new THREE.Color(lit ? GOLD : stateColors[b]);
+  const y = lit ? 0.09 : 0.05;
+  const p0 = new THREE.Vector3(from[0], y, from[2]);
+  const p1 = new THREE.Vector3(to[0], y, to[2]);
+  const dir = p1.clone().sub(p0).normalize();
+  const quat = new THREE.Quaternion().setFromUnitVectors(UP, dir);
+  const geometry = useMemo(() => tubeGeometry(stateColors[a], stateColors[b]), [a, b]);
+  const cone = lit ? { radius: 0.24, height: 0.56 } : { radius: 0.17, height: 0.42 };
+  const thick = lit ? 0.075 : 0.04;
   const t = edgeLabelAt({ a, b, directed });
   const [pa, pb] = [point3(a), point3(b)];
   const label: Vec3 = [pa[0] + (pb[0] - pa[0]) * t, 0.2, pa[2] + (pb[2] - pa[2]) * t];
   return (
     <group>
-      <Line
-        points={[p0, p1]}
-        vertexColors={[
-          [ca.r, ca.g, ca.b],
-          [cb.r, cb.g, cb.b],
-        ]}
-        lineWidth={lit ? 6.5 : playable ? 4.5 : dim ? 2 : 3}
-        transparent
-        opacity={lit ? 1 : playable ? 0.9 : dim ? 0.22 : 0.55}
-      />
+      <mesh
+        position={p0.clone().add(p1).multiplyScalar(0.5)}
+        quaternion={quat}
+        scale={[thick, p0.distanceTo(p1), thick]}
+        geometry={geometry}
+      >
+        {/* The key builds a new material: vertex colours cannot be switched on a used one. */}
+        <meshBasicMaterial
+          key={lit ? 'gold' : 'states'}
+          vertexColors={!lit}
+          color={lit ? light(GOLD, 1.8) : light('#FFFFFF', brightness)}
+        />
+      </mesh>
       {directed && (
-        <mesh position={[p1[0] - dir.x * 0.2, y, p1[2] - dir.z * 0.2]} quaternion={quat}>
-          <coneGeometry args={lit ? [0.24, 0.56, 16] : [0.17, 0.42, 16]} />
+        <mesh position={p1.clone().addScaledVector(dir, -cone.height / 2)} quaternion={quat}>
+          <coneGeometry args={[cone.radius, cone.height, 16]} />
           <meshBasicMaterial
-            color={lit ? GOLD : stateColors[b]}
-            transparent
-            opacity={dim ? 0.25 : 1}
+            color={lit ? light(GOLD, 1.8) : light(stateColors[b], Math.min(1.6, brightness * 2))}
           />
         </mesh>
       )}
@@ -499,7 +546,7 @@ function Ball({
 }) {
   const group = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
-  const ring = useRef<THREE.Mesh>(null);
+  const ring = useRef<THREE.Group>(null);
   useFrame((state) => {
     const f = frames();
     const g = group.current;
@@ -519,7 +566,7 @@ function Ball({
     worldPos.current.copy(g.position);
     if (ring.current) {
       ring.current.visible = f.visible && f.lift < 0.05 && f.to !== 'CENTER';
-      ring.current.position.y = DOME_RADIUS + 0.02 - g.position.y;
+      ring.current.position.y = DOME_RADIUS + 0.06 - g.position.y;
     }
     const s = spin.current;
     if (!s) return;
@@ -536,10 +583,9 @@ function Ball({
         <group ref={spin}>
           <Token shape={shape} />
         </group>
-        <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.18, 0.34, 48]} />
-          <meshBasicMaterial color={GOLD} transparent opacity={0.65} />
-        </mesh>
+        <group ref={ring}>
+          <Ring radius={0.5} tube={0.025} color={GOLD} strength={1.6} />
+        </group>
       </group>
       {ball !== 'FOG' && (
         <Html
@@ -584,9 +630,9 @@ function Fog({
       const c = new THREE.Color(hex);
       return [c.r, c.g, c.b];
     }) ?? [
-      [0.94, 0.49, 0.71],
-      [0.71, 0.55, 1],
-      [0.93, 0.93, 0.96],
+      [0.93, 0.16, 0.55],
+      [0.62, 0.25, 0.96],
+      [0.9, 0.88, 1],
     ];
     for (let i = 0; i < n; i++) {
       // Two dice added up: thick on the ring, thin toward the middle and the outside.
@@ -646,8 +692,6 @@ function Fog({
 /** Bloch (x, y, z) → board space: +x at the board's |+⟩ (−z), z up, y completes the frame. */
 const blochToWorld = ([bx, by, bz]: BlochVector | readonly number[]): Vec3 => [-by!, bz!, -bx!];
 
-const UP = new THREE.Vector3(0, 1, 0);
-
 /** Latitude and longitude lines of a unit sphere, as line segments. */
 const SPHERE_GRID = (() => {
   const pts: number[] = [];
@@ -656,7 +700,7 @@ const SPHERE_GRID = (() => {
       pts.push(...at((i * Math.PI) / 32), ...at(((i + 1) * Math.PI) / 32));
     }
   };
-  for (const y of [-0.7, 0, 0.7]) {
+  for (const y of [-Math.SQRT1_2, 0, Math.SQRT1_2]) {
     const r = Math.sqrt(1 - y * y);
     circle((t) => [r * Math.cos(t), y, r * Math.sin(t)]);
   }
@@ -679,7 +723,8 @@ export function BlochSphere({
   label,
   pick,
   motion,
-  kets = false,
+  kets = [],
+  axes = false,
   onClick,
 }: {
   position: Vec3;
@@ -688,30 +733,26 @@ export function BlochSphere({
   label?: string;
   pick: () => readonly number[];
   motion: boolean;
-  /** Write the poles and |±i⟩ beside their dots. */
-  kets?: boolean;
+  /** States whose name is written beside their dot. */
+  kets?: readonly Position[];
+  /** Draw the x, y and z axes. */
+  axes?: boolean;
   onClick?: () => void;
 }) {
   const gl = useThree((s) => s.gl);
-  const shaft = useRef<THREE.Mesh>(null);
+  const arrow = useRef<THREE.Group>(null);
   const tip = useRef<THREE.Mesh>(null);
   const core = useRef<THREE.Mesh>(null);
-  const axes: Vec3[] = [
-    [radius * 1.15, 0, 0],
-    [0, radius * 1.15, 0],
-    [0, 0, radius * 1.15],
-  ];
   useFrame((state) => {
     const w = blochToWorld(pick());
     const v = new THREE.Vector3(...w).multiplyScalar(radius);
     const len = v.length();
     const show = len > radius * 0.04;
-    if (shaft.current) {
-      shaft.current.visible = show;
+    if (arrow.current) {
+      arrow.current.visible = show;
       if (show) {
-        shaft.current.quaternion.setFromUnitVectors(UP, v.clone().normalize());
-        shaft.current.scale.set(1, len, 1);
-        shaft.current.position.copy(v.clone().multiplyScalar(0.5));
+        arrow.current.quaternion.setFromUnitVectors(UP, v.clone().normalize());
+        arrow.current.scale.set(radius, len, radius);
       }
     }
     if (tip.current) {
@@ -736,64 +777,82 @@ export function BlochSphere({
             }
           : {})}
       >
-        <sphereGeometry args={[radius, 32, 16]} />
-        <meshStandardMaterial
-          color="#598CFF"
+        <sphereGeometry args={[radius, 40, 20]} />
+        <meshPhysicalMaterial
+          color={light(RIM)}
+          emissive={light(RIM)}
+          emissiveIntensity={0.14}
           transparent
           opacity={0.16}
-          roughness={0.1}
+          roughness={0.15}
           depthWrite={false}
+          side={THREE.DoubleSide}
         />
       </mesh>
       <lineSegments geometry={SPHERE_GRID} scale={radius}>
-        <lineBasicMaterial color={accent} transparent opacity={0.45} />
+        <lineBasicMaterial color={light(accent, 0.8)} transparent opacity={0.75} />
       </lineSegments>
-      {axes.map((a, i) => (
-        <Line
-          key={i}
-          points={[a.map((c) => -c) as Vec3, a]}
-          color="#cfd6ff"
-          lineWidth={1}
-          transparent
-          opacity={0.35}
-        />
-      ))}
-      {POSITIONS.map((p) => {
-        const w = blochToWorld(BLOCH_VECTORS[p]).map((c) => c * radius) as Vec3;
-        return (
-          <mesh key={p} position={w}>
-            <sphereGeometry args={[radius * 0.06, 12, 8]} />
-            <meshBasicMaterial color={stateColors[p]} />
+      {axes &&
+        (
+          [
+            [0, 0, 0],
+            [Math.PI / 2, 0, 0],
+            [0, 0, Math.PI / 2],
+          ] as Vec3[]
+        ).map((rotation, i) => (
+          <mesh key={i} rotation={rotation}>
+            <cylinderGeometry args={[0.012, 0.012, radius * 2.36, 6]} />
+            <meshBasicMaterial color={light('#F5F5FA', 1.2)} />
           </mesh>
-        );
-      })}
-      <mesh ref={shaft}>
-        <cylinderGeometry args={[radius * 0.025, radius * 0.025, 1, 10]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
+        ))}
+      {POSITIONS.map((p) => (
+        <mesh key={p} position={blochToWorld(BLOCH_VECTORS[p]).map((c) => c * radius) as Vec3}>
+          <sphereGeometry args={[radius * 0.052, 16, 8]} />
+          <meshBasicMaterial color={light(stateColors[p], 2.5)} />
+        </mesh>
+      ))}
+      {/* Drawn one unit long; the group is stretched to the length of the state vector. */}
+      <group ref={arrow}>
+        <mesh position={[0, 0.42, 0]}>
+          <cylinderGeometry args={[0.026, 0.026, 0.84, 16]} />
+          <meshBasicMaterial color={light('#FFFFFF', 2)} />
+        </mesh>
+        <mesh position={[0, 0.92, 0]}>
+          <coneGeometry args={[0.067, 0.16, 20]} />
+          <meshBasicMaterial color={light('#FFFFFF', 2)} />
+        </mesh>
+      </group>
       <mesh ref={tip}>
-        <sphereGeometry args={[radius * 0.09, 16, 12]} />
-        <meshBasicMaterial color={GOLD} />
+        <sphereGeometry args={[radius * 0.074, 16, 12]} />
+        <meshBasicMaterial color={light(GOLD, 3)} />
       </mesh>
       <mesh ref={core}>
-        <sphereGeometry args={[radius * 0.12, 16, 12]} />
-        <meshBasicMaterial color={colors.accentPurple} />
+        <sphereGeometry args={[radius * 0.12, 20, 12]} />
+        <meshBasicMaterial color={light('#BF8CFF', 2.4)} />
       </mesh>
-      {kets &&
-        (['ZERO', 'ONE', 'PLUS_I', 'MINUS_I'] as const).map((p) => {
-          const out = p === 'ZERO' || p === 'ONE' ? 1.2 : 1.24;
-          const at = blochToWorld(BLOCH_VECTORS[p]).map((c) => c * radius * out) as Vec3;
-          return (
-            <Html key={p} position={at} center zIndexRange={LABEL_Z}>
-              <div
-                className="b3d-sphere-ket"
-                style={{ '--c': stateColors[p] } as React.CSSProperties}
-              >
-                {KET[p]}
-              </div>
-            </Html>
-          );
-        })}
+      {kets.map((p) => {
+        const at = blochToWorld(BLOCH_VECTORS[p]).map((c) => c * radius * 1.24) as Vec3;
+        // Raised above its dot, or |±i⟩ would touch the label of the end zone behind the sphere.
+        if (!axes && at[1] === 0) at[1] = radius * 0.28;
+        // Beside its pole: under it, |1⟩ would sit on the face of the end zone's dome.
+        const beside = p === 'ONE';
+        if (beside) at[1] = -radius * 0.9;
+        return (
+          <Html key={p} position={at} center zIndexRange={LABEL_Z}>
+            <div
+              className="b3d-sphere-ket"
+              style={
+                {
+                  '--c': stateColors[p],
+                  transform: beside ? 'translateX(-90%)' : undefined,
+                } as React.CSSProperties
+              }
+            >
+              {KET[p]}
+            </div>
+          </Html>
+        );
+      })}
       {label && (
         <Html position={[0, -radius - 0.25, 0]} center zIndexRange={LABEL_Z}>
           <div className="b3d-sphere-label">{label}</div>
@@ -802,8 +861,6 @@ export function BlochSphere({
     </group>
   );
 }
-
-const PARTNER_RADIUS = 0.5;
 
 /** Glowing link from the ball's sphere to a partner sphere while they are entangled. */
 function Link({
@@ -834,7 +891,7 @@ function Link({
   return (
     <mesh ref={ref} position={mid} quaternion={quat}>
       <cylinderGeometry args={[0.035, 0.035, dir.length(), 10]} />
-      <meshBasicMaterial color={color} transparent opacity={0.8} />
+      <meshBasicMaterial color={light(color, 1.6)} transparent opacity={0.8} />
     </mesh>
   );
 }
@@ -843,27 +900,41 @@ function Link({
 const entangled = (frame: Frame, v: readonly number[]) =>
   frame.fog > 0.01 ? frame.link * Math.max(0, 1 - Math.hypot(...v)) : 0;
 
+/** |±⟩ lie on the line of sight, where their names would cover the sphere. */
+const SPHERE_KETS: readonly Position[] = ['ZERO', 'ONE', 'PLUS_I', 'MINUS_I'];
+
 function Spheres({
   frames,
   motion,
   team,
   kets,
+  flip,
   onSphereClick,
 }: {
   frames: Frames;
   motion: boolean;
   team: boolean;
   kets: boolean;
+  /** -1 when the camera looks from Red's side. */
+  flip: number;
   onSphereClick?: () => void;
 }) {
-  const base = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius;
+  // Solo: the partner joins the board only while it is linked with the ball, so nothing stands in
+  // front of the domes the rest of the time (its state is always in the Quantum state window).
+  const [linked, setLinked] = useState(false);
+  useFrame(() => {
+    const now = !team && frames().link > 0.01;
+    if (now !== linked) setLinked(now);
+  });
+  const viewer: Side = flip === 1 ? 'BLUE' : 'RED';
+  const partnerSpot = PARTNER_SPHERE.map((c, i) => (i === 1 ? c : c * flip)) as Vec3;
   return (
     <group>
       <BlochSphere
         position={MAIN_SPHERE.position}
         radius={MAIN_SPHERE.radius}
-        accent="#598CFF"
-        kets={kets}
+        accent={GRID}
+        kets={kets ? SPHERE_KETS : []}
         pick={() => frames().bloch}
         motion={motion}
         {...(onSphereClick ? { onClick: onSphereClick } : {})}
@@ -871,7 +942,7 @@ function Spheres({
       {team ? (
         <>
           <BlochSphere
-            position={teamPartnerSpot('BLUE')}
+            position={teamPartnerSpot('BLUE', viewer)}
             radius={PARTNER_RADIUS}
             accent={colors.teamBlueSoft}
             label={en.game.bluePartner}
@@ -879,7 +950,7 @@ function Spheres({
             motion={motion}
           />
           <BlochSphere
-            position={teamPartnerSpot('RED')}
+            position={teamPartnerSpot('RED', viewer)}
             radius={PARTNER_RADIUS}
             accent={colors.teamRedSoft}
             label={en.game.redPartner}
@@ -888,22 +959,22 @@ function Spheres({
           />
           {/* Only the partners that share the fog are linked (rules.md §4.4). */}
           <Link
-            to={teamPartnerSpot('BLUE')}
+            to={teamPartnerSpot('BLUE', viewer)}
             amount={() => entangled(frames(), frames().partner)}
             motion={motion}
             color={colors.teamBlueSoft}
           />
           <Link
-            to={teamPartnerSpot('RED')}
+            to={teamPartnerSpot('RED', viewer)}
             amount={() => entangled(frames(), frames().partner2)}
             motion={motion}
             color={colors.teamRedSoft}
           />
         </>
-      ) : (
+      ) : linked ? (
         <>
           <BlochSphere
-            position={PARTNER_SPHERE}
+            position={partnerSpot}
             radius={PARTNER_RADIUS}
             accent={colors.accentCyan}
             label={en.game.partner}
@@ -911,27 +982,38 @@ function Spheres({
             motion={motion}
           />
           {/* A glowing link joins the spheres while they are entangled (visual-design §3). */}
-          <Link to={PARTNER_SPHERE} amount={() => frames().link} motion={motion} />
+          <Link to={partnerSpot} amount={() => frames().link} motion={motion} />
         </>
-      )}
-      {/* Beam and double-ring pad link the sphere to the board (visual-design §3). */}
-      <Line
-        points={[
-          [0, 0.05, 0],
-          [0, base, 0],
-        ]}
-        color="#598CFF"
-        lineWidth={1.2}
-        transparent
-        opacity={0.5}
-      />
+      ) : null}
+      <Pad />
+    </group>
+  );
+}
+
+/** Beam and double-ring pad that link the sphere to the board (visual-design §3). */
+export function Pad() {
+  const height = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius - FLOOR_Y;
+  return (
+    <group position={[0, FLOOR_Y, 0]}>
+      <mesh position={[0, height / 2, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, height, 12]} />
+        <meshBasicMaterial color={light(RIM, 0.8)} />
+      </mesh>
       {[0.8, 1.25].map((r) => (
-        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <ringGeometry args={[r, r + 0.05, 64]} />
-          <meshBasicMaterial color="#9FB4FF" transparent opacity={0.8} />
-        </mesh>
+        <Ring key={r} radius={r} tube={0.03} color={RIM} strength={1.5} />
       ))}
     </group>
+  );
+}
+
+/** One cool fill, a white key light and a blue rim light, turned with the viewer's side. */
+export function Lights({ flip = 1 }: { flip?: number }) {
+  return (
+    <>
+      <ambientLight color="#8090C0" intensity={0.5} />
+      <directionalLight position={[-6 * flip, 12, 8 * flip]} intensity={1.6} />
+      <directionalLight position={[8 * flip, 4, -10 * flip]} intensity={0.9} color="#9FB4FF" />
+    </>
   );
 }
 
@@ -984,9 +1066,8 @@ export default function Board3D({
         }}
         aria-label="Board"
       >
-        <ambientLight color="#8090C0" intensity={0.5} />
-        <directionalLight position={[-6 * flip, 12, 8 * flip]} intensity={1.6} />
-        <directionalLight position={[8 * flip, 4, -10 * flip]} intensity={0.9} color="#9FB4FF" />
+        <Lights flip={flip} />
+        <Glow />
         <CameraRig
           view={camera}
           side={orientation}
@@ -998,6 +1079,7 @@ export default function Board3D({
         {EDGES.map((e, i) => {
           const lit = preview?.edge ? matches(e.a, e.b, e.directed, preview.edge) : false;
           const canPlay = playable.some((m) => matches(e.a, e.b, e.directed, m));
+          const dim = (playable.length > 0 || !!preview?.edge) && !lit && !canPlay;
           return (
             <Edge
               key={i}
@@ -1007,7 +1089,8 @@ export default function Board3D({
               gates={e.gates}
               lit={lit}
               playable={canPlay}
-              dim={(playable.length > 0 || !!preview?.edge) && !lit && !canPlay}
+              brightness={canPlay ? LINE.playable : dim ? LINE.dim : LINE.rest}
+              dim={dim}
               showLabel={showLabels}
             />
           );
@@ -1044,6 +1127,7 @@ export default function Board3D({
             team={qubits.length === 8}
             // From higher up the sphere is in front of the board: its labels would cover the board's.
             kets={camera === 'GOAL' || camera === 'LOW'}
+            flip={flip}
             {...(onSphereClick ? { onSphereClick } : {})}
           />
         )}

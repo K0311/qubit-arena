@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Line } from '@react-three/drei';
 import * as THREE from 'three';
 import { boardEdges, END_ZONE, POSITIONS } from '@qa/engine';
 import { en } from '../../i18n/en';
@@ -8,17 +7,16 @@ import { restFrame } from '../../lib/anim/player';
 import { KET } from '../../lib/format';
 import { useReduceMotion } from '../../lib/use-reduce-motion';
 import { useSettings } from '../../state/settings';
-import { colors } from '../../theme/tokens';
-import { BlochSphere, Dome, Edge, Swirl } from './board-3d';
-import { DOME_RADIUS, point3, type Vec3 } from './layout';
+import { BlochSphere, Dome, Edge, Lights, Pad, Swirl } from './board-3d';
+import { Glow } from './glow';
+import { DOME_RADIUS, MAIN_SPHERE, point3 } from './layout';
+import { GRID } from './light';
 
 const EDGES = boardEdges();
-const SPHERE: Vec3 = [0, 2.3, 0];
-const SPHERE_RADIUS = 1.25;
-const RIM = '#598CFF';
+const SPHERE = MAIN_SPHERE.position;
 
 /** Camera from the design: low, in front of the |−⟩ end zone, drifting a few degrees. */
-const TARGET = new THREE.Vector3(0, 0.4, 0);
+const TARGET = new THREE.Vector3(0, 0.3, 0);
 const CAMERA_DIR = new THREE.Vector3(0, 7.15, 17.2).normalize();
 const UP = new THREE.Vector3(0, 1, 0);
 const DISTANCE = 18.6;
@@ -36,7 +34,7 @@ const zoneEdge = (side: 'BLUE' | 'RED', dx: number, y: number) => {
 /** `dir` and `dy`: which way the leader line runs from the point, in px. */
 const NOTES = [
   {
-    at: new THREE.Vector3(SPHERE[0] - 0.93, SPHERE[1] + 0.7, 0),
+    at: new THREE.Vector3(SPHERE[0] - 1, SPHERE[1] + 0.75, 0),
     dir: -1,
     dy: -56,
     title: en.menu.sphere,
@@ -45,12 +43,12 @@ const NOTES = [
   {
     at: zoneEdge('BLUE', 0, DOME_RADIUS),
     dir: 1,
-    dy: -64,
+    dy: -34,
     title: en.menu.zone(KET[END_ZONE.BLUE]!),
     text: en.menu.zoneNote('BLUE'),
   },
   {
-    at: zoneEdge('RED', 1.3, 0),
+    at: zoneEdge('RED', 1.3, -0.1),
     dir: 1,
     dy: 64,
     title: en.menu.zone(KET[END_ZONE.RED]!),
@@ -151,15 +149,22 @@ export default function MenuBoard() {
         dpr={[1, 1.5]}
         frameloop={motion ? 'always' : 'demand'}
         camera={{ fov: 36, near: 0.1, far: 100 }}
-        gl={{ alpha: true, antialias: true }}
+        gl={{ alpha: true, antialias: true, toneMapping: THREE.NeutralToneMapping }}
       >
-        <ambientLight intensity={0.55} />
-        <pointLight position={[0, 9, 4]} intensity={60} color="#bcd0ff" />
-        <pointLight position={[0, 3, 0]} intensity={12} color={colors.accentGold} />
+        <Lights />
+        <Glow />
         <Rig motion={motion} notes={notes.current} onSlow={() => setSlow(true)} />
         <Swirl brightness={swirl} motion={motion} />
         {EDGES.map((e, i) => (
-          <Edge key={i} {...e} lit={false} playable dim={false} showLabel={false} />
+          <Edge
+            key={i}
+            {...e}
+            lit={false}
+            playable={false}
+            dim={false}
+            brightness={1}
+            showLabel={false}
+          />
         ))}
         {POSITIONS.map((p, i) => (
           <Dome
@@ -173,29 +178,19 @@ export default function MenuBoard() {
             frames={() => idle}
             ballPos={nowhere}
             labels={false}
+            shine={0.55}
           />
         ))}
         <BlochSphere
           position={SPHERE}
-          radius={SPHERE_RADIUS}
-          accent={RIM}
+          radius={MAIN_SPHERE.radius}
+          accent={GRID}
           pick={wander}
           motion={motion}
+          kets={POSITIONS}
+          axes
         />
-        <Line
-          points={[
-            [0, 0.05, 0],
-            [0, SPHERE[1] - SPHERE_RADIUS, 0],
-          ]}
-          color={RIM}
-          lineWidth={2}
-        />
-        {[0.8, 1.25].map((r) => (
-          <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-            <ringGeometry args={[r, r + 0.05, 64]} />
-            <meshBasicMaterial color={RIM} transparent opacity={0.8} />
-          </mesh>
-        ))}
+        <Pad />
       </Canvas>
       <svg className="menu-board__lines">
         {NOTES.map((n, i) => (

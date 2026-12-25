@@ -61,6 +61,14 @@ Measured in the browser at 1280 × 720 and 1920 × 1080, with Reduce motion on "
 * Quantum state panel: the formula, the Bloch vector and the global phase are folded under **Show the maths**.
 * Result: after a Quantum Challenge the big score is the Challenge score, not 0 : 0. The winning side sees confetti.
 
+## New board look (teammate's patch)
+
+* Softer domes, tall eyes, glow, round lines and a bigger board, as in the design.
+* Kept from before: lines you cannot play step back, end zone rings use the team colour, and the ball's sphere leaves
+  the far end zone's face clear. Tests in `layout.test.ts` hold the last one, and that no partner sphere covers a dome.
+* Solo: the partner's sphere is on the board only while it is linked with the ball.
+* These screenshots come from a browser without a graphics card, so they show the board without the glow.
+
 ## Left for the team
 
 * Play three whole games with the new UI (Solo, Team, Study) before 16 Feb.

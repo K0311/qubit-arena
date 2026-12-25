@@ -8,10 +8,14 @@ import {
   cameraPose,
   DOME_RADIUS,
   edgeSegment,
+  FLOOR_Y,
   hasWebGL,
   MAIN_SPHERE,
+  PARTNER_RADIUS,
+  PARTNER_SPHERE,
   point3,
   swirlLayers,
+  teamPartnerSpot,
 } from './layout';
 
 describe('3D board layout (visual-design §2, Blender path radius 4.6)', () => {
@@ -69,17 +73,56 @@ describe('cameras (visual-design §5)', () => {
     for (const v of CAMERA_VIEWS) expect(cameraPose(v, 'RED').position).toHaveLength(3);
   });
 
-  it('in Goal view the ball’s sphere floats clear of the end zone behind it', () => {
+  it('the ball’s sphere floats above the domes, over its pad', () => {
+    const foot = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius;
+    expect(foot).toBeGreaterThan(DOME_RADIUS);
+    expect(FLOOR_Y).toBeLessThan(0);
+  });
+
+  /** Projects points to the screen in a view; y is up, both axes in halves of the height. */
+  const screen = (view: 'GOAL' | 'OVERVIEW', side: 'BLUE' | 'RED') => {
     const cam = new THREE.PerspectiveCamera(CAMERA_FOV, 1.6);
-    const { position, target } = cameraPose('GOAL', 'BLUE', { aspect: 1.6 });
+    const { position, target } = cameraPose(view, side, { aspect: 1.6 });
     cam.position.set(...position);
     cam.lookAt(...target);
     cam.updateMatrixWorld();
-    const y = (at: readonly [number, number, number]) => new THREE.Vector3(...at).project(cam).y;
-    const [, , z] = point3('PLUS');
-    // 1.25 radii: the |1⟩ label hangs under the sphere.
-    const foot = MAIN_SPHERE.position[1] - MAIN_SPHERE.radius * 1.25;
-    expect(y([0, foot, 0])).toBeGreaterThan(y([0, DOME_RADIUS, z]));
+    return (at: readonly [number, number, number], radius = 0) => {
+      const v = new THREE.Vector3(...at);
+      const r = radius / (Math.tan((CAMERA_FOV * Math.PI) / 360) * cam.position.distanceTo(v));
+      const q = v.project(cam);
+      return { x: q.x * 1.6, y: q.y, r };
+    };
+  };
+
+  it('in Goal view the face of the far end zone is clear below the ball’s sphere', () => {
+    const at = screen('GOAL', 'BLUE');
+    const sphere = at(MAIN_SPHERE.position, MAIN_SPHERE.radius);
+    const [x, , z] = point3('PLUS');
+    // The eyes sit about 0.3 above the base of the dome.
+    expect(at([x, 0.3, z]).y).toBeLessThan(sphere.y - sphere.r);
+  });
+
+  it.each(['GOAL', 'OVERVIEW'] as const)('no partner sphere covers a dome in %s view', (view) => {
+    for (const side of ['BLUE', 'RED'] as const) {
+      const at = screen(view, side);
+      const turn = side === 'BLUE' ? 1 : -1;
+      const [px, py, pz] = PARTNER_SPHERE;
+      const spots = {
+        solo: [px * turn, py, pz * turn] as const,
+        blue: teamPartnerSpot('BLUE', side),
+        red: teamPartnerSpot('RED', side),
+      };
+      for (const [name, spot] of Object.entries(spots)) {
+        const s = at(spot, PARTNER_RADIUS);
+        for (const p of POSITIONS) {
+          const [x, , z] = point3(p);
+          const d = at([x, DOME_RADIUS / 2, z], DOME_RADIUS);
+          expect(Math.hypot(s.x - d.x, s.y - d.y), `${name} on ${p}, ${side}`).toBeGreaterThan(
+            s.r + d.r,
+          );
+        }
+      }
+    }
   });
 
   it.each([2.7, 16 / 9, 1])('fits all six domes and the sphere at aspect %f', (aspect) => {

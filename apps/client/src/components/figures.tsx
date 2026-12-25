@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { BLOCH_VECTORS, POSITIONS, type BlochVector } from '@qa/engine';
 import { KET } from '../lib/format';
 import { useReduceMotion } from '../lib/use-reduce-motion';
-import { stateColors } from '../theme/state-colors';
+import { litColor, stateColors } from '../theme/state-colors';
 import { colors } from '../theme/tokens';
 import { Characters } from './character';
 import './figures.css';
@@ -81,7 +81,7 @@ export function OrbitFigure() {
   });
   const dots = (list: typeof far) =>
     POSITIONS.map((p, i) => (
-      <circle key={p} ref={(el) => void (list.current[i] = el)} fill={stateColors[p]} />
+      <circle key={p} ref={(el) => void (list.current[i] = el)} fill={litColor(stateColors[p])} />
     ));
   return (
     <Characters

@@ -12,6 +12,11 @@
 }
 .board3d canvas {
   display: block;
+  /* The glow fades out before the edge of the canvas instead of being cut off there. */
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
 }
 .board3d__loading {
   position: absolute;
