@@ -22,3 +22,11 @@ if (leaks.length > 0) {
   process.exit(1);
 }
 console.log(`Client bundle checked: no quiz questions (${QUESTION_BANK.length} in the bank).`);
+
+// The menu's 3D board must start downloading with the page (preloadMenuBoard in vite.config.ts);
+// a renamed file would drop the hint without any error.
+const page = readFileSync(join(dir, '..', 'index.html'), 'utf8');
+if (!/rel="modulepreload"[^>]*menu-board/.test(page)) {
+  console.error('index.html does not preload the menu board (vite.config.ts, preloadMenuBoard).');
+  process.exit(1);
+}

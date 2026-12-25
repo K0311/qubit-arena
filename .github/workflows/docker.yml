@@ -45,6 +45,15 @@ jobs:
             grep -q '<div id="root"' <<< "$page"
           done
 
+      - name: Client code is sent compressed
+        run: |
+          page="$(curl -fsS http://localhost:8000/)"
+          for ext in js css; do
+            file="$(grep -oE "/assets/[^\"]+\.$ext" <<< "$page" | head -1)"
+            curl -fsS -o /dev/null -D - -H 'Accept-Encoding: gzip' "http://localhost:8000$file" \
+              | grep -qi '^content-encoding: gzip'
+          done
+
       - name: Server uses PostgreSQL with the migrations applied
         run: |
           for i in $(seq 30); do
