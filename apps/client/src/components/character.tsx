@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { boardPoint, POSITIONS } from '@qa/engine';
-import { stateColors } from '../theme/state-colors';
+import { litColor, stateColors } from '../theme/state-colors';
 import { colors } from '../theme/tokens';
 import './character.css';
 
@@ -46,9 +46,9 @@ export function Characters({
     <svg className="characters" viewBox={viewBox} aria-hidden="true">
       <defs>
         <radialGradient id={`${id}light`} cx="0.36" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.45" stopColor="#fff" stopOpacity="0.14" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.28" />
+          <stop offset="0" stopColor="#fff" stopOpacity="0.34" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.16" />
         </radialGradient>
       </defs>
       {pad && <ellipse className="characters__pad" cx={pad.x} cy={pad.y} rx="34" ry="17" />}
@@ -63,7 +63,7 @@ export function Characters({
         <g
           key={i}
           transform={`translate(${s.x} ${s.y}) scale(${s.scale})`}
-          style={{ '--i': i, color: s.color } as CSSProperties}
+          style={{ '--i': i, color: litColor(s.color) } as CSSProperties}
         >
           <ellipse
             className={`character__ring ${s.open ? 'character__ring--open' : ''}`}

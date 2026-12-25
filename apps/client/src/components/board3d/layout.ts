@@ -78,7 +78,10 @@ export function swirlLayers(loops = 57, points = 160, seed = 11): SwirlLayer[] {
     const [p1, p2, p3, p4] = [0, 0, 0, 0].map(() => uni(0, 2 * Math.PI)) as Vec3 & number[];
     const zamp = uni(0.1, 0.7);
     const zf = 1 + Math.floor(rng.next() * 3);
-    const color = hexToRgb(SWIRL_PALETTE[Math.floor(rng.next() * SWIRL_PALETTE.length)]!);
+    // The hex numbers are amounts of light, as for the domes (light.ts).
+    const color = hexToRgb(SWIRL_PALETTE[Math.floor(rng.next() * SWIRL_PALETTE.length)]!).map(
+      (c) => c * 1.1,
+    );
     const at = (i: number): Vec3 => {
       const t = (2 * Math.PI * i) / points;
       const r =
@@ -100,20 +103,29 @@ export function swirlLayers(loops = 57, points = 160, seed = 11): SwirlLayer[] {
 export const CAMERA_VIEWS = ['GOAL', 'OVERVIEW', 'TOP', 'BALL', 'LOW'] as const;
 export type CameraView = (typeof CAMERA_VIEWS)[number];
 
-/** The ball's Bloch sphere, high enough over the middle not to cover the far end zone. */
-export const MAIN_SPHERE = { position: [0, 4.3, 0] as Vec3, radius: 1.1 };
+/** The pad under the ball's sphere: the domes float this far above it. */
+export const FLOOR_Y = -0.95;
 
-/** Solo: the partner's sphere, level with the ball's. */
-export const PARTNER_SPHERE: Vec3 = [3.2, 4.5, 0];
+/** The ball's Bloch sphere: glass, and high enough that the far end zone keeps its face clear. */
+export const MAIN_SPHERE = { position: [0, 3.3, 0] as Vec3, radius: 1.3 };
+
+/**
+ * Solo: the partner's sphere while it is linked with the ball, above the ring so it hides no dome.
+ * This is Blue's view; Red's is turned 180°.
+ */
+export const PARTNER_SPHERE: Vec3 = [3.6, 4.7, 0];
 
 /**
  * Team: each partner floats beside its own side's end zone (rules.md §4.2), across from the end
  * zone's label and outside the ring, so it covers neither a dome nor a line.
  */
-export function teamPartnerSpot(side: Side): Vec3 {
+export function teamPartnerSpot(side: Side, viewer: Side): Vec3 {
   const [, , z] = point3(END_ZONE[side]);
-  return [-2.9, 0.85, z * 1.2];
+  // The near one looks bigger, so it needs more room below the domes; the far one goes above them.
+  return side === viewer ? [-3.3, 0.95, z * 1.2] : [-3.2, 0.3, z * 1.25];
 }
+
+export const PARTNER_RADIUS = 0.5;
 
 /** Vertical field of view of the board camera, in degrees. */
 export const CAMERA_FOV = 36;

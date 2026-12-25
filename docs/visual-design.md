@@ -36,7 +36,9 @@ and arrow on screen stays physically correct.
 ### Colours
 
 State colours come from the prototype. Its values are linear emission colours, so they render brighter
-and more pastel than the hex values; tune them against the renders above.
+and more pastel than the hex values: `litColor` goes half way to
+that paler colour, for the 3D board (`board3d/light.ts`) and the SVG characters alike, so they still match the
+labels, the map and the cards, and \|0⟩ stays apart from \|−⟩.
 
 | Position | Colour | Hex |
 |---|---|---|
@@ -60,11 +62,11 @@ and more pastel than the hex values; tune them against the renders above.
 
 | Element | Look | Behaviour |
 |---|---|---|
-| **Dome characters** (one per position) | Half-sphere in the state colour, two white oval eyes, glowing ring underneath. End zones get a second, brighter ring and a label. | Gentle floating bob, each with its own phase. Eyes blink every 2–5 s (sometimes a double blink) and drift slowly. **Everyone watches the ball while it flies.** When the ball lands on a character's head: "> <" eyes plus a bouncy squash (spring). |
-| **Edges** | Thin tube with a colour gradient from one end's colour to the other. One-way edges have a cone arrowhead in the target colour. The gate label sits on its line where no other label can cover it (`edgeLabelAt`): in the middle between neighbours, at 60 % on the arrows across the ring, at 30 % on lines through the centre. | On your turn, edges that start at the ball's position **and** can be played from the current hand glow brighter, and every other edge fades to opacity 0.14 (labels 0.6 in 3D, 0.7 in 2D, so they stay readable; a 3D board lower than 380 px, as in the Tutorial, hides them). The ring under the ball glows brightest. |
+| **Dome characters** (one per position) | Half-sphere in the state colour, two white oval eyes, glowing ring underneath. End zones get a second, brighter ring in the team colour and a label. | Gentle floating bob, each with its own phase. Eyes blink every 2–5 s (sometimes a double blink) and drift slowly. **Everyone watches the ball while it flies.** When the ball lands on a character's head it squashes and springs back; the eyes stay the same tall, slanted shape. |
+| **Edges** | Thin tube with a colour gradient from one end's colour to the other. One-way edges have a cone arrowhead in the target colour. The gate label sits on its line where no other label can cover it (`edgeLabelAt`): in the middle between neighbours, at 60 % on the arrows across the ring, at 30 % on lines through the centre. | On your turn, edges that start at the ball's position **and** can be played from the current hand glow brighter; every other line steps back to about a third of its light (labels 0.6 in 3D, 0.7 in 2D, so they stay readable; a 3D board lower than 380 px, as in the Tutorial, hides them). The ring under the ball glows brightest. |
 | **Orbit swirl** | About 57 thin closed loops around the ring radius, wobbling in and out and up and down, in the six state colours plus white, gold and rim blue. | Three layers rotate at different speeds (0.05, −0.075 and 0.10 rad/s) with a slow brightness pulse. Base opacity 0.26, additive, so the gate lines stay readable; brightness and opacity are adjustable in Settings. |
 | **Ball token** | Brown football with white laces and a gold glow ring under it. Cosmetic options (per player): heart, star. | Hidden until the first kickoff. Rests on top of a dome. Idle animation: the football rocks gently, the heart beats, the star sways and twinkles. |
-| **Bloch sphere** | Transparent blue glass sphere floating above the centre, high enough that in Goal view it does not cover the end zone behind it: latitude/longitude grid, x/y/z axes, six coloured dots; the poles and \|±i⟩ are labelled in Goal and Low view only, because from higher up the labels would cover the board. A white state vector with a gold tip. A thin beam and a double ring "pad" link it to the board. | Its +x (\|+⟩) axis points at the board's \|+⟩ so sphere and board read the same way. The vector animates together with the ball (§4). |
+| **Bloch sphere** | Transparent blue glass sphere (radius 1.3, centre 3.2 above the domes' base) floating above the centre; in Goal view it leaves the face of the end zone behind it clear: latitude/longitude grid, x/y/z axes, six coloured dots; the poles and \|±i⟩ are labelled in Goal and Low view only, because from higher up the labels would cover the board. A white state vector with a gold tip. A thin beam and a double ring "pad" link it to the board. | Its +x (\|+⟩) axis points at the board's \|+⟩ so sphere and board read the same way. The vector animates together with the ball (§4). |
 | **Sky** | Procedural deep space: two star layers (many faint, some bright) and a faint nebula band. It is one canvas behind the whole app (ui-spec §2.4); the 3D board is transparent and shows it. | Turns 0.004 rad/s; the faint stars twinkle. A still picture with reduced motion. |
 
 ### Our extension: partner qubit and fog
@@ -72,7 +74,8 @@ and more pastel than the hex values; tune them against the renders above.
 The Blender prototype has no CNOT, so this part is new design:
 
 * **Partner sphere:** a second, smaller Bloch sphere beside the main one, labelled "partner", with a cyan
-  accent (architecture.md §7.2). It starts at \|+⟩ at every kickoff.
+  accent (architecture.md §7.2). It starts at \|+⟩ at every kickoff. In Solo it is on the board only while it is linked with the ball; its state is
+  always in the Quantum state window.
 * **Fog (ball entangled):**
   * The ball token is hidden and a slow nebula cloud covers the board centre.
   * The characters look around, confused.
